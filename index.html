@@ -1215,12 +1215,12 @@
         <button class="look-card light-card" type="button" data-look="light" aria-pressed="false">
           <span class="swatches" aria-hidden="true"><i style="background:#eec25e"></i><i style="background:#ffffff"></i><i style="background:#ddd6c9"></i></span>
           <strong>Claro — dia</strong>
-          <span>Cabelo loiro e roupa clara, básica e sem muito detalhe. É o visual do tema claro, com sol na janela.</span>
+          <span>Cabelo loiro, roupa clara básica e botinha de salto caramelo. É o visual do tema claro, com sol na janela.</span>
         </button>
         <button class="look-card dark-card" type="button" data-look="dark" aria-pressed="false">
           <span class="swatches" aria-hidden="true"><i style="background:#17141c"></i><i style="background:#1a171f"></i><i style="background:#121016"></i></span>
           <strong>Dark — noite</strong>
-          <span>O mesmo modelo, com cabelo preto e roupa preta. É o visual do tema escuro.</span>
+          <span>O mesmo modelo, com cabelo preto, roupa preta e botinha de salto preta. É o visual do tema escuro.</span>
         </button>
       </div>
       <p class="hint">Não precisa escolher toda vez: o botão de sol/lua no topo e o tema nas Configurações trocam a página e ela juntos, com transição suave. Nome, voz e personalidade continuam na engrenagem.</p>
@@ -1342,10 +1342,10 @@ var SETTINGS_DEFAULTS = {
                headset:false, glasses:false, clip:false, bow:false,
                earrings:false, choker:false,
                glassesStyle:"nenhum", glassesColor:"#1d3a5f",
-               outfit:"secretaria", legs:"pele", boots:"salto", bootColor:"#b08d6a",
+               outfit:"secretaria", legs:"pele", boots:"botinha", bootColor:"#9c6b46",
                hairStyle:"longo-liso",
                tattoo:"nenhuma", tattooPlace:"coxa", tattooColor:"#26355c", tattooSize:1,
-               body:{ height:1.0, bust:1.22, hips:1.12, waist:.92, shoulders:.97, legs:1.0,
+               body:{ height:1.0, bust:1.34, hips:1.15, waist:.89, shoulders:.95, legs:1.0,
                       head:.97, eyes:1.0, hairVol:1.03, hairLen:1.08 },
                preset:"claro" }
 };
@@ -4219,23 +4219,23 @@ var LUNA_LOOKS = {
   light:{ hairStyle:"longo-liso", hair:"#eec25e", eyes:"#2f7fd6",
           cloth:"#ffffff", cloth2:"#ddd6c9", skin:"#ffd9c2",
           lip:"#e56b8c", brow:"#8a5a2b", outfit:"secretaria", legs:"pele",
-          boots:"salto", bootColor:"#b08d6a",
+          boots:"botinha", bootColor:"#9c6b46",
           headset:false, glasses:false, clip:false, bow:false,
           earrings:false, choker:false,
           glassesStyle:"nenhum", glassesColor:"#1d3a5f",
           tattoo:"nenhuma", tattooPlace:"coxa", tattooColor:"#26355c", tattooSize:1,
-          body:{ height:1.0, bust:1.22, hips:1.12, waist:.92, shoulders:.97, legs:1.0,
+          body:{ height:1.0, bust:1.34, hips:1.15, waist:.89, shoulders:.95, legs:1.0,
                  head:.97, eyes:1.0, hairVol:1.03, hairLen:1.08 },
           preset:"claro" },
   dark:{ hairStyle:"longo-liso", hair:"#17141c", eyes:"#2f7fd6",
          cloth:"#1a171f", cloth2:"#121016", skin:"#f3d7c4",
          lip:"#b03a55", brow:"#241a30", outfit:"dark", legs:"meia-calca",
-         boots:"salto", bootColor:"#100e14",
+         boots:"botinha", bootColor:"#141118",
          headset:false, glasses:false, clip:false, bow:false,
          earrings:false, choker:false,
          glassesStyle:"nenhum", glassesColor:"#1d3a5f",
          tattoo:"nenhuma", tattooPlace:"coxa", tattooColor:"#26355c", tattooSize:1,
-         body:{ height:1.0, bust:1.22, hips:1.12, waist:.92, shoulders:.97, legs:1.0,
+         body:{ height:1.0, bust:1.34, hips:1.15, waist:.89, shoulders:.95, legs:1.0,
                 head:.97, eyes:1.0, hairVol:1.03, hairLen:1.08 },
          preset:"dark" }
 };
@@ -5494,6 +5494,47 @@ function createLunaAvatar(container, wrap){
     tightsMesh.bind(bodyMesh.skeleton,bodyMesh.bindMatrix);
     tightsMesh.visible=false;
   }
+  /* Corpo feminino com curvas no modelo padrão: a malha do corpo
+     (pele, camisa/colete e saia dividem a mesma geometria) é
+     remodelada por faixas suaves de altura — busto projetado,
+     cintura marcada, quadril e coxas mais cheios — pra roupa
+     acompanhar a silhueta em vez de ficar reta por cima dela.
+     Função contínua: as costuras entre as peças não abrem, e os
+     braços (longe do tronco) não são puxados. Só no modelo
+     padrão, cujas medidas são conhecidas. */
+  function shapeFeminineCurves(){
+    if(!vrm||!isDefaultModel)return;
+    var bodyMesh=null;
+    vrm.scene.traverse(function(obj){
+      if(bodyMesh||!obj.isSkinnedMesh||!obj.geometry)return;
+      var mats=Array.isArray(obj.material)?obj.material:[obj.material];
+      if(mats.some(function(m){ return /BODY.*SKIN/i.test(m.name||""); }))bodyMesh=obj;
+    });
+    if(!bodyMesh)return;
+    var pos=bodyMesh.geometry.attributes.position;
+    function band(y,mu,sig){ var d=(y-mu)/sig; return Math.exp(-d*d); }
+    function fade(ax){ return clamp((.24-ax)/.07,0,1); }
+    for(var i=0;i<pos.count;i++){
+      var x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i);
+      if(y<.18||y>1.38)continue;
+      var w=fade(Math.abs(x));
+      if(w<=0)continue;
+      w=w*w*(3-2*w);
+      var xs=1+.11*band(y,.90,.085)      /* quadril */
+               -.13*band(y,1.08,.07)     /* cintura */
+               +.06*band(y,1.20,.065)    /* busto */
+               +.055*band(y,.68,.11)     /* coxas */
+               +.025*band(y,.36,.09)     /* panturrilhas */
+               -.035*band(y,1.31,.06);   /* ombros mais estreitos */
+      x*=1+(xs-1)*w;
+      var zs=1-.09*band(y,1.08,.07);     /* cintura também de perfil */
+      if(z<0)zs+=.2*band(y,1.19,.07)+.04*band(y,.90,.09); /* frente: busto */
+      else zs+=.13*band(y,.88,.09)+.03*band(y,.68,.11);    /* costas: quadril/coxa */
+      z*=1+(zs-1)*w;
+      pos.setXYZ(i,x,y,z);
+    }
+    pos.needsUpdate=true;
+  }
   function applyTights(){
     if(!tightsMesh)return;
     var a=appearance||{};
@@ -5529,46 +5570,68 @@ function createLunaAvatar(container, wrap){
     }
   }
 
-  /* ---------- salto alto / botinha 3D (seguem os pés) ---------- */
-  var bootMat=new THREE.MeshStandardMaterial({ color:0x1c2f52,roughness:.32,metalness:.35 });
-  var bootSoleMat=new THREE.MeshStandardMaterial({ color:0x0b0e16,roughness:.55,metalness:.2 });
-  var bootTrimMat=new THREE.MeshStandardMaterial({ color:0x8a8f9e,roughness:.4,metalness:.5 });
-  function buildBoot(){
+  /* ---------- botinha de salto 3D (segue os pés) ----------
+     Botinha de cano curto com salto fino, desenhada peça a peça nas
+     medidas reais do modelo (origem no tornozelo, +z = ponta do pé,
+     unidades do modelo; a escala acompanha a cena). O pé dela fica
+     inclinado como quem usa salto (ver applyPose), a ponta apoia no
+     piso e o salto sustenta o calcanhar — nada de pé enterrado no
+     chão nem sapato flutuando solto do tornozelo. */
+  var bootMat=new THREE.MeshStandardMaterial({ color:0x9c6b46,roughness:.58,metalness:0 });
+  var bootSoleMat=new THREE.MeshStandardMaterial({ color:0x2a1a10,roughness:.6,metalness:.05 });
+  var bootTrimMat=new THREE.MeshStandardMaterial({ color:0xc49a6d,roughness:.45,metalness:.25 });
+  function buildBoot(side){
     var g=new THREE.Group();
-    var shaft=new THREE.Mesh(new THREE.CylinderGeometry(.047,.04,.17,20),bootMat);
-    shaft.position.set(0,.045,-.01); shaft.castShadow=true; shaft.name="shaft"; g.add(shaft);
-    var cuff=new THREE.Mesh(new THREE.TorusGeometry(.047,.007,8,24),bootTrimMat);
-    cuff.rotation.x=Math.PI/2; cuff.position.set(0,.128,-.01); cuff.name="cuff"; g.add(cuff);
-    var footBody=new THREE.Mesh(new THREE.SphereGeometry(.052,20,14),bootMat);
-    footBody.scale.set(.72,.55,1.85); footBody.position.set(0,-.046,.032); footBody.castShadow=true; g.add(footBody);
-    var toe=new THREE.Mesh(new THREE.SphereGeometry(.037,18,12),bootMat);
-    toe.scale.set(.86,.55,1.15); toe.position.set(0,-.055,.112); toe.castShadow=true; g.add(toe);
-    var sole=new THREE.Mesh(new THREE.BoxGeometry(.068,.012,.225),bootSoleMat);
-    sole.position.set(0,-.064,.028); sole.rotation.x=.04; g.add(sole);
-    var heel=new THREE.Mesh(new THREE.CylinderGeometry(.013,.008,.09,10),bootSoleMat);
-    heel.position.set(0,-.048,-.048); heel.name="heel"; g.add(heel);
-    var strap=new THREE.Mesh(new THREE.TorusGeometry(.043,.006,8,24),bootTrimMat);
-    strap.rotation.x=Math.PI/2; strap.position.set(0,-.005,-.008); g.add(strap);
+    function part(geo,mat,x,y,z,sx,sy,sz,rx){
+      var m=new THREE.Mesh(geo,mat);
+      m.position.set(x,y,z);
+      if(sx!==undefined)m.scale.set(sx,sy,sz);
+      if(rx)m.rotation.x=rx;
+      m.castShadow=true; g.add(m); return m;
+    }
+    /* cano curto abraçando tornozelo e início da panturrilha */
+    part(new THREE.CylinderGeometry(.044,.033,.2,24),bootMat,0,.032,-.01,.92,1,1.18);
+    /* barra do cano */
+    var cuff=part(new THREE.TorusGeometry(.044,.007,10,28),bootTrimMat,0,.13,-.01,.92,1.18,1);
+    cuff.rotation.x=Math.PI/2;
+    /* gáspea sobre o peito do pé, descendo até a ponta */
+    part(new THREE.SphereGeometry(.05,24,16),bootMat,0,-.082,.02,.8,.66,1.9);
+    /* bico amendoado */
+    part(new THREE.SphereGeometry(.036,20,14),bootMat,0,-.118,.095,.85,.6,1.3);
+    /* solado da ponta, apoiado no piso */
+    part(new THREE.BoxGeometry(.062,.01,.13),bootSoleMat,0,-.143,.062,1,1,1,.05);
+    /* arco do solado subindo pro calcanhar */
+    part(new THREE.BoxGeometry(.06,.012,.115),bootSoleMat,0,-.112,-.032,1,1,1,.46);
+    /* salto fino e elegante, sob o calcanhar */
+    part(new THREE.CylinderGeometry(.015,.009,.072,14),bootSoleMat,0,-.111,-.058,.62,1,1.15,-.06);
+    /* ponteira do salto */
+    part(new THREE.CylinderGeometry(.0095,.0095,.012,12),bootSoleMat,0,-.144,-.06,.62,1,1.15);
+    /* tirinha no tornozelo com fivela do lado de fora */
+    var strap=part(new THREE.TorusGeometry(.041,.0065,8,28),bootTrimMat,0,-.012,-.008,.92,1.18,1);
+    strap.rotation.x=Math.PI/2;
+    part(new THREE.BoxGeometry(.009,.022,.03),bootTrimMat,side*.042,-.012,.004);
     g.visible=false; scene.add(g);
     return g;
   }
-  var bootLeft=buildBoot(),bootRight=buildBoot();
+  var bootLeft=buildBoot(1),bootRight=buildBoot(-1); /* fivela do lado de fora */
   var _v1=new THREE.Vector3(),_v2=new THREE.Vector3(),_v3=new THREE.Vector3(),
       _v4=new THREE.Vector3(),_m4=new THREE.Matrix4();
   function updateBoot(boot,footName,toeName){
     var foot=bone(footName),toe=bone(toeName);
     if(!foot||!toe){ boot.visible=false; return; }
     foot.getWorldPosition(_v1); toe.getWorldPosition(_v2);
-    _v3.copy(_v2).sub(_v1); _v3.y*=.55; /* frente do pé, sem mergulhar no chão */
+    /* frente do pé: acompanha a direção e só parte da inclinação,
+       pra botinha assentar no piso em repouso e apontar na dança */
+    _v3.copy(_v2).sub(_v1); _v3.y*=.22;
     if(_v3.lengthSq()<.0001)_v3.set(0,0,1);
     _v3.normalize();
     _v4.set(0,1,0).cross(_v3).normalize(); /* direita */
+    if(_v4.lengthSq()<.0001)_v4.set(1,0,0);
     var up=new THREE.Vector3().copy(_v3).cross(_v4).normalize();
     _m4.makeBasis(_v4,up,_v3);
     boot.quaternion.setFromRotationMatrix(_m4);
     boot.position.copy(_v1);
-    var s=vrm?vrm.scene.scale.x/1.18:1;
-    boot.scale.setScalar(Math.max(.88,Math.min(1.3,s*1.05)));
+    boot.scale.setScalar(vrm?clamp(vrm.scene.scale.x,.9,1.4):1.18);
   }
 
   /* ---------- tatuagem (desenho em canvas sobre a pele) ---------- */
@@ -5953,36 +6016,42 @@ function createLunaAvatar(container, wrap){
     var height=clamp(b.height||1,.92,1.08);
     var scale=baseScale*height;
     vrm.scene.scale.setScalar(scale);
-    /* Em pé: origem no chão. Com salto/botinha 3D ela desce um pouco
-       pra o salto apoiar no piso; com o calçado do modelo, fica na
-       altura original dele. Nada de flutuar nem afundar. */
-    var bootStyle=(appearance&&appearance.boots)||"salto";
-    vrm.scene.position.y=isDefaultModel&&bootStyle!=="original"?-.065:0;
+    /* Em pé sobre a botinha de salto: o corpo sobe o tanto que o
+       salto levanta o calcanhar, a ponta do pé apoia no piso e o
+       salto sustenta atrás. Com o calçado original do modelo, fica
+       na altura dele. Nada de flutuar nem afundar no chão. */
+    var bootStyle=(appearance&&appearance.boots)||"botinha";
+    vrm.scene.position.y=bootStyle==="original"?0:(isDefaultModel?.048:.02);
     var hips=rawBone("hips");
     if(hips){ var hf=clamp(b.hips||1,.8,1.4); hips.scale.set(hf,1,Math.pow(hf,1.25)); }
     var spine=rawBone("spine");
     if(spine){ var wf=clamp(b.waist||1,.78,1.25); spine.scale.set(wf,1,wf); }
-    var chest=rawBone("chest");
-    if(chest){ var cf=1+(clamp(b.waist||1,.78,1.25)-1)*.45; chest.scale.set(cf,1,cf); }
     var bustF=clamp(b.bust||1,.75,1.45);
+    var chest=rawBone("chest");
+    if(chest){ var cf=1+(clamp(b.waist||1,.78,1.25)-1)*.35+(bustF-1)*.1;
+      chest.scale.set(cf,1,cf); }
     var bustBones=findNodes("bust",function(n){ return /Bust/i.test(n); });
     if(bustBones.length){
       bustBones.forEach(function(o){ o.scale.set(bustF,bustF,Math.pow(bustF,1.3)); });
-    }else{
-      var uc=rawBone("upperChest");
-      if(uc){ var uf=1+(bustF-1)*.5; uc.scale.set(uf,1,Math.pow(uf,1.4)); }
     }
+    /* o tronco alto acompanha parte do busto pra camisa/colete
+       vestirem a curva junto, sem o busto atravessar o tecido */
+    var uc=rawBone("upperChest");
+    if(uc){ var uf=1+(bustF-1)*(bustBones.length?.4:.5);
+      uc.scale.set(uf,1,Math.pow(uf,1.25)); }
     ["leftShoulder","rightShoulder"].forEach(function(n){
       var s=rawBone(n); if(!s)return;
       if(s.userData._baseX===undefined)s.userData._baseX=s.position.x;
       s.position.x=s.userData._baseX*clamp(b.shoulders||1,.85,1.18);
     });
     var legF=clamp(b.legs||1,.9,1.12);
+    /* coxas e panturrilhas um pouco mais cheias, acompanhando o
+       quadril — curva de perna adulta, sem engrossar o tornozelo */
     ["leftUpperLeg","rightUpperLeg"].forEach(function(n){
-      var s=rawBone(n); if(s)s.scale.set(1,legF,1);
+      var s=rawBone(n); if(s)s.scale.set(1.07,legF,1.07);
     });
     ["leftLowerLeg","rightLowerLeg"].forEach(function(n){
-      var s=rawBone(n); if(s)s.scale.set(1,clamp(2-legF,.88,1.1),1);
+      var s=rawBone(n); if(s)s.scale.set(1.05,clamp(2-legF,.88,1.1),1.05);
     });
     var head=rawBone("head");
     if(head)head.scale.setScalar(clamp(b.head||1,.88,1.14));
@@ -6007,20 +6076,11 @@ function createLunaAvatar(container, wrap){
     accBow.visible=!!a.bow;
     accEarrings.visible=!!a.earrings;
     accChoker.visible=!!a.choker&&!!vrm;
-    var bootStyle=a.boots||"salto";
+    var bootStyle=a.boots||"botinha";
     bootLeft.visible=bootRight.visible=!!vrm&&bootStyle!=="original";
-    bootMat.color.set(a.bootColor||"#1c2f52");
-    bootTrimMat.color.set(a.bootColor||"#1c2f52").lerp(new THREE.Color(0xffffff),.45);
-    [bootLeft,bootRight].forEach(function(boot){
-      boot.traverse(function(o){
-        if(o.name==="shaft"){ o.scale.y=bootStyle==="botinha"?1:.42; o.position.y=bootStyle==="botinha"?.045:-.005; }
-        if(o.name==="cuff")o.visible=bootStyle==="botinha";
-        if(o.name==="heel"){
-          o.scale.y=bootStyle==="botinha"?.55:1;
-          o.scale.x=o.scale.z=bootStyle==="botinha"?1.9:1;
-        }
-      });
-    });
+    bootMat.color.set(a.bootColor||"#9c6b46");
+    bootTrimMat.color.set(a.bootColor||"#9c6b46").lerp(new THREE.Color(0xffffff),.32);
+    bootSoleMat.color.set(a.bootColor||"#9c6b46").multiplyScalar(.32);
     if(a.tattoo&&a.tattoo!=="nenhuma")drawTattoo(a.tattoo,a.tattooColor||"#26355c");
     if(!vrm)return;
     /* Modelo padrão novo (cabelo longo, peças separadas): a textura
@@ -6101,7 +6161,7 @@ function createLunaAvatar(container, wrap){
         (hairStyleFallback&&hairStyleApplied!=="longo-liso"
           ? " (neste modelo o cabelo não é separável, então ele foi escondido e ficaram só as peças novas, sem a franja original)"
           : "")+
-        ". Visual simplificado: no tema claro ela é loira de roupa clara; no dark, cabelo preto e roupa preta — troca junto com o tema.";
+        ". Corpo feminino com curvas e botinha de salto nos dois visuais: no tema claro ela é loira de roupa clara; no dark, cabelo preto e roupa preta — troca junto com o tema.";
     }
   }
 
@@ -6185,9 +6245,10 @@ function createLunaAvatar(container, wrap){
       var scale=isDefaultModel?1.18:clamp(1.13/hipsY,.9,1.28);
       baseScale=scale; baseHipsY=hipsY;
       vrm.scene.scale.setScalar(scale);
-      vrm.scene.position.set(-.3,isDefaultModel?-.065:0,-.03);
+      vrm.scene.position.set(-.3,isDefaultModel?.048:.02,-.03);
       if(vrm.lookAt)vrm.lookAt.target=gazeTargetObj;
       prepareHairParts();
+      shapeFeminineCurves();
       prepareBodyTights();
       collectMaterials();
       applyAppearance();
@@ -6576,6 +6637,11 @@ function createLunaAvatar(container, wrap){
         rx=lerp(rx,.02,wave); ry=lerp(ry,.12,wave);
         rz=lerp(rz,.58+Math.sin(t*9.5)*.24,wave);
       }
+      /* pé inclinado como quem usa a botinha de salto: ponta
+         apoiada, calcanhar levantado sobre o salto, em todos os
+         estados (na dança o passinho aponta ainda mais) */
+      if((name==="leftFoot"||name==="rightFoot")&&
+         (!appearance||appearance.boots!=="original"))rx+=.3;
       var cl=clampJoint(name,rx,ry,rz);
       b.rotation.set(cl[0],cl[1],cl[2]);
     });

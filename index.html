@@ -789,6 +789,25 @@
   .color-grid input[type="color"]{width:100%;height:44px;padding:3px;border-radius:10px;border:1px solid var(--line);background:transparent;cursor:pointer}
   .preset-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
   .preset-row .btn{flex:1 1 30%}
+  /* personalização simplificada: só dois visuais, amarrados ao tema */
+  .look-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 6px}
+  .look-card{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;
+    border:1px solid var(--line);border-radius:16px;padding:14px;cursor:pointer;min-height:118px;
+    background:var(--card,#0a1322);color:var(--ink);transition:border-color .25s,box-shadow .25s,transform .25s}
+  .look-card strong{font-size:1rem}
+  .look-card span{font-size:.82rem;color:var(--muted);line-height:1.35}
+  .look-card .swatches{display:flex;gap:6px;margin-bottom:2px}
+  .look-card .swatches i{width:22px;height:22px;border-radius:50%;border:1px solid rgba(127,127,127,.45);display:block}
+  .look-card.light-card{background:linear-gradient(160deg,#fdfbf7,#f3ecdd);color:#2a2118}
+  .look-card.light-card span{color:#6b5d4a}
+  .look-card.dark-card{background:linear-gradient(160deg,#1b1824,#0c0a12);color:#f2eef8}
+  .look-card.dark-card span{color:#b7aec9}
+  .look-card.active{border-color:var(--cyan,#37b6ff);box-shadow:0 0 0 2px rgba(55,182,255,.45)}
+  .look-card:active{transform:scale(.985)}
+  /* troca de visual junto com o tema: ela esmaece e volta já no look novo */
+  #luna3d{transition:opacity .28s ease,filter .28s ease}
+  #luna3d.look-fading{opacity:.25;filter:blur(3px) saturate(.6)}
+  @media (prefers-reduced-motion:reduce){#luna3d{transition:none}}
   .customize-controls h3{margin:22px 0 4px;font-size:.98rem;color:var(--ink)}
   .customize-controls h3:first-of-type{margin-top:14px}
   .customize-controls .sec-sub{margin:0 0 10px;font-size:.82rem;color:var(--muted)}
@@ -1159,8 +1178,8 @@
       <label class="f"><span>Tema (a Luna muda junto)</span>
         <select id="themeSelect">
           <option value="auto">Automático (tema do aparelho)</option>
-          <option value="light">Claro — dia, com sol na janela</option>
-          <option value="dark">Escuro — noite</option>
+          <option value="light">Claro — dia, ela loira de roupa clara</option>
+          <option value="dark">Escuro — noite, ela de cabelo preto e roupa preta</option>
         </select>
       </label>
       <label class="check"><input type="checkbox" id="speakToggle" checked /> Falar as respostas em voz alta</label>
@@ -1178,31 +1197,36 @@
   <!-- ============ VIEW: PERSONALIZAR A LUNA ============ -->
   <section class="view" id="viewPersonalize" aria-label="Personalizar a Luna" hidden>
     <div class="view-head">
-      <div><h2>Personalizar a Luna</h2><p>Corpo, rosto, tipo de cabelo, roupa, tatuagem, óculos, salto e movimentos — vendo ela ao lado.</p></div>
+      <div><h2>Personalizar a Luna</h2><p>Dois visuais, amarrados ao tema — ela muda junto, sem você precisar mexer em nada.</p></div>
       <button class="btn" type="button" data-goto="chat">Voltar</button>
     </div>
     <div class="personalize-layout">
 
-    <!-- ============ APARÊNCIA 3D ============ -->
+    <!-- ============ APARÊNCIA 3D: dois visuais ============ -->
     <section class="panel card customize-controls" id="aparencia" aria-label="Aparência da Luna">
-      <h2><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18M3.5 9h17M3.5 15h17"/></svg></span>Aparência da Luna</h2>
-      <p class="sub">Mexa nos controles e veja a Luna mudar na hora, de corpo inteiro, em pé na frente dela. Tudo fica salvo neste aparelho.</p>
+      <h2><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18M3.5 9h17M3.5 15h17"/></svg></span>Visual da Luna</h2>
+      <p class="sub">Simplificado do seu jeito: são só duas opções, e o tema decide qual ela usa. Toque numa opção pra trocar o tema e ela junto, vendo ao lado.</p>
       <div class="camera-switch" role="group" aria-label="Câmera da personalização">
         <button type="button" data-camera="body" class="active">Corpo</button>
         <button type="button" data-camera="face">Rosto</button>
         <button type="button" data-camera="scene">Cena</button>
       </div>
-      <div class="preset-row" role="group" aria-label="Presets de aparência">
-        <button class="btn small" type="button" data-preset="secretaria">Secretária loira</button>
-        <button class="btn small" type="button" data-preset="professora">Professora</button>
-        <button class="btn small" type="button" data-preset="vestido">Vestido preto</button>
-        <button class="btn small" type="button" data-preset="azul">Cabelo azul</button>
-        <button class="btn small" type="button" data-preset="rosa">Rosa fofa</button>
-        <button class="btn small" type="button" data-preset="platinada">Platinada elegante</button>
-        <button class="btn small" type="button" data-preset="casual">Casual</button>
-        <button class="btn small" type="button" data-preset="dark">Luna dark</button>
+      <div class="look-row" role="group" aria-label="Visual da Luna: claro ou dark">
+        <button class="look-card light-card" type="button" data-look="light" aria-pressed="false">
+          <span class="swatches" aria-hidden="true"><i style="background:#eec25e"></i><i style="background:#ffffff"></i><i style="background:#ddd6c9"></i></span>
+          <strong>Claro — dia</strong>
+          <span>Cabelo loiro e roupa clara, básica e sem muito detalhe. É o visual do tema claro, com sol na janela.</span>
+        </button>
+        <button class="look-card dark-card" type="button" data-look="dark" aria-pressed="false">
+          <span class="swatches" aria-hidden="true"><i style="background:#17141c"></i><i style="background:#1a171f"></i><i style="background:#121016"></i></span>
+          <strong>Dark — noite</strong>
+          <span>O mesmo modelo, com cabelo preto e roupa preta. É o visual do tema escuro.</span>
+        </button>
       </div>
-      <p class="hint">Cabelo longo de verdade, camisa, colete e saia como peças separadas, salto — estilos de anime adulta com roupa comum e elegante, inspirados nas suas referências. O único elemento futurista é o computador holográfico que ela usa com as mãos. “Luna dark” é dark de verdade e já troca a página pro tema escuro (noite); os looks claros combinam com o tema claro (dia, com sol na janela).</p>
+      <p class="hint">Não precisa escolher toda vez: o botão de sol/lua no topo e o tema nas Configurações trocam a página e ela juntos, com transição suave. Nome, voz e personalidade continuam na engrenagem.</p>
+      <div class="row">
+        <button class="btn" type="button" data-goto="settings">Nome, voz e personalidade</button>
+      </div>
 
       <h3>Testar movimentos</h3>
       <p class="sec-sub">Toque num estado e veja ela executar na hora, com limites anatômicos de corpo humano. “Parar teste” volta ao normal.</p>
@@ -1221,102 +1245,7 @@
         <button class="btn small" type="button" data-pose-test="stop">Parar teste</button>
       </div>
 
-      <h3>Cores</h3>
-      <p class="sec-sub">Cabelo, olhos, roupa, detalhes, pele e maquiagem.</p>
-      <div class="color-grid">
-        <label class="f"><span>Cor do cabelo</span><input id="apHair" data-ap="hair" type="color" value="#dceeff" /></label>
-        <label class="f"><span>Cor dos olhos</span><input id="apEyes" data-ap="eyes" type="color" value="#2f9bff" /></label>
-        <label class="f"><span>Cor da camisa / vestido</span><input id="apCloth" data-ap="cloth" type="color" value="#7fb2e8" /></label>
-        <label class="f"><span>Cor da saia / detalhes</span><input id="apCloth2" data-ap="cloth2" type="color" value="#2b5d94" /></label>
-        <label class="f"><span>Tom de pele</span><input id="apSkin" data-ap="skin" type="color" value="#ffd9c2" /></label>
-        <label class="f"><span>Batom</span><input id="apLip" data-ap="lip" type="color" value="#e56b8c" /></label>
-        <label class="f"><span>Sobrancelha / delineado</span><input id="apBrow" data-ap="brow" type="color" value="#5a4632" /></label>
-        <label class="f"><span>Cor do salto / botinha</span><input id="apBootColor" data-ap="bootColor" type="color" value="#1c2f52" /></label>
-      </div>
-      <div class="select-grid">
-        <label class="f"><span>Estilo da roupa</span>
-          <select data-ap-sel="outfit">
-            <option value="secretaria">Camisa + saia (secretária)</option>
-            <option value="professora">Camisa + saia (professora)</option>
-            <option value="vestido">Vestido elegante</option>
-            <option value="casual">Blusa + saia casual</option>
-            <option value="dark">Dark elegante</option>
-          </select></label>
-        <label class="f"><span>Pernas / meia</span>
-          <select data-ap-sel="legs">
-            <option value="pele">Pele</option>
-            <option value="meia-calca">Meia-calça preta (perna toda)</option>
-            <option value="meia-preta">Meia 3/4 preta</option>
-            <option value="meia-branca">Meia branca</option>
-            <option value="meia-saia">Meia da cor da saia</option>
-          </select></label>
-        <label class="f"><span>Calçado</span>
-          <select data-ap-sel="boots">
-            <option value="salto">Salto alto</option>
-            <option value="botinha">Botinha de salto</option>
-            <option value="original">Calçado do modelo</option>
-          </select></label>
-      </div>
-
-      <h3>Corpo</h3>
-      <p class="sec-sub">Proporções aplicadas nos ossos do modelo, dentro de limites naturais. 100% é o corpo original dela.</p>
-      <div id="bodySliders"></div>
-
-      <h3>Rosto e cabelo</h3>
-      <p class="sec-sub">Tipo de cabelo de verdade (muda na hora, vendo ela), tamanho do rosto e dos olhos, volume e comprimento.</p>
-      <div class="select-grid">
-        <label class="f"><span>Tipo de cabelo</span>
-          <select data-ap-sel="hairStyle">
-            <option value="longo-liso">Longo liso</option>
-            <option value="ondulado">Longo ondulado / enrolado</option>
-            <option value="curto">Curto (bob)</option>
-            <option value="rabo">Preso — rabo de cavalo</option>
-            <option value="maria-chiquinha">Preso — maria-chiquinha</option>
-            <option value="coque">Preso — coque</option>
-          </select></label>
-        <label class="f"><span>Cor do cabelo (atalho)</span><input data-ap="hair" type="color" value="#eab54e" /></label>
-      </div>
-      <p class="hint">Como funciona: o modelo tem o cabelo longo liso como peças separadas (franja, laterais e parte de trás). Curto esconde a parte longa de trás; ondulado, rabo, maria-chiquinha e coque trocam a parte de trás/laterais por peças 3D novas presas na cabeça, na cor que você escolher. Limite honesto: a franja é sempre a do modelo, e num modelo .vrm trocado por você os tipos presos/ondulado só funcionam se o cabelo dele for separável — o aviso no fim desta tela diz o que foi aplicado.</p>
-      <div id="faceSliders"></div>
-
-      <h3>Tatuagem</h3>
-      <div class="select-grid">
-        <label class="f"><span>Desenho</span>
-          <select data-ap-sel="tattoo">
-            <option value="nenhuma">Nenhuma</option>
-            <option value="lua">Lua e estrela</option>
-            <option value="flor">Flor</option>
-            <option value="borboleta">Borboleta</option>
-            <option value="coracao">Coração</option>
-            <option value="tribal">Tribal</option>
-          </select></label>
-        <label class="f"><span>Onde</span>
-          <select data-ap-sel="tattooPlace">
-            <option value="coxa">Coxa</option>
-            <option value="braco">Braço</option>
-            <option value="ombro">Ombro</option>
-          </select></label>
-        <label class="f"><span>Cor da tatuagem</span><input data-ap="tattooColor" type="color" value="#26355c" /></label>
-        <label class="f"><span>Tamanho da tatuagem</span><input data-ap-num="tattooSize" type="range" min="0.6" max="1.6" step="0.05" value="1" /></label>
-      </div>
-
-      <h3>Acessórios</h3>
-      <div class="select-grid">
-        <label class="f"><span>Óculos</span>
-          <select data-ap-sel="glassesStyle">
-            <option value="nenhum">Sem óculos</option>
-            <option value="redondo">Redondo</option>
-            <option value="quadrado">Quadrado</option>
-            <option value="gatinho">Gatinho</option>
-          </select></label>
-        <label class="f"><span>Cor da armação</span><input data-ap="glassesColor" type="color" value="#1d3a5f" /></label>
-      </div>
-      <label class="check"><input type="checkbox" id="apHeadset" data-ap-check="headset" /> Fone / headset de secretária</label>
-      <label class="check"><input type="checkbox" id="apClip" data-ap-check="clip" /> Presilha de estrela no cabelo</label>
-      <label class="check"><input type="checkbox" data-ap-check="bow" /> Laço no cabelo</label>
-      <label class="check"><input type="checkbox" data-ap-check="earrings" /> Brincos</label>
-      <label class="check"><input type="checkbox" data-ap-check="choker" /> Gargantilha com pingente</label>
-      <p class="hint">Camisa, colete, saia, laço, meia e calçado são peças do modelo e mudam de cor de verdade nos controles; o cabelo muda de tipo, cor, volume e comprimento. Limite honesto: o corte da roupa é o do modelo (manga curta, saia plissada) — cor, estilo, meia, acessórios, calçado e proporções do corpo, sim.</p>
+      <h3>Modelo dela</h3>
       <p class="hint" id="appearanceStatus">Modelo padrão carregando…</p>
       <label class="f"><span>Trocar o modelo dela (arquivo .vrm seu)</span>
         <input id="vrmFile" type="file" accept=".vrm,model/gltf-binary" />
@@ -1324,8 +1253,8 @@
       <div class="row">
         <button class="btn" type="button" id="vrmResetBtn">Voltar ao modelo padrão</button>
       </div>
-      <p class="hint">O modelo trocado vale <b>nesta sessão</b> (arquivo grande não cabe no armazenamento do navegador). Para deixar definitivo no site do GitHub, substitua o arquivo <span style="font-family:var(--mono)">luna.vrm</span> (solto na raiz, ao lado do index.html) pelo seu .vrm mantendo o nome. Cores e acessórios dependem dos materiais/ossos do modelo: se um modelo não tiver material de cabelo/olhos/roupa reconhecível, aquela cor não muda nele — o aviso acima diz o que foi aplicado.</p>
-      <p class="hint">Modelo padrão: Luna anime adulta de cabelo longo e corpo inteiro (base Sendagaya Shino, amostra da VRoid/pixiv em CC0), com uso, modificação, redistribuição e uso comercial permitidos, sem crédito obrigatório. Não é um modelo 3D feito da arte original da Luna — esse ainda não existe; quando existir um .vrm dela, é só trocar o arquivo acima.</p>
+      <p class="hint">O modelo trocado vale <b>nesta sessão</b> (arquivo grande não cabe no armazenamento do navegador) e recebe os mesmos dois visuais: claro no tema claro, preto no dark. Para deixar definitivo no site do GitHub, substitua o arquivo <span style="font-family:var(--mono)">luna.vrm</span> (solto na raiz, ao lado do index.html) pelo seu .vrm mantendo o nome.</p>
+      <p class="hint">Modelo padrão: Luna anime adulta de cabelo longo e corpo inteiro (base Sendagaya Shino, amostra da VRoid/pixiv em CC0), com uso, modificação, redistribuição e uso comercial permitidos, sem crédito obrigatório.</p>
     </section>
       <div class="customize-stage-slot" id="customizeStageSlot" aria-label="Prévia da Luna"></div>
     </div>
@@ -1404,17 +1333,21 @@ var SETTINGS_DEFAULTS = {
   welcome:"Oi, Tiago. Luna na área, pronta pra você. Pode falar ou escrever que eu cuido do resto.",
   voiceURI:"", rate:1, pitch:1.06, speak:true, theme:"auto", personalityCustom:"",
   voiceMode:"auto", aiVoice:"Aoede", ttsModel:"", rememberChat:false,
-  appearance:{ hair:"#eab54e", eyes:"#2f7fd6", cloth:"#ffffff", cloth2:"#d95f92",
+  /* Personalização simplificada (pedido do Tiago): só dois visuais,
+     amarrados ao tema. Claro = loira, roupa clara básica; dark =
+     cabelo preto, roupa preta. O padrão aqui é o claro; o applyTheme
+     troca ela junto com o tema, sempre. */
+  appearance:{ hair:"#eec25e", eyes:"#2f7fd6", cloth:"#ffffff", cloth2:"#ddd6c9",
                skin:"#ffd9c2", lip:"#e56b8c", brow:"#8a5a2b",
-               headset:false, glasses:true, clip:false, bow:false,
-               earrings:true, choker:false,
-               glassesStyle:"gatinho", glassesColor:"#b84a6e",
-               outfit:"secretaria", legs:"meia-calca", boots:"salto", bootColor:"#1a1a22",
+               headset:false, glasses:false, clip:false, bow:false,
+               earrings:false, choker:false,
+               glassesStyle:"nenhum", glassesColor:"#1d3a5f",
+               outfit:"secretaria", legs:"pele", boots:"salto", bootColor:"#b08d6a",
                hairStyle:"longo-liso",
                tattoo:"nenhuma", tattooPlace:"coxa", tattooColor:"#26355c", tattooSize:1,
                body:{ height:1.0, bust:1.22, hips:1.12, waist:.92, shoulders:.97, legs:1.0,
                       head:.97, eyes:1.0, hairVol:1.03, hairLen:1.08 },
-               preset:"secretaria" }
+               preset:"claro" }
 };
 var settings = load(LS.settings, null);
 settings = (settings && typeof settings === "object")
@@ -1491,6 +1424,16 @@ if(!settings.appearanceFixV5){
   if(settings.appearance.preset === "secretaria" && settings.appearance.legs === "meia-preta")
     settings.appearance.legs = "meia-calca";
   settings.appearanceFixV5 = true;
+  save(LS.settings, settings);
+}
+/* Migração v6 (2026-12-17): personalização simplificada a pedido do
+   Tiago — só dois visuais amarrados ao tema (claro: loira, roupa clara
+   básica; dark: cabelo preto, roupa preta), sem presets, tipos de
+   cabelo nem cores soltas. O applyTheme impõe o visual do tema a cada
+   troca, então aqui só marcamos a migração; nome, voz, personalidade,
+   tema e o resto ficam como estavam. */
+if(!settings.appearanceSimpleV6){
+  settings.appearanceSimpleV6 = true;
   save(LS.settings, settings);
 }
 /* Migração única para Luna: o nome exibido passa a ser Luna (nomes
@@ -4175,7 +4118,6 @@ $("saveSettingsBtn").addEventListener("click", function(){
   settings.pitch = parseFloat($("pitchRange").value) || 1.06;
   settings.personalityCustom = $("setPersonality").value.trim();
   settings.speak = $("speakToggle").checked;
-  readAppearanceFromUI();
   var savedOk = save(LS.settings, settings);
   if(window.__lunaAvatar) window.__lunaAvatar.setAppearance(settings.appearance);
   applySettingsToUI();
@@ -4266,155 +4208,84 @@ $("demoWorkBtn").addEventListener("click", function(){
 });
 
 
-/* ================= aparência: UI ================= */
-var APPEARANCE_PRESETS = {
-  /* Estilos inspirados nas referências do Tiago (anime adulta, roupa
-     comum/elegante), sem copiar personagem nenhum e sem limitar a
-     elas: cada preset é só um ponto de partida pros controles. */
-  secretaria:{ hairStyle:"ondulado", hair:"#eab54e", eyes:"#2f7fd6", cloth:"#ffffff", cloth2:"#d95f92", skin:"#ffd9c2",
-             lip:"#e56b8c", brow:"#8a5a2b", outfit:"secretaria", legs:"meia-calca",
-             boots:"salto", bootColor:"#1a1a22",
-             headset:false, clip:false, bow:false, earrings:true, choker:false,
-             glassesStyle:"gatinho", glassesColor:"#b84a6e",
-             body:{ hairVol:1.05, hairLen:1.15 } },
-  professora:{ hairStyle:"longo-liso", hair:"#1c1a20", eyes:"#2f8fff", cloth:"#f7f3ec", cloth2:"#23202a", skin:"#ffd9c2",
-             lip:"#c24a5e", brow:"#2e1c10", outfit:"professora", legs:"pele",
-             boots:"salto", bootColor:"#141218",
-             headset:false, clip:false, bow:false, earrings:true, choker:false,
-             glassesStyle:"nenhum", glassesColor:"#1d3a5f",
-             body:{ hairVol:1.05, hairLen:1.2 } },
-  vestido:  { hairStyle:"longo-liso", hair:"#e8e4f2", eyes:"#6a5cff", cloth:"#17141f", cloth2:"#17141f", skin:"#f6d9c8",
-             lip:"#a83250", brow:"#4a3a44", outfit:"vestido", legs:"pele",
-             boots:"botinha", bootColor:"#120d1e",
-             headset:false, clip:false, bow:false, earrings:true, choker:true,
-             glassesStyle:"nenhum", glassesColor:"#1d3a5f",
-             body:{ hairVol:1.05, hairLen:1.25 } },
-  azul:     { hairStyle:"rabo", hair:"#1e9be0", eyes:"#2f8fff", cloth:"#14141c", cloth2:"#14141c", skin:"#ffd9c2",
-             lip:"#e56b8c", brow:"#2e4a66", outfit:"vestido", legs:"pele",
-             boots:"salto", bootColor:"#101016",
-             headset:false, clip:false, bow:false, earrings:true, choker:false,
-             glassesStyle:"nenhum", glassesColor:"#1d3a5f",
-             body:{ hairVol:1.08, hairLen:1.1 } },
-  rosa:     { hairStyle:"maria-chiquinha", hair:"#f6a8c9", eyes:"#d63d7d", cloth:"#fff0f6", cloth2:"#e56b9e", skin:"#ffe7d6",
-             lip:"#ff7aa8", brow:"#8a5a44", outfit:"casual", legs:"pele",
-             boots:"salto", bootColor:"#e14e86",
-             headset:false, clip:false, bow:true, earrings:false, choker:false,
-             glassesStyle:"nenhum", glassesColor:"#e56b8c",
-             body:{ hairVol:1.08, hairLen:1.15 } },
-  platinada:{ hairStyle:"longo-liso", hair:"#eef2f7", eyes:"#2f8fff", cloth:"#f4f7fb", cloth2:"#33506e", skin:"#ffd9c2",
-             lip:"#e56b8c", brow:"#5a4632", outfit:"secretaria", legs:"pele",
-             boots:"salto", bootColor:"#16283f",
-             headset:false, clip:false, bow:false, earrings:true, choker:false,
-             glassesStyle:"nenhum", glassesColor:"#1d3a5f",
-             body:{ hairVol:1.05, hairLen:1.25 } },
-  casual:   { hairStyle:"curto", hair:"#6b4226", eyes:"#3a9e6e", cloth:"#e8f4ee", cloth2:"#4a6b8a", skin:"#ffd9c2",
-             lip:"#e56b8c", brow:"#4a2e18", outfit:"casual", legs:"pele",
-             boots:"botinha", bootColor:"#5a3a22",
-             headset:false, clip:true, bow:false, earrings:false, choker:false,
-             glassesStyle:"redondo", glassesColor:"#5a3a22",
-             body:{ hairVol:1.02, hairLen:1.05 } },
-  dark:     { hairStyle:"coque", hair:"#14101f", eyes:"#8b5cf6", cloth:"#1b1626", cloth2:"#100d18", skin:"#f3d7c4",
-             lip:"#a83250", brow:"#241a30", outfit:"dark", legs:"meia-calca",
-             boots:"botinha", bootColor:"#120d1e",
-             headset:false, clip:false, bow:false, earrings:true, choker:true,
-             glassesStyle:"nenhum", glassesColor:"#1d3a5f",
-             body:{ hairVol:1.05, hairLen:1.2 } }
+/* ================= aparência: dois visuais amarrados ao tema =================
+   Simplificado a pedido do Tiago: nada de presets, tipos de cabelo,
+   cores soltas, corpo ou acessórios. Só duas opções, e quem decide é
+   o tema — claro: modelo claro, cabelo loiro, roupa clara básica sem
+   muito detalhe; dark: o mesmo modelo, cabelo preto e roupa preta.
+   Trocar o tema (botão sol/lua, Configurações ou os cartões em
+   Personalizar) troca ela junto, com transição suave. */
+var LUNA_LOOKS = {
+  light:{ hairStyle:"longo-liso", hair:"#eec25e", eyes:"#2f7fd6",
+          cloth:"#ffffff", cloth2:"#ddd6c9", skin:"#ffd9c2",
+          lip:"#e56b8c", brow:"#8a5a2b", outfit:"secretaria", legs:"pele",
+          boots:"salto", bootColor:"#b08d6a",
+          headset:false, glasses:false, clip:false, bow:false,
+          earrings:false, choker:false,
+          glassesStyle:"nenhum", glassesColor:"#1d3a5f",
+          tattoo:"nenhuma", tattooPlace:"coxa", tattooColor:"#26355c", tattooSize:1,
+          body:{ height:1.0, bust:1.22, hips:1.12, waist:.92, shoulders:.97, legs:1.0,
+                 head:.97, eyes:1.0, hairVol:1.03, hairLen:1.08 },
+          preset:"claro" },
+  dark:{ hairStyle:"longo-liso", hair:"#17141c", eyes:"#2f7fd6",
+         cloth:"#1a171f", cloth2:"#121016", skin:"#f3d7c4",
+         lip:"#b03a55", brow:"#241a30", outfit:"dark", legs:"meia-calca",
+         boots:"salto", bootColor:"#100e14",
+         headset:false, glasses:false, clip:false, bow:false,
+         earrings:false, choker:false,
+         glassesStyle:"nenhum", glassesColor:"#1d3a5f",
+         tattoo:"nenhuma", tattooPlace:"coxa", tattooColor:"#26355c", tattooSize:1,
+         body:{ height:1.0, bust:1.22, hips:1.12, waist:.92, shoulders:.97, legs:1.0,
+                head:.97, eyes:1.0, hairVol:1.03, hairLen:1.08 },
+         preset:"dark" }
 };
-var BODY_SLIDERS = [
-  ["height","Altura",0.92,1.08],["bust","Busto",0.75,1.45],["hips","Quadril / bunda",0.8,1.4],
-  ["waist","Cintura",0.78,1.25],["shoulders","Ombros",0.85,1.18],["legs","Pernas",0.9,1.12]
-];
-var FACE_SLIDERS = [
-  ["head","Rosto",0.88,1.14],["eyes","Olhos",0.8,1.35],
-  ["hairVol","Volume do cabelo",0.8,1.3],["hairLen","Comprimento do cabelo",0.75,1.4]
-];
-function buildSliders(containerId, defs){
-  var box = $(containerId); if(!box) return;
-  defs.forEach(function(d){
-    var row = document.createElement("label"); row.className = "slider-row";
-    row.innerHTML = "<span></span><input type=\"range\" min=\""+d[2]+"\" max=\""+d[3]+
-      "\" step=\"0.01\" data-ap-body=\""+d[0]+"\" aria-label=\""+d[1]+"\" /><output></output>";
-    row.querySelector("span").textContent = d[1];
-    box.appendChild(row);
-  });
+function cloneLook(theme){
+  var look = LUNA_LOOKS[theme === "light" ? "light" : "dark"];
+  return Object.assign({}, look, { body:Object.assign({}, look.body) });
 }
-buildSliders("bodySliders", BODY_SLIDERS);
-buildSliders("faceSliders", FACE_SLIDERS);
 function applyAppearanceToUI(){
-  var a = settings.appearance;
-  document.querySelectorAll("[data-ap]").forEach(function(el){
-    if(a[el.dataset.ap]) el.value = a[el.dataset.ap];
-  });
-  document.querySelectorAll("[data-ap-sel]").forEach(function(el){
-    if(a[el.dataset.apSel]) el.value = a[el.dataset.apSel];
-  });
-  document.querySelectorAll("[data-ap-check]").forEach(function(el){
-    el.checked = !!a[el.dataset.apCheck];
-  });
-  document.querySelectorAll("[data-ap-num]").forEach(function(el){
-    if(a[el.dataset.apNum] != null) el.value = a[el.dataset.apNum];
-  });
-  document.querySelectorAll("[data-ap-body]").forEach(function(el){
-    var v = a.body[el.dataset.apBody];
-    el.value = v == null ? 1 : v;
-    var out = el.parentNode.querySelector("output");
-    if(out) out.textContent = Math.round((v == null ? 1 : v) * 100) + "%";
+  var t = resolvedTheme();
+  document.querySelectorAll("[data-look]").forEach(function(btn){
+    var active = btn.dataset.look === t;
+    btn.classList.toggle("active", active);
+    btn.setAttribute("aria-pressed", active ? "true" : "false");
   });
 }
-function appearanceChanged(presetName){
-  if(presetName) settings.appearance.preset = presetName;
-  settings.appearance.glasses = settings.appearance.glassesStyle !== "nenhum";
+var lastLookTheme = null, lookSwapToken = 0;
+function applyLookForTheme(t, animate){
+  var changed = lastLookTheme !== null && lastLookTheme !== t;
+  lastLookTheme = t;
+  settings.appearance = cloneLook(t);
   if(!save(LS.settings, settings)) warnStorage();
-  if(window.__lunaAvatar) window.__lunaAvatar.setAppearance(settings.appearance);
+  applyAppearanceToUI();
+  var swap = function(){
+    if(window.__lunaAvatar) window.__lunaAvatar.setAppearance(settings.appearance);
+  };
+  var stage3d = $("luna3d");
+  var reduce = window.matchMedia &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(animate && changed && stage3d && !reduce){
+    /* transição suave: ela esmaece enquanto a cena clareia/escurece e
+       volta já no visual novo (a cena 3D já faz o fade dela) */
+    var token = ++lookSwapToken;
+    stage3d.classList.add("look-fading");
+    setTimeout(function(){
+      if(token !== lookSwapToken) return;
+      swap();
+      stage3d.classList.remove("look-fading");
+    }, 280);
+  } else {
+    lookSwapToken++;
+    if(stage3d) stage3d.classList.remove("look-fading");
+    swap();
+  }
 }
-document.querySelectorAll("[data-ap]").forEach(function(el){
-  el.addEventListener("input", function(){
-    settings.appearance[el.dataset.ap] = el.value; appearanceChanged("custom");
-  });
-});
-document.querySelectorAll("[data-ap-sel]").forEach(function(el){
-  el.addEventListener("change", function(){
-    settings.appearance[el.dataset.apSel] = el.value; appearanceChanged("custom");
-  });
-});
-document.querySelectorAll("[data-ap-check]").forEach(function(el){
-  el.addEventListener("change", function(){
-    settings.appearance[el.dataset.apCheck] = el.checked; appearanceChanged("custom");
-  });
-});
-document.querySelectorAll("[data-ap-num]").forEach(function(el){
-  el.addEventListener("input", function(){
-    settings.appearance[el.dataset.apNum] = parseFloat(el.value); appearanceChanged("custom");
-  });
-});
-document.querySelectorAll("[data-ap-body]").forEach(function(el){
-  el.addEventListener("input", function(){
-    settings.appearance.body[el.dataset.apBody] = parseFloat(el.value);
-    var out = el.parentNode.querySelector("output");
-    if(out) out.textContent = Math.round(parseFloat(el.value) * 100) + "%";
-    appearanceChanged("custom");
-  });
-});
-document.querySelectorAll("[data-preset]").forEach(function(btn){
+document.querySelectorAll("[data-look]").forEach(function(btn){
   btn.addEventListener("click", function(){
-    var preset = APPEARANCE_PRESETS[btn.dataset.preset];
-    if(!preset) return;
-    /* Preset muda cor/roupa/acessório, mas preserva corpo e tatuagem
-       que ele já ajustou — como trocar de look sem trocar de pessoa. */
-    settings.appearance = Object.assign({}, settings.appearance, preset,
-      { preset:btn.dataset.preset,
-        body:Object.assign({}, settings.appearance.body, preset.body || {}) });
-    applyAppearanceToUI();
-    appearanceChanged(btn.dataset.preset);
-    if(btn.dataset.preset === "dark" && settings.theme !== "dark"){
-      settings.theme = "dark"; applySettingsToUI(); applyTheme();
-      if(!save(LS.settings, settings)) warnStorage();
-    }
-    if((btn.dataset.preset === "secretaria" || btn.dataset.preset === "platinada") &&
-       settings.theme !== "light"){
-      settings.theme = "light"; applySettingsToUI(); applyTheme();
-      if(!save(LS.settings, settings)) warnStorage();
-    }
+    if(resolvedTheme() === btn.dataset.look) return;
+    settings.theme = btn.dataset.look;
+    if(!save(LS.settings, settings)) warnStorage();
+    applyTheme();
     showHappy();
   });
 });
@@ -6118,7 +5989,7 @@ function createLunaAvatar(container, wrap){
         (hairStyleFallback&&hairStyleApplied!=="longo-liso"
           ? " (neste modelo o cabelo não é separável, então ele foi escondido e ficaram só as peças novas, sem a franja original)"
           : "")+
-        ". Tipo de cabelo, camisa, colete, saia, corpo, rosto, tatuagem, óculos e salto ajustam nos controles acima.";
+        ". Visual simplificado: no tema claro ela é loira de roupa clara; no dark, cabelo preto e roupa preta — troca junto com o tema.";
     }
   }
 
@@ -7011,6 +6882,9 @@ function applyTheme(){
   var meta = document.querySelector('meta[name="theme-color"]');
   if(meta) meta.setAttribute("content", t === "light" ? "#eaf2fd" : "#070b14");
   if(window.__lunaAvatar) window.__lunaAvatar.setTheme(t);
+  /* o visual dela é amarrado ao tema: claro = loira de roupa clara,
+     dark = cabelo preto e roupa preta, com transição suave */
+  applyLookForTheme(t, true);
 }
 $("themeBtn").addEventListener("click", function(){
   settings.theme = resolvedTheme() === "dark" ? "light" : "dark";

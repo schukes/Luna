@@ -19,30 +19,27 @@ Sem servidor, sem mensalidade: os dados ficam **só no aparelho**.
   voz, cabelo com física, expressões, olhar que segue seu mouse/toque e
   reações ao clicar/arrastar. Se o modelo 3D falhar ao carregar, ela tenta
   de novo sozinha (até 3 vezes) e mostra erro claro se não conseguir.
-- **Personalização em menu próprio** (menu inferior → Personalizar): ela
-  aparece grande ao lado dos controles, com câmeras Corpo/Rosto/Cena.
-  **Tipo de cabelo** (longo liso, longo ondulado/enrolado, curto bob, rabo
-  de cavalo, maria-chiquinha, coque), cor do cabelo/olhos/roupa, tom de
-  pele, corpo, tatuagem, meia (inclusive meia-calça de perna toda), salto
-  ou botinha, acessórios 3D liga/desliga (óculos redondo/quadrado/gatinho,
-  headset, presilha de estrela, laço, brincos, gargantilha), presets
-  (Secretária loira, Professora, Vestido preto, Cabelo azul, Rosa fofa,
-  Platinada elegante, Casual, Luna dark) e troca do arquivo do modelo
-  `.vrm`. Tudo salvo no aparelho e aplicado na hora, vendo ela. O modelo
-  padrão é a **Sendagaya Shino**, amostra livre da VRoid/pixiv em CC0
-  (cabelo longo, camisa, colete e saia como peças separadas; uso,
-  modificação, redistribuição e uso comercial permitidos, sem crédito
-  obrigatório). Limite honesto: a franja é sempre a do modelo e o corte da
-  roupa é o dele (manga curta, saia plissada). Tendo um `.vrm` próprio, é
-  só trocar em Personalizar (vale na sessão) ou substituir `luna.vrm` na
-  raiz do repositório mantendo o nome (definitivo).
+- **Personalização simplificada** (menu inferior → Personalizar): só
+  **duas opções de visual, amarradas ao tema**. **Claro — dia**: cabelo
+  loiro e roupa clara, básica e sem muito detalhe. **Dark — noite**: o
+  mesmo modelo, com cabelo preto e roupa preta. Trocar o tema (botão
+  sol/lua, Configurações ou os cartões em Personalizar) troca ela junto,
+  com transição suave — sem presets, tipos de cabelo nem cores soltas.
+  Nome, voz e personalidade ficam na engrenagem; em Personalizar também
+  dá pra testar os movimentos e trocar o arquivo do modelo `.vrm`
+  (vale na sessão; definitivo é substituir `luna.vrm` na raiz mantendo
+  o nome). O modelo padrão é a **Sendagaya Shino**, amostra livre da
+  VRoid/pixiv em CC0 (cabelo longo, camisa, colete e saia como peças
+  separadas; uso, modificação, redistribuição e uso comercial
+  permitidos, sem crédito obrigatório).
 - **Personalidade consistente**: o perfil escolhido (ex.: Tímida fofa) vale
   em toda fala — voz natural do Gemini, voz do aparelho de reserva, prévias
   e frases locais — com selo na tela mostrando perfil + voz ativos.
-- **Tema claro**: escritório luminoso branco/azul. **Tema escuro**:
-  escritório dark futurista com neon azul, monitor e mesa brilhando. A cena
-  3D inteira muda com transição suave, sem trocar a personagem. Botão sol/lua
-  na tela, preferência salva e tema do sistema respeitado na primeira abertura.
+- **Tema claro = dia**: sol na janela e ela loira de roupa clara.
+  **Tema escuro = noite**: céu noturno e ela de cabelo preto e roupa
+  preta. A cena 3D inteira e o visual dela mudam juntos, com transição
+  suave. Botão sol/lua na tela, preferência salva e tema do sistema
+  respeitado na primeira abertura.
 - Tela fixa, sem rolagem da página: no computador, **Luna à esquerda e
   conversa à direita**; no celular, ela fica em cima e o chat embaixo. Menu
   inferior: Conversar / Memória / Personalizar / Ajuda / Configurações.

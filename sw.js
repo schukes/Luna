@@ -1,6 +1,6 @@
 /* Luna — service worker: cache do app para abrir offline.
    Dados do usuário (ideias, ajustes, chave) ficam no localStorage do aparelho. */
-var CACHE = "luna-v22";
+var CACHE = "luna-v23";
 var FILES = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png", "luna3d.min.js", "luna.vrm"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); })

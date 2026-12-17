@@ -4384,7 +4384,16 @@ function createLunaAvatar(container, wrap){
   var chTurn = channel(0), chHead = channel(0), chArms = channel(0),
       chGesture = channel(0), chWave = channel(0), chGlance = channel(0),
       chFacing = channel(0), chHolo = channel(0), chPanels = channel(0),
-      chDance = channel(0);
+      chDance = channel(0), chChin = channel(0), chError = channel(0),
+      chCelebrate = channel(0), chAwait = channel(0), chPoint = channel(0);
+  /* vida própria: micro-ações em repouso, olhar passeando, giro da
+     dança, mão no queixo pensando, comemoração e espera longa */
+  var idleAct = { name:null, start:0, dur:0, next:performance.now() + 7000 };
+  var gazeWander = { x:0, y:1.62, next:0 };
+  var danceSpinStart = 0, danceSpinNext = 0, danceSpinEnv = 0, danceSpinAng = 0;
+  var chinPhase = false, celebrateUntil = 0, awaitingSince = 0, wasAwaiting = false;
+  var thinkingSince = 0, wasThinking = false;
+  var lastHoverHeart = 0;
   function smoothDamp(ch, target, smoothTime, dt){
     smoothTime = Math.max(.0001, smoothTime);
     var omega = 2 / smoothTime;
@@ -4791,6 +4800,109 @@ function createLunaAvatar(container, wrap){
     flag.scale.set(1.4,.55,.5); flag.position.set(.065,.15,0); note.add(flag);
     note.userData.phase=ni/9*Math.PI*2;
     musicNotes.add(note);
+  }
+
+  /* Emojis flutuando ao redor dela: coração/estrela em repouso,
+     notinha dançando, balão pensando, gotinha no erro, Zzz na
+     espera longa. Sprites desenhados em canvas, sobem balançando
+     de leve e somem — fofura sem virar bagunça. */
+  var emojiTexCache = {};
+  function emojiTexture(ch){
+    if(emojiTexCache[ch]) return emojiTexCache[ch];
+    var c = document.createElement("canvas"); c.width = c.height = 128;
+    var g = c.getContext("2d");
+    g.font = "96px 'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif";
+    g.textAlign = "center"; g.textBaseline = "middle";
+    g.fillText(ch, 64, 70);
+    var tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    emojiTexCache[ch] = tex;
+    return tex;
+  }
+  var emojiPool = [];
+  function spawnEmoji(ch, x, y, size, life){
+    if(lunaReducedMotion()||!vrm) return; /* só depois que ela aparece */
+    var p = null;
+    for(var i = 0; i < emojiPool.length; i++)
+      if(!emojiPool[i].visible){ p = emojiPool[i]; break; }
+    if(!p){
+      if(emojiPool.length >= 16) return;
+      p = new THREE.Sprite(new THREE.SpriteMaterial({
+        transparent:true, depthWrite:false, opacity:0 }));
+      p.visible = false;
+      scene.add(p); emojiPool.push(p);
+    }
+    p.material.map = emojiTexture(ch);
+    p.material.needsUpdate = true;
+    p.position.set(x, y, .18 + Math.random() * .12);
+    p.userData = { born:performance.now(), life:(life || 2600) * (0.85 + Math.random() * .4),
+      size:size || .11, vx:(Math.random() - .5) * .03, vy:.13 + Math.random() * .06,
+      phase:Math.random() * Math.PI * 2, baseX:x };
+    p.visible = true;
+  }
+  function emojiBurst(list, n, size){
+    for(var i = 0; i < (n || 5); i++){
+      var side = i % 2 ? 1 : -1;
+      spawnEmoji(list[i % list.length],
+        -.3 + side * (.22 + Math.random() * .3),
+        1.42 + Math.random() * .38, size || .115, 2400);
+    }
+  }
+  var nextEmojiAt = performance.now() + 3500;
+  function updateEmojis(now, dt){
+    /* nascimento ambiente, conforme o contexto dela */
+    if(!lunaReducedMotion() && now >= nextEmojiAt){
+      var dancing = sceneCtx === "music";
+      var erroring = monitorState.mode === "error";
+      var hasResults = monitorState.mode === "results" || monitorState.mode === "page";
+      if(dancing){
+        spawnEmoji(Math.random() < .5 ? "🎵" : "🎶",
+          -.3 + (Math.random() < .5 ? -1 : 1) * (.3 + Math.random() * .22),
+          1.35 + Math.random() * .3, .145, 2200);
+        nextEmojiAt = now + 620;
+      }else if(erroring){
+        spawnEmoji("💦", -.3 + (Math.random() < .5 ? -.24 : .24), 1.62, .1, 1900);
+        nextEmojiAt = now + 1700;
+      }else if(awaiting && now - awaitingSince > 7000){
+        spawnEmoji("💤", -.02, 1.68, .12, 3000);
+        nextEmojiAt = now + 1500;
+      }else if(chinPhase || state === "thinking"){
+        spawnEmoji(Math.random() < .65 ? "💭" : "💡", .02, 1.72, .115, 2600);
+        nextEmojiAt = now + 2300;
+      }else if(working){
+        spawnEmoji(Math.random() < .5 ? "✨" : "💡",
+          -.3 + (Math.random() < .5 ? -1 : 1) * .42, 1.55 + Math.random() * .25, .1, 2300);
+        nextEmojiAt = now + 2900;
+      }else if(hasResults){
+        spawnEmoji("✨", -.3 + (Math.random() < .5 ? -1 : 1) * .36, 1.6, .105, 2200);
+        nextEmojiAt = now + 1900;
+      }else if(state === "listening"){
+        spawnEmoji(Math.random() < .5 ? "💗" : "✨",
+          -.3 + (Math.random() < .5 ? -1 : 1) * .34, 1.58, .095, 2300);
+        nextEmojiAt = now + 3600;
+      }else if(state === "idle" && !working){
+        var cute = ["💗", "⭐", "✨", "🌸", "💗"];
+        spawnEmoji(cute[Math.floor(Math.random() * cute.length)],
+          -.3 + (Math.random() < .5 ? -1 : 1) * (.3 + Math.random() * .18),
+          1.5 + Math.random() * .22, .1, 2700);
+        nextEmojiAt = now + 4200 + Math.random() * 3000;
+      }else{
+        nextEmojiAt = now + 1600;
+      }
+    }
+    emojiPool.forEach(function(p){
+      if(!p.visible) return;
+      var u = p.userData, age = now - u.born, k = age / u.life;
+      if(k >= 1){ p.visible = false; p.material.opacity = 0; return; }
+      var fadeIn = clamp(age / 320, 0, 1), fadeOut = clamp((1 - k) / .35, 0, 1);
+      p.material.opacity = Math.min(fadeIn, fadeOut) * .96;
+      var pop = .55 + .45 * smooth(age / 380);
+      p.scale.setScalar(u.size * pop * (1 + Math.sin(now * .004 + u.phase) * .07));
+      p.position.y += u.vy * dt;
+      p.position.x = u.baseX + u.vx * (age / 1000) +
+        Math.sin(now * .0022 + u.phase) * .035;
+      p.material.rotation = Math.sin(now * .0018 + u.phase) * .16;
+    });
   }
   function drawHoloPanels(){
     var labels=[
@@ -6248,6 +6360,15 @@ function createLunaAvatar(container, wrap){
     var turn=smooth(chTurn.v),headTurn=smooth(chHead.v),armWork=smooth(chArms.v);
     var gesture=smooth(chGesture.v),wave=smooth(chWave.v),glance=smooth(chGlance.v);
     var dance=smooth(chDance.v),facing=smooth(chFacing.v);
+    var chin=smooth(chChin.v),err=smooth(chError.v),
+        cel=smooth(chCelebrate.v),awaitAmt=smooth(chAwait.v),
+        pointAmt=smooth(chPoint.v);
+    var dancePh=t*3.6; /* passinho fofo, sem balançar o tronco */
+    var idleEnv=0,idleP=0;
+    if(idleAct.name&&dance<.05&&turn<.3){
+      idleP=clamp((now-idleAct.start)/idleAct.dur,0,1);
+      idleEnv=Math.sin(idleP*Math.PI);
+    }
     var breathe=reduced?0:Math.sin(t*1.25)*.5+.5;
     var touching=armWork>.4&&touchState.active>.05;
     var nod=0;
@@ -6263,9 +6384,17 @@ function createLunaAvatar(container, wrap){
     if(hips){
       var baseY=hips.userData._baseY;
       if(baseY===undefined){ baseY=hips.position.y; hips.userData._baseY=baseY; }
+      var baseX=hips.userData._baseX;
+      if(baseX===undefined){ baseX=hips.position.x; hips.userData._baseX=baseX; }
+      /* dança: passinho lateral pequeno + pulinho leve na batida,
+         pés alternando no chão — nada de balanço de tronco */
+      var hop=Math.pow(Math.max(0,Math.sin(dancePh*2)),2)*.011;
+      hips.position.x=baseX+dance*Math.sin(dancePh)*.034+
+        (idleAct.name==="sway"?idleEnv*Math.sin(t*2.1)*.02:0);
       hips.position.y=baseY+lerp(POSE_LOOK.hipsY,POSE_TOUCH.hipsY,turn)+breathe*.003+bounce+
-        dance*Math.abs(Math.sin(t*4.6))*.034;
-      hips.rotation.set(-.015,0,Math.sin(t*.42)*.006*(1-turn)+dance*Math.sin(t*4.6)*.045);
+        dance*(Math.abs(Math.sin(dancePh))*.013+hop)+cel*.012-err*.012+
+        (idleAct.name==="stretch"?idleEnv*.012:0);
+      hips.rotation.set(-.015,0,Math.sin(t*.42)*.005*(1-turn)+dance*Math.sin(dancePh)*.02);
     }
     Object.keys(POSE_LOOK).forEach(function(name){
       if(name==="hipsY"||name==="hipsRotY")return;
@@ -6274,13 +6403,33 @@ function createLunaAvatar(container, wrap){
       var mix=(name==="head"||name==="neck")?headTurn:
               (name.indexOf("Arm")!==-1||name.indexOf("Hand")!==-1||name.indexOf("Shoulder")!==-1)?armWork:turn;
       var rx=lerp(a[0],c[0],mix),ry=lerp(a[1],c[1],mix),rz=lerp(a[2],c[2],mix);
-      if(name==="chest"){ rx+=breathe*.016; rz+=Math.sin(t*.5)*.006*(1-turn)+dance*Math.sin(t*4.6)*.065; ry+=dance*Math.sin(t*2.3)*.09; }
+      if(name==="chest"){
+        rx+=breathe*.016; rz+=Math.sin(t*.5)*.005*(1-turn)+dance*Math.sin(dancePh)*.022;
+        ry+=dance*Math.sin(dancePh*.5)*.04;
+        if(state==="listening")rx-=.028; /* atenta, inclinada pra você */
+        rx-=err*.055+chin*.02; /* sem graça no erro, concentrada pensando */
+        if(idleAct.name==="stretch")rx+=idleEnv*.05;
+      }
       if(name==="spine")rx+=breathe*.009;
       if(name==="upperChest")rx+=breathe*.01;
+      if(name==="leftShoulder"){ rz+=breathe*.014+err*.07; }
+      if(name==="rightShoulder"){ rz-=breathe*.014+err*.07; }
       if(name==="head"){
         rx-=nod+(state==="listening"?.018:0);
-        ry+=glance*.26+Math.sin(t*.36)*.016*(1-headTurn);
-        rz+=(state==="listening"?.045:.008)+Math.sin(t*.52)*.009*(1-headTurn)+dance*Math.sin(t*4.6+1)*.055;
+        ry+=glance*.26+Math.sin(t*.36)*.014*(1-headTurn);
+        /* cabeça acompanha o olhar passeando / o mouse */
+        ry+=clamp((gazePos.x+.3)*.13,-.17,.17)*(1-headTurn)*(state==="idle"?.9:.45);
+        rx+=clamp((gazePos.y-1.62)*.11,-.07,.09)*(1-headTurn);
+        rz+=(state==="listening"?.055:.008)+Math.sin(t*.52)*.008*(1-headTurn)+dance*Math.sin(dancePh)*.05;
+        if(state==="speaking")rz+=Math.sin(t*.9)*.02;
+        rx-=err*.17; rz+=err*Math.sin(t*1.15)*.022; /* cabecinha baixa, sem graça */
+        rz+=chin*.07; rx-=chin*.035; /* mão no queixo, olhando pro nada */
+        rz+=awaitAmt*.075; /* esperando você, cabecinha de lado */
+        rx+=cel*.05;
+        if(idleAct.name==="look")ry+=Math.sin(idleP*Math.PI*2)*.32*idleEnv;
+        if(idleAct.name==="hum")rz+=Math.sin(t*2.2)*.05*idleEnv;
+        if(idleAct.name==="hair")rz-=idleEnv*.06;
+        if(idleAct.name==="stretch")rx+=idleEnv*.07;
         if(expr.laugh>.05)rx+=Math.abs(Math.sin(t*9))*.045*expr.laugh;
       }
       if(name==="neck")ry+=glance*.14;
@@ -6314,22 +6463,98 @@ function createLunaAvatar(container, wrap){
         if(name==="leftHand")rx-=Math.abs(gestL)*.45;
       }
       if(dance>.01){
-        if(name==="leftUpperArm")rz=lerp(rz,.88+Math.sin(t*4.6)*.17,dance);
-        if(name==="rightUpperArm")rz=lerp(rz,-.88-Math.sin(t*4.6+Math.PI)*.17,dance);
-        if(name==="leftUpperArm")rx=lerp(rx,.34,dance);
-        if(name==="rightUpperArm")rx=lerp(rx,.34,dance);
-        if(name==="leftLowerArm")ry=lerp(ry,-.72-Math.sin(t*4.6+1.2)*.2,dance);
-        if(name==="rightLowerArm")ry=lerp(ry,.72+Math.sin(t*4.6+2.4)*.2,dance);
-        if(name==="leftHand")rx-=Math.sin(t*9.2)*.14*dance;
-        if(name==="rightHand")rx-=Math.cos(t*9.2)*.14*dance;
-        /* dança em pé: joelhos flexionam no ritmo, pés marcam a
-           batida sem sair do chão */
-        if(name==="leftUpperLeg")rx+=(.1+Math.sin(t*4.6)*.07)*dance;
-        if(name==="rightUpperLeg")rx+=(.1+Math.sin(t*4.6+Math.PI)*.07)*dance;
-        if(name==="leftLowerLeg")rx-=(.16+Math.sin(t*4.6)*.09)*dance;
-        if(name==="rightLowerLeg")rx-=(.16+Math.sin(t*4.6+Math.PI)*.09)*dance;
-        if(name==="leftFoot")rx+=Math.sin(t*9.2)*.13*dance;
-        if(name==="rightFoot")rx+=Math.cos(t*9.2)*.13*dance;
+        /* dança fofa: bracinhos alternando pra cima e pra baixo,
+           cotovelos dobrados, passinhos laterais com um pezinho
+           de cada vez e giro ocasional de braços abertos */
+        var spin=danceSpinEnv*dance;
+        if(name==="leftUpperArm"){
+          rz=lerp(rz,.6+Math.sin(dancePh)*.36,dance);
+          rz=lerp(rz,.06,spin); rx=lerp(rx,.3,dance);
+        }
+        if(name==="rightUpperArm"){
+          rz=lerp(rz,-(.6-Math.sin(dancePh)*.36),dance);
+          rz=lerp(rz,-.06,spin); rx=lerp(rx,.3,dance);
+        }
+        if(name==="leftLowerArm"){
+          ry=lerp(ry,-(.88+Math.sin(dancePh+1.1)*.28),dance);
+          ry=lerp(ry,-.22,spin);
+        }
+        if(name==="rightLowerArm"){
+          ry=lerp(ry,.88+Math.sin(dancePh+Math.PI+1.1)*.28,dance);
+          ry=lerp(ry,.22,spin);
+        }
+        if(name==="leftHand")rx-=(.08+.09*Math.sin(dancePh*2))*dance;
+        if(name==="rightHand")rx-=(.08+.09*Math.cos(dancePh*2))*dance;
+        var stepL=Math.max(0,Math.sin(dancePh)),stepR=Math.max(0,-Math.sin(dancePh));
+        if(name==="leftUpperLeg"){ rx+=stepL*.3*dance; rz-=stepL*.05*dance; }
+        if(name==="rightUpperLeg"){ rx+=stepR*.3*dance; rz+=stepR*.05*dance; }
+        if(name==="leftLowerLeg")rx-=stepL*.4*dance;
+        if(name==="rightLowerLeg")rx-=stepR*.4*dance;
+        if(name==="leftFoot")rx+=stepL*.28*dance;
+        if(name==="rightFoot")rx+=stepR*.28*dance;
+      }
+      /* micro-ações da ociosa: espreguiçar, ajeitar o cabelo,
+         olhar em volta, cantarolar, balancinho fofo */
+      if(idleEnv>.01&&dance<.05){
+        var ie=idleEnv;
+        if(idleAct.name==="stretch"){
+          if(name==="leftUpperArm"){ rz=lerp(rz,.14,ie); rx=lerp(rx,.22,ie); }
+          if(name==="rightUpperArm"){ rz=lerp(rz,-.14,ie); rx=lerp(rx,.22,ie); }
+          if(name==="leftLowerArm")ry=lerp(ry,-.18,ie);
+          if(name==="rightLowerArm")ry=lerp(ry,.18,ie);
+        }else if(idleAct.name==="hair"){
+          if(name==="rightUpperArm"){ rx=lerp(rx,.52,ie); rz=lerp(rz,-.72,ie); }
+          if(name==="rightLowerArm")ry=lerp(ry,1.52,ie);
+          if(name==="rightHand")rx=lerp(rx,.3,ie);
+        }else if(idleAct.name==="sway"){
+          if(name==="leftUpperArm")rz+=Math.sin(t*2.1)*.05*ie;
+          if(name==="rightUpperArm")rz+=Math.sin(t*2.1)*.05*ie;
+          if(name==="leftLowerArm")ry-=Math.sin(t*2.1+1)*.07*ie;
+          if(name==="rightLowerArm")ry+=Math.sin(t*2.1+1)*.07*ie;
+        }else if(idleAct.name==="hum"){
+          if(name==="leftLowerArm")ry=lerp(ry,-.5,ie);
+          if(name==="rightLowerArm")ry=lerp(ry,.5,ie);
+          if(name==="leftUpperArm")rz=lerp(rz,1.08,ie);
+          if(name==="rightUpperArm")rz=lerp(rz,-1.08,ie);
+        }
+      }
+      /* pensando: mão no queixo, outro braço segurando o cotovelo */
+      if(chin>.01){
+        if(name==="rightUpperArm"){ rx=lerp(rx,.52,chin); rz=lerp(rz,-.94,chin); }
+        if(name==="rightLowerArm")ry=lerp(ry,1.44,chin);
+        if(name==="rightHand")rx=lerp(rx,.38,chin);
+        if(name==="leftUpperArm"){ rx=lerp(rx,.36,chin); rz=lerp(rz,1.04,chin); }
+        if(name==="leftLowerArm")ry=lerp(ry,-.66,chin);
+      }
+      /* erro: mãos juntinhas na frente, encolhida e sem graça */
+      if(err>.01){
+        if(name==="leftUpperArm"){ rx=lerp(rx,.64,err); rz=lerp(rz,.9,err); }
+        if(name==="rightUpperArm"){ rx=lerp(rx,.64,err); rz=lerp(rz,-.9,err); }
+        if(name==="leftLowerArm")ry=lerp(ry,-.98,err);
+        if(name==="rightLowerArm")ry=lerp(ry,.98,err);
+        if(name==="leftHand"||name==="rightHand")rx=lerp(rx,.3,err);
+      }
+      /* aguardando você: mãozinhas juntas, pedindo com jeitinho */
+      if(awaitAmt>.01&&err<.05){
+        if(name==="leftUpperArm"){ rx=lerp(rx,.68,awaitAmt); rz=lerp(rz,.88,awaitAmt); }
+        if(name==="rightUpperArm"){ rx=lerp(rx,.68,awaitAmt); rz=lerp(rz,-.88,awaitAmt); }
+        if(name==="leftLowerArm")ry=lerp(ry,-1.08,awaitAmt);
+        if(name==="rightLowerArm")ry=lerp(ry,1.08,awaitAmt);
+      }
+      /* apontando a melhor opção no holograma, feliz */
+      if(pointAmt>.01){
+        /* braço esquerdo: é o lado do holograma de resultados */
+        if(name==="leftUpperArm"){ rx=lerp(rx,.82,pointAmt); rz=lerp(rz,.68,pointAmt); }
+        if(name==="leftLowerArm")ry=lerp(ry,-.16-Math.sin(t*3.2)*.05,pointAmt);
+        if(name==="leftHand")rx=lerp(rx,-.12,pointAmt);
+        if(name==="head")ry-=pointAmt*.12;
+      }
+      /* comemorando: bracinhos pra cima */
+      if(cel>.01&&dance<.05&&pointAmt<.3){
+        if(name==="leftUpperArm"){ rz=lerp(rz,.12,cel); rx=lerp(rx,.24,cel); }
+        if(name==="rightUpperArm"){ rz=lerp(rz,-.12,cel); rx=lerp(rx,.24,cel); }
+        if(name==="leftLowerArm")ry=lerp(ry,-.3,cel);
+        if(name==="rightLowerArm")ry=lerp(ry,.3,cel);
       }
       /* balancinho discreto do pé em repouso: ela está viva, não estátua */
       /* transferência de peso sutil em repouso: quadril e tronco
@@ -6360,6 +6585,8 @@ function createLunaAvatar(container, wrap){
         var inter=bone(side+finger+"Intermediate");
         var distal=bone(side+finger+"Distal");
         var curl=.16+armWork*.2+(state==="speaking"?.05:0);
+        if(pointAmt>.05&&side==="left")
+          curl=finger==="Index"?.05:.62; /* indicador apontando */
         if(touching){
           /* indicador estendido tocando/apontando; os outros
              dedos recolhidos, como quem usa uma tela de toque.
@@ -6431,11 +6658,24 @@ function createLunaAvatar(container, wrap){
       }
     }
     if(now>exprUntil){
-      exprTarget={
-        happy:state==="speaking"?.38:state==="listening"?.34:.22,
-        surprised:0,sad:0,angry:0,
-        relaxed:state==="idle"?.26:.1,wink:0,laugh:0
-      };
+      /* reação certa pra cada contexto */
+      if(monitorState.mode==="error")
+        exprTarget={ happy:.05,surprised:.32,sad:.55,angry:0,relaxed:0,wink:0,laugh:0 };
+      else if(sceneCtx==="music")
+        exprTarget={ happy:.88,surprised:0,sad:0,angry:0,relaxed:.18,wink:0,laugh:0 };
+      else if(awaiting)
+        exprTarget={ happy:.48,surprised:.08,sad:0,angry:0,
+          relaxed:(now-awaitingSince>9000)?.55:.28,wink:0,laugh:0 };
+      else if(chinPhase||state==="thinking")
+        exprTarget={ happy:.16,surprised:.14,sad:0,angry:0,relaxed:.14,wink:0,laugh:0 };
+      else if((monitorState.mode==="results"||monitorState.mode==="page")&&state==="speaking")
+        exprTarget={ happy:.82,surprised:.1,sad:0,angry:0,relaxed:.12,wink:0,laugh:0 };
+      else
+        exprTarget={
+          happy:state==="speaking"?.46:state==="listening"?.42:.3,
+          surprised:0,sad:0,angry:0,
+          relaxed:state==="idle"?.3:.12,wink:0,laugh:0
+        };
     }
     Object.keys(expr).forEach(function(k){ expr[k]=damp(expr[k],exprTarget[k]||0,7,dt); });
     syllablePulse*=Math.exp(-7*dt);
@@ -6504,6 +6744,15 @@ function createLunaAvatar(container, wrap){
     gazePointer.y=clamp((ev.clientY/window.innerHeight)*2-1,-1,1);
     lastPointer=performance.now();
   },{ passive:true });
+  /* passar o mouse nela: um coraçãozinho e um sorriso */
+  wrap.addEventListener("pointerenter",function(){
+    var now=performance.now();
+    if(state!=="idle"||working||now-lastHoverHeart<4500)return;
+    lastHoverHeart=now;
+    spawnEmoji("💗",.04,1.64,.11,2400);
+    exprTarget={ happy:.68,surprised:.08,sad:0,angry:0,relaxed:.25,wink:0,laugh:0 };
+    exprUntil=now+1600;
+  });
 
   function cameraGoal(){
     var aspect=camera.aspect||1.4,turn=smooth(chTurn.v);
@@ -6549,9 +6798,50 @@ function createLunaAvatar(container, wrap){
         pixelRatioCap=Math.min(window.innerWidth<760?1.5:1.75,pixelRatioCap+.2); resize();
       }
     }
-    var wantType=(working||sceneCtx==="researching"||sceneCtx==="thinking"||state==="thinking")&&
-      !awaiting&&state!=="speaking"&&state!=="listening"&&now>=ackUntil;
     var reduced=lunaReducedMotion();
+    if(awaiting&&!wasAwaiting)awaitingSince=now;
+    wasAwaiting=awaiting;
+    /* pensando de verdade: parte do tempo ela para, mão no queixo,
+       olhando pro nada — depois volta pras telas holográficas */
+    var isThinking=state==="thinking"&&sceneCtx==="thinking";
+    if(isThinking&&!wasThinking)thinkingSince=now;
+    wasThinking=isThinking;
+    chinPhase=isThinking&&
+      monitorState.mode==="idle"&&(testMode==="thinking"||!working)&&
+      !awaiting&&(((now-thinkingSince)/1000)%7)<3.2;
+    var wantType=(working||sceneCtx==="researching"||sceneCtx==="thinking"||state==="thinking")&&
+      !awaiting&&state!=="speaking"&&state!=="listening"&&now>=ackUntil&&!chinPhase;
+    smoothDamp(chChin,chinPhase?1:0,reduced?.12:.45,dt);
+    smoothDamp(chError,monitorState.mode==="error"?1:0,reduced?.12:.5,dt);
+    smoothDamp(chCelebrate,now<celebrateUntil?1:0,reduced?.12:.32,dt);
+    smoothDamp(chAwait,awaiting?1:0,reduced?.12:.5,dt);
+    /* micro-ações em repouso: ela vive, não fica estátua */
+    if(!reduced&&state==="idle"&&!working&&sceneCtx==="idle"&&!awaiting&&
+       monitorState.mode!=="error"&&cameraMode==="scene"){
+      if(idleAct.name&&now-idleAct.start>=idleAct.dur){
+        idleAct.name=null;
+        idleAct.next=now+6500+Math.random()*6500;
+      }else if(!idleAct.name&&now>=idleAct.next){
+        var acts=["stretch","hair","look","hum","sway","hair","look"];
+        idleAct.name=acts[Math.floor(Math.random()*acts.length)];
+        idleAct.start=now;
+        idleAct.dur=idleAct.name==="stretch"?3400:2700+Math.random()*700;
+        exprUntil=now+idleAct.dur;
+        if(idleAct.name==="hum"){
+          exprTarget={ happy:.75,surprised:0,sad:0,angry:0,relaxed:.6,wink:0,laugh:0 };
+          spawnEmoji("🎵",.02,1.66,.11,2400);
+        }else if(idleAct.name==="stretch"){
+          exprTarget={ happy:.55,surprised:0,sad:0,angry:0,relaxed:.65,wink:0,laugh:0 };
+        }else if(idleAct.name==="sway"){
+          exprTarget={ happy:.7,surprised:0,sad:0,angry:0,relaxed:.3,wink:0,laugh:0 };
+          spawnEmoji("💗",-.62,1.6,.105,2500);
+        }else{
+          exprTarget={ happy:.5,surprised:.06,sad:0,angry:0,relaxed:.3,wink:0,laugh:0 };
+        }
+      }
+    }else if(idleAct.name){
+      idleAct.name=null; idleAct.next=now+8000;
+    }
     smoothDamp(chHead,wantType?1:0,reduced?.12:.42,dt);
     smoothDamp(chTurn,wantType?1:0,reduced?.14:.58,dt);
     smoothDamp(chArms,wantType?1:0,reduced?.14:.5,dt);
@@ -6569,19 +6859,40 @@ function createLunaAvatar(container, wrap){
     smoothDamp(chHolo,researching?1:hasResults?.36:taskOn?.58:0,reduced?.14:.55,dt);
     smoothDamp(chPanels,(taskOn||musicOn)?1:researching?.55:0,reduced?.14:.5,dt);
     smoothDamp(chDance,musicOn?1:0,reduced?.14:.45,dt);
+    /* giro fofo ocasional da dança: uma voltinha completa, braços
+       abertos, e volta de frente pra você */
+    danceSpinEnv=0; danceSpinAng=0;
+    if(musicOn&&!reduced&&smooth(chDance.v)>.6){
+      if(!danceSpinStart&&now>=danceSpinNext){
+        danceSpinStart=now;
+        emojiBurst(["🎶","⭐","🎵"],4,.11);
+      }
+      if(danceSpinStart){
+        var spinP=(now-danceSpinStart)/1150;
+        if(spinP>=1){ danceSpinStart=0; danceSpinNext=now+8500+Math.random()*5500; }
+        else{
+          danceSpinAng=smooth(spinP)*Math.PI*2;
+          danceSpinEnv=Math.sin(spinP*Math.PI);
+        }
+      }
+    }else if(!musicOn){
+      danceSpinStart=0; danceSpinNext=now+6000;
+    }
     /* Ela gira em torno do próprio eixo, pés plantados.
        Pesquisa: ~117° — costas/lado, holograma na frente das mãos.
-       Tarefa: ~68° — de lado, painéis ao redor. Dança: balanço leve
-       do corpo inteiro no ritmo. */
-    var faceAng=smooth(chFacing.v)*2.05+
-      (reduced?0:smooth(chDance.v)*Math.sin(now*.0023)*.055);
+       Tarefa: ~68° — de lado, painéis ao redor. Dança: de frente,
+       passinhos e voltinha ocasional. */
+    var faceAng=smooth(chFacing.v)*2.05+danceSpinAng+
+      (reduced?0:smooth(chDance.v)*Math.sin(now*.0018)*.018);
     currentFaceAng=faceAng;
     if(vrm)vrm.scene.rotation.y=Math.PI+faceAng;
     themeMix=damp(themeMix,themeTarget,reduced?18:4.2,dt);
     if(Math.abs(themeMix-themeTarget)<.002)themeMix=themeTarget;
 
     var gazeGoal;
-    if(chHead.v>.45)
+    if(chinPhase)
+      gazeGoal=new THREE.Vector3(-.85,1.98,3); /* olhando pro nada, pensando */
+    else if(chHead.v>.45)
       gazeGoal=new THREE.Vector3(.25+Math.sin(now*.0008)*.12,1.38+Math.sin(now*.0011)*.04,-.5);
     else if(chGlance.v>.45)
       gazeGoal=new THREE.Vector3(.55,1.5,-.4);
@@ -6589,8 +6900,19 @@ function createLunaAvatar(container, wrap){
       gazeGoal=new THREE.Vector3(-.3,1.62,3);
     else if(now-lastPointer<5000)
       gazeGoal=new THREE.Vector3(gazePointer.x*1.05,1.64-gazePointer.y*.4,3);
-    else
-      gazeGoal=new THREE.Vector3(Math.sin(now*.00032)*.26,1.62,3);
+    else{
+      /* olhar passeando: ela repara nas coisas ao redor e volta
+         pra você, como gente — nada de olhar fixo de estátua */
+      if(now>=gazeWander.next){
+        gazeWander.next=now+2300+Math.random()*2400;
+        if(Math.random()<.45){ gazeWander.x=-.3; gazeWander.y=1.62; }
+        else{
+          gazeWander.x=-.3+(Math.random()*2-1)*.85;
+          gazeWander.y=1.42+Math.random()*.42;
+        }
+      }
+      gazeGoal=new THREE.Vector3(gazeWander.x,gazeWander.y,3);
+    }
     gazePos.x=damp(gazePos.x,gazeGoal.x,5,dt);
     gazePos.y=damp(gazePos.y,gazeGoal.y,5,dt);
     gazePos.z=damp(gazePos.z,gazeGoal.z,5,dt);
@@ -6649,6 +6971,7 @@ function createLunaAvatar(container, wrap){
     computeTouch(now,
       (wantType&&chArms.v>.35)?smooth(chArms.v):0,
       hasResults&&state==="speaking"&&chHolo.v>.2);
+    smoothDamp(chPoint,touchState.point>0?1:0,reduced?.12:.4,dt);
     screenTimer+=dt;
     if(screenTimer>(monitorState.mode==="searching"?.08:working?.16:.65)){ screenTimer=0; drawScreen(now); }
     applyThemeMix(now,dt);
@@ -6680,6 +7003,7 @@ function createLunaAvatar(container, wrap){
       fingerGlow.scale.setScalar(1+touchState.tap*.9);
     }
     applyExpressions(now,dt);
+    updateEmojis(now,dt);
     if(vrm)vrm.update(Math.min(dt,1/30));
     if(bootLeft.visible){ updateBoot(bootLeft,"leftFoot","leftToes"); updateBoot(bootRight,"rightFoot","rightToes"); }
     updateTattoo();
@@ -6705,6 +7029,7 @@ function createLunaAvatar(container, wrap){
     }
     var chip=sceneCtx==="music"?"dancing":
       monitorState.mode==="error"?"error":
+      chinPhase?"thinking":
       awaiting?"awaiting":
       researching?"researching":
       hasResults&&state==="speaking"?"results":
@@ -6715,7 +7040,8 @@ function createLunaAvatar(container, wrap){
       chipState=chip;
       document.body.setAttribute("data-pose",chip);
       poseChip(chip==="dancing"?"dançando pra você ♪":
-        chip==="error"?"ops · mostrando o erro no holograma":
+        chip==="error"?"ops… fiquei sem graça 💦":
+        chip==="thinking"?"pensando… 💭":
         chip==="awaiting"?"aguardando sua confirmação":
         chip==="researching"?"pesquisando nas telas holográficas":
         chip==="results"?"apontando a melhor opção":
@@ -6786,6 +7112,12 @@ function createLunaAvatar(container, wrap){
     react:function(cls){
       var now=performance.now();
       exprUntil=now+2200; bounceUntil=now+850;
+      if(cls==="react-heart")emojiBurst(["💗","💖","✨"],6,.12);
+      else if(cls==="react-laugh"){ emojiBurst(["⭐","✨","💗"],5,.11); celebrateUntil=now+950; }
+      else if(cls==="react-surprise")emojiBurst(["⭐","✨"],4,.11);
+      else if(cls==="react-dizzy")emojiBurst(["⭐","💫"],4,.11);
+      else if(cls==="react-wink")emojiBurst(["💗","✨"],3,.105);
+      else { emojiBurst(["💗","⭐","✨"],5,.11); celebrateUntil=now+950; }
       if(cls==="react-wink")exprTarget={ happy:.8,surprised:0,sad:0,angry:0,relaxed:.1,wink:1,laugh:0 };
       else if(cls==="react-heart")exprTarget={ happy:1,surprised:0,sad:0,angry:0,relaxed:.25,wink:0,laugh:0 };
       else if(cls==="react-laugh")exprTarget={ happy:1,surprised:0,sad:0,angry:0,relaxed:0,wink:0,laugh:1 };
@@ -6803,7 +7135,17 @@ function createLunaAvatar(container, wrap){
     setAppearance:function(a){ appearance=a||appearance; applyAppearance(); start(); },
     setMonitor:function(data){
       data=data||{};
-      if(data.mode&&data.mode!==monitorState.mode)monitorState.startedAt=performance.now();
+      if(data.mode&&data.mode!==monitorState.mode){
+        monitorState.startedAt=performance.now();
+        var nowM=performance.now();
+        if(data.mode==="results"||data.mode==="page"){
+          /* achou! comemora e aponta feliz */
+          celebrateUntil=nowM+1100; bounceUntil=nowM+850;
+          emojiBurst(["✨","⭐","💗"],6,.115);
+        }else if(data.mode==="error"){
+          emojiBurst(["💦","💦"],3,.105);
+        }
+      }
       Object.keys(data).forEach(function(k){ monitorState[k]=data[k]; });
       monitorState.updatedAt=performance.now();
       drawScreen(performance.now()); drawHoloPanels();
@@ -6824,14 +7166,18 @@ function createLunaAvatar(container, wrap){
       else if(name==="researching"){ state="thinking"; sceneCtx="researching"; working=true; workLabel="pesquisando pra você";
         monitorState.mode="searching"; monitorState.query="memória RAM DDR5"; monitorState.startedAt=now; }
       else if(name==="executing"){ state="thinking"; sceneCtx="thinking"; working=true; workLabel="executando a tarefa"; monitorState.mode="idle"; }
-      else if(name==="dancing"){ state="idle"; sceneCtx="music"; working=false; monitorState.mode="idle"; }
+      else if(name==="dancing"){ state="idle"; sceneCtx="music"; working=false; monitorState.mode="idle";
+        danceSpinNext=now+6500; emojiBurst(["🎵","🎶","⭐"],5,.115); }
       else if(name==="results"){ state="speaking"; sceneCtx="idle"; working=false; voiceMode="device";
-        monitorState.mode="results"; monitorState.query="memória RAM DDR5"; }
+        monitorState.mode="results"; monitorState.query="memória RAM DDR5";
+        celebrateUntil=now+1100; bounceUntil=now+850; emojiBurst(["✨","⭐","💗"],6,.115); }
       else if(name==="error"){ state="idle"; sceneCtx="idle"; working=false;
         monitorState.mode="error"; monitorState.query="pesquisa";
+        emojiBurst(["💦","💦"],3,.105);
         exprTarget={ happy:.05,surprised:.5,sad:.55,angry:0,relaxed:0,wink:0,laugh:0 }; exprUntil=now+4000; }
       else if(name==="wave"){ state="idle"; sceneCtx="idle"; working=false; monitorState.mode="idle";
-        waveUntil=now+2600; exprTarget={ happy:.9,surprised:.1,sad:0,angry:0,relaxed:.15,wink:0,laugh:0 }; exprUntil=now+2600; }
+        waveUntil=now+2600; emojiBurst(["💗","✨"],4,.11);
+        exprTarget={ happy:.9,surprised:.1,sad:0,angry:0,relaxed:.15,wink:0,laugh:0 }; exprUntil=now+2600; }
       else if(name==="awaiting"){ state="listening"; sceneCtx="idle"; working=false; awaiting=true; monitorState.mode="idle"; }
       drawHoloPanels(); drawScreen(now); chipState=""; start();
     },
@@ -6973,13 +7319,6 @@ if(naturalVoiceWanted() && hasGeminiKey()){
   addMsg("sys","Voz natural (IA) ligada: falo com a voz gerada pelo Gemini usando sua chave, em português e no tom da personalidade. Para trocar a voz, engrenagem → Personalidade e voz.");
 }
 })();
-</script>
-<script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", function () {
-    navigator.serviceWorker.register("sw.js").catch(function () {});
-  });
-}
 </script>
 </body>
 </html>

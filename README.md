@@ -2,13 +2,13 @@
 
 Assistente pessoal feminina, em português brasileiro: uma secretária em
 **3D em tempo real** (three.js + three-vrm, sem imagem nem vídeo da
-personagem), sentada na cadeira dela, interagindo com hologramas flutuantes, com voz. Roda no
+personagem), em pé no escritório dela, interagindo com hologramas flutuantes, com voz. Roda no
 navegador do celular ou do computador e pode ser instalada como app (PWA).
 Sem servidor, sem mensalidade: os dados ficam **só no aparelho**.
 
 ## A Luna
 
-- **Avatar 3D vivo com hologramas**: ela fica sentada na cadeira dela,
+- **Avatar 3D vivo com hologramas**: ela fica em pé no centro da cena,
   olhando pra você, respirando e piscando. Ao pesquisar, ela **vira de
   costas/lado e abre um monitor holográfico flutuante** à frente dela,
   gesticulando e digitando nos hologramas enquanto os resultados reais
@@ -20,17 +20,22 @@ Sem servidor, sem mensalidade: os dados ficam **só no aparelho**.
   reações ao clicar/arrastar. Se o modelo 3D falhar ao carregar, ela tenta
   de novo sozinha (até 3 vezes) e mostra erro claro se não conseguir.
 - **Personalização em menu próprio** (menu inferior → Personalizar): ela
-  aparece grande ao lado dos controles, com câmeras Corpo/Rosto/Cena. Cor do
-  cabelo, dos olhos, da roupa e tom de pele, acessórios 3D liga/desliga
-  (headset de secretária, óculos, presilha de estrela — todos desligados por
-  padrão), presets rápidos (Luna clara, Luna dark, Rosa, Menta, Violeta,
-  Original) e troca do arquivo do modelo `.vrm`. Tudo salvo no aparelho e
-  aplicado na hora, vendo ela. O modelo padrão é um
-  avatar de amostra livre da VRoid/pixiv (cabelo claro longo, olhos azuis;
-  licença permite uso, modificação e redistribuição, sem crédito obrigatório)
-  — não é um modelo 3D da arte original da Luna. Tendo um `.vrm` dela, é só
-  trocar em Personalizar (vale na sessão) ou substituir
-  `luna.vrm` na raiz do repositório mantendo o nome (definitivo).
+  aparece grande ao lado dos controles, com câmeras Corpo/Rosto/Cena.
+  **Tipo de cabelo** (longo liso, longo ondulado/enrolado, curto bob, rabo
+  de cavalo, maria-chiquinha, coque), cor do cabelo/olhos/roupa, tom de
+  pele, corpo, tatuagem, meia (inclusive meia-calça de perna toda), salto
+  ou botinha, acessórios 3D liga/desliga (óculos redondo/quadrado/gatinho,
+  headset, presilha de estrela, laço, brincos, gargantilha), presets
+  (Secretária loira, Professora, Vestido preto, Cabelo azul, Rosa fofa,
+  Platinada elegante, Casual, Luna dark) e troca do arquivo do modelo
+  `.vrm`. Tudo salvo no aparelho e aplicado na hora, vendo ela. O modelo
+  padrão é a **Sendagaya Shino**, amostra livre da VRoid/pixiv em CC0
+  (cabelo longo, camisa, colete e saia como peças separadas; uso,
+  modificação, redistribuição e uso comercial permitidos, sem crédito
+  obrigatório). Limite honesto: a franja é sempre a do modelo e o corte da
+  roupa é o dele (manga curta, saia plissada). Tendo um `.vrm` próprio, é
+  só trocar em Personalizar (vale na sessão) ou substituir `luna.vrm` na
+  raiz do repositório mantendo o nome (definitivo).
 - **Personalidade consistente**: o perfil escolhido (ex.: Tímida fofa) vale
   em toda fala — voz natural do Gemini, voz do aparelho de reserva, prévias
   e frases locais — com selo na tela mostrando perfil + voz ativos.

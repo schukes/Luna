@@ -741,7 +741,7 @@
     backdrop-filter:blur(8px);pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.28);
   }
   .pose-chip i{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok)}
-  body[data-pose="typing"] .pose-chip i{background:var(--cyan);box-shadow:0 0 12px var(--cyan);animation:pulse .55s infinite}
+  body[data-pose="touching"] .pose-chip i{background:var(--cyan);box-shadow:0 0 12px var(--cyan);animation:pulse .55s infinite}
   body[data-pose="turning"] .pose-chip i{background:var(--gold);box-shadow:0 0 12px var(--gold)}
   html[data-theme="light"] .pose-chip{background:rgba(255,255,255,.74);color:#14406e;border-color:rgba(31,130,220,.45)}
   .luna-loading{
@@ -937,7 +937,7 @@
       <canvas id="net" aria-hidden="true"></canvas>
       <div class="speech-bubble" id="speechBubble" aria-live="polite"></div>
       <div class="robot-wrap" id="lunaWrap" role="button" tabindex="0" aria-label="Interagir com a Luna: toque, clique ou arraste" title="Toque ou arraste a Luna">
-        <div id="luna3d" role="img" aria-label="Luna em 3D, em pé num escritório futurista: olha pra você, vira para o monitor holográfico e interage com as mãos enquanto trabalha, depois volta a olhar pra você e fala"></div>
+        <div id="luna3d" role="img" aria-label="Luna em 3D, anime adulta em pé num escritório: olha pra você, vira para o computador holográfico e toca, arrasta e amplia as telas com as mãos enquanto trabalha, depois volta a olhar pra você e fala"></div>
         <div class="luna-loading" id="lunaLoading" role="status">
           <span id="lunaLoadingText">Carregando a Luna 3D…</span>
           <span class="bar"><i id="lunaLoadingBar"></i></span>
@@ -965,7 +965,7 @@
       <div class="stage-actions">
         <button class="btn primary" id="soundBtn" type="button">Ativar som e cumprimentar</button>
         <button class="btn" id="stopVoiceBtn" type="button">Parar de falar</button>
-        <button class="btn" id="demoWorkBtn" type="button" title="Ela vira pro computador, digita e volta pra falar">Ver ela trabalhando</button>
+        <button class="btn" id="demoWorkBtn" type="button" title="Ela vira pro computador holográfico, toca e arrasta as telas e volta pra falar">Ver ela trabalhando</button>
       </div>
 
       <div class="timer-chip" id="timerChip" role="status">
@@ -1159,8 +1159,8 @@
       <label class="f"><span>Tema (a Luna muda junto)</span>
         <select id="themeSelect">
           <option value="auto">Automático (tema do aparelho)</option>
-          <option value="light">Claro — Luna branca com azul</option>
-          <option value="dark">Escuro — Luna dark com neon</option>
+          <option value="light">Claro — dia, com sol na janela</option>
+          <option value="dark">Escuro — noite</option>
         </select>
       </label>
       <label class="check"><input type="checkbox" id="speakToggle" checked /> Falar as respostas em voz alta</label>
@@ -1178,7 +1178,7 @@
   <!-- ============ VIEW: PERSONALIZAR A LUNA ============ -->
   <section class="view" id="viewPersonalize" aria-label="Personalizar a Luna" hidden>
     <div class="view-head">
-      <div><h2>Personalizar a Luna</h2><p>Corpo, rosto, cabelo, roupa, tatuagem, óculos, salto e movimentos — vendo ela ao lado.</p></div>
+      <div><h2>Personalizar a Luna</h2><p>Corpo, rosto, tipo de cabelo, roupa, tatuagem, óculos, salto e movimentos — vendo ela ao lado.</p></div>
       <button class="btn" type="button" data-goto="chat">Voltar</button>
     </div>
     <div class="personalize-layout">
@@ -1193,16 +1193,16 @@
         <button type="button" data-camera="scene">Cena</button>
       </div>
       <div class="preset-row" role="group" aria-label="Presets de aparência">
-        <button class="btn small" type="button" data-preset="clara">Luna clara</button>
+        <button class="btn small" type="button" data-preset="secretaria">Secretária loira</button>
+        <button class="btn small" type="button" data-preset="professora">Professora</button>
+        <button class="btn small" type="button" data-preset="vestido">Vestido preto</button>
+        <button class="btn small" type="button" data-preset="azul">Cabelo azul</button>
+        <button class="btn small" type="button" data-preset="rosa">Rosa fofa</button>
+        <button class="btn small" type="button" data-preset="platinada">Platinada elegante</button>
+        <button class="btn small" type="button" data-preset="casual">Casual</button>
         <button class="btn small" type="button" data-preset="dark">Luna dark</button>
-        <button class="btn small" type="button" data-preset="executiva">Executiva</button>
-        <button class="btn small" type="button" data-preset="neon">Neon</button>
-        <button class="btn small" type="button" data-preset="rosa">Rosa</button>
-        <button class="btn small" type="button" data-preset="menta">Menta</button>
-        <button class="btn small" type="button" data-preset="violeta">Violeta</button>
-        <button class="btn small" type="button" data-preset="original">Original</button>
       </div>
-      <p class="hint">“Luna dark” é dark de verdade: cabelo, roupa e cenário escuros, com neon contido — e já troca a página pro tema escuro. “Luna clara” faz o caminho inverso.</p>
+      <p class="hint">Cabelo longo de verdade, camisa, colete e saia como peças separadas, salto — estilos de anime adulta com roupa comum e elegante, inspirados nas suas referências. O único elemento futurista é o computador holográfico que ela usa com as mãos. “Luna dark” é dark de verdade e já troca a página pro tema escuro (noite); os looks claros combinam com o tema claro (dia, com sol na janela).</p>
 
       <h3>Testar movimentos</h3>
       <p class="sec-sub">Toque num estado e veja ela executar na hora, com limites anatômicos de corpo humano. “Parar teste” volta ao normal.</p>
@@ -1226,8 +1226,8 @@
       <div class="color-grid">
         <label class="f"><span>Cor do cabelo</span><input id="apHair" data-ap="hair" type="color" value="#dceeff" /></label>
         <label class="f"><span>Cor dos olhos</span><input id="apEyes" data-ap="eyes" type="color" value="#2f9bff" /></label>
-        <label class="f"><span>Cor da roupa</span><input id="apCloth" data-ap="cloth" type="color" value="#7fb2e8" /></label>
-        <label class="f"><span>Detalhes / calçado original</span><input id="apCloth2" data-ap="cloth2" type="color" value="#2b5d94" /></label>
+        <label class="f"><span>Cor da camisa / vestido</span><input id="apCloth" data-ap="cloth" type="color" value="#7fb2e8" /></label>
+        <label class="f"><span>Cor da saia / detalhes</span><input id="apCloth2" data-ap="cloth2" type="color" value="#2b5d94" /></label>
         <label class="f"><span>Tom de pele</span><input id="apSkin" data-ap="skin" type="color" value="#ffd9c2" /></label>
         <label class="f"><span>Batom</span><input id="apLip" data-ap="lip" type="color" value="#e56b8c" /></label>
         <label class="f"><span>Sobrancelha / delineado</span><input id="apBrow" data-ap="brow" type="color" value="#5a4632" /></label>
@@ -1236,10 +1236,19 @@
       <div class="select-grid">
         <label class="f"><span>Estilo da roupa</span>
           <select data-ap-sel="outfit">
-            <option value="padrao">Padrão futurista</option>
+            <option value="secretaria">Camisa + saia (secretária)</option>
+            <option value="professora">Camisa + saia (professora)</option>
+            <option value="vestido">Vestido elegante</option>
+            <option value="casual">Blusa + saia casual</option>
             <option value="dark">Dark elegante</option>
-            <option value="neon">Neon luminoso</option>
-            <option value="pastel">Pastel suave</option>
+          </select></label>
+        <label class="f"><span>Pernas / meia</span>
+          <select data-ap-sel="legs">
+            <option value="pele">Pele</option>
+            <option value="meia-calca">Meia-calça preta (perna toda)</option>
+            <option value="meia-preta">Meia 3/4 preta</option>
+            <option value="meia-branca">Meia branca</option>
+            <option value="meia-saia">Meia da cor da saia</option>
           </select></label>
         <label class="f"><span>Calçado</span>
           <select data-ap-sel="boots">
@@ -1254,7 +1263,20 @@
       <div id="bodySliders"></div>
 
       <h3>Rosto e cabelo</h3>
-      <p class="sec-sub">Tamanho do rosto e dos olhos, volume e comprimento do cabelo.</p>
+      <p class="sec-sub">Tipo de cabelo de verdade (muda na hora, vendo ela), tamanho do rosto e dos olhos, volume e comprimento.</p>
+      <div class="select-grid">
+        <label class="f"><span>Tipo de cabelo</span>
+          <select data-ap-sel="hairStyle">
+            <option value="longo-liso">Longo liso</option>
+            <option value="ondulado">Longo ondulado / enrolado</option>
+            <option value="curto">Curto (bob)</option>
+            <option value="rabo">Preso — rabo de cavalo</option>
+            <option value="maria-chiquinha">Preso — maria-chiquinha</option>
+            <option value="coque">Preso — coque</option>
+          </select></label>
+        <label class="f"><span>Cor do cabelo (atalho)</span><input data-ap="hair" type="color" value="#eab54e" /></label>
+      </div>
+      <p class="hint">Como funciona: o modelo tem o cabelo longo liso como peças separadas (franja, laterais e parte de trás). Curto esconde a parte longa de trás; ondulado, rabo, maria-chiquinha e coque trocam a parte de trás/laterais por peças 3D novas presas na cabeça, na cor que você escolher. Limite honesto: a franja é sempre a do modelo, e num modelo .vrm trocado por você os tipos presos/ondulado só funcionam se o cabelo dele for separável — o aviso no fim desta tela diz o que foi aplicado.</p>
       <div id="faceSliders"></div>
 
       <h3>Tatuagem</h3>
@@ -1294,7 +1316,7 @@
       <label class="check"><input type="checkbox" data-ap-check="bow" /> Laço no cabelo</label>
       <label class="check"><input type="checkbox" data-ap-check="earrings" /> Brincos</label>
       <label class="check"><input type="checkbox" data-ap-check="choker" /> Gargantilha com pingente</label>
-      <p class="hint">Limite honesto do modelo: o vestido é uma peça só costurada no corpo, então “trocar de roupa” aqui é cor, estilo (dark/neon/pastel), detalhes e calçado — não um guarda-roupa de peças separadas. Comprimento de cabelo e proporções mexem nos ossos que o rig tem; um modelo .vrm seu pode responder diferente, e o aviso abaixo diz o que foi aplicado nele.</p>
+      <p class="hint">Camisa, colete, saia, laço, meia e calçado são peças do modelo e mudam de cor de verdade nos controles; o cabelo muda de tipo, cor, volume e comprimento. Limite honesto: o corte da roupa é o do modelo (manga curta, saia plissada) — cor, estilo, meia, acessórios, calçado e proporções do corpo, sim.</p>
       <p class="hint" id="appearanceStatus">Modelo padrão carregando…</p>
       <label class="f"><span>Trocar o modelo dela (arquivo .vrm seu)</span>
         <input id="vrmFile" type="file" accept=".vrm,model/gltf-binary" />
@@ -1303,7 +1325,7 @@
         <button class="btn" type="button" id="vrmResetBtn">Voltar ao modelo padrão</button>
       </div>
       <p class="hint">O modelo trocado vale <b>nesta sessão</b> (arquivo grande não cabe no armazenamento do navegador). Para deixar definitivo no site do GitHub, substitua o arquivo <span style="font-family:var(--mono)">luna.vrm</span> (solto na raiz, ao lado do index.html) pelo seu .vrm mantendo o nome. Cores e acessórios dependem dos materiais/ossos do modelo: se um modelo não tiver material de cabelo/olhos/roupa reconhecível, aquela cor não muda nele — o aviso acima diz o que foi aplicado.</p>
-      <p class="hint">Modelo padrão: Luna anime de corpo inteiro (base “Vita”, amostra da VRoid/pixiv, com olhos ajustados para azul), com uso, modificação, redistribuição e uso comercial permitidos nos metadados do arquivo, sem crédito obrigatório. Não é um modelo 3D feito da arte original da Luna — esse ainda não existe; quando existir um .vrm dela, é só trocar o arquivo acima.</p>
+      <p class="hint">Modelo padrão: Luna anime adulta de cabelo longo e corpo inteiro (base Sendagaya Shino, amostra da VRoid/pixiv em CC0), com uso, modificação, redistribuição e uso comercial permitidos, sem crédito obrigatório. Não é um modelo 3D feito da arte original da Luna — esse ainda não existe; quando existir um .vrm dela, é só trocar o arquivo acima.</p>
     </section>
       <div class="customize-stage-slot" id="customizeStageSlot" aria-label="Prévia da Luna"></div>
     </div>
@@ -1382,16 +1404,17 @@ var SETTINGS_DEFAULTS = {
   welcome:"Oi, Tiago. Luna na área, pronta pra você. Pode falar ou escrever que eu cuido do resto.",
   voiceURI:"", rate:1, pitch:1.06, speak:true, theme:"auto", personalityCustom:"",
   voiceMode:"auto", aiVoice:"Aoede", ttsModel:"", rememberChat:false,
-  appearance:{ hair:"#dceeff", eyes:"#1f8fff", cloth:"#7fb2e8", cloth2:"#2b5d94",
-               skin:"#ffd9c2", lip:"#e56b8c", brow:"#5a4632",
-               headset:false, glasses:false, clip:false, bow:false,
-               earrings:false, choker:false,
-               glassesStyle:"nenhum", glassesColor:"#1d3a5f",
-               outfit:"padrao", boots:"salto", bootColor:"#16283f",
+  appearance:{ hair:"#eab54e", eyes:"#2f7fd6", cloth:"#ffffff", cloth2:"#d95f92",
+               skin:"#ffd9c2", lip:"#e56b8c", brow:"#8a5a2b",
+               headset:false, glasses:true, clip:false, bow:false,
+               earrings:true, choker:false,
+               glassesStyle:"gatinho", glassesColor:"#b84a6e",
+               outfit:"secretaria", legs:"meia-calca", boots:"salto", bootColor:"#1a1a22",
+               hairStyle:"longo-liso",
                tattoo:"nenhuma", tattooPlace:"coxa", tattooColor:"#26355c", tattooSize:1,
-               body:{ height:1, bust:1, hips:1, waist:1, shoulders:1, legs:1,
-                      head:1, eyes:1, hairVol:1, hairLen:1 },
-               preset:"clara" }
+               body:{ height:1.0, bust:1.22, hips:1.12, waist:.92, shoulders:.97, legs:1.0,
+                      head:.97, eyes:1.0, hairVol:1.03, hairLen:1.08 },
+               preset:"secretaria" }
 };
 var settings = load(LS.settings, null);
 settings = (settings && typeof settings === "object")
@@ -1411,6 +1434,63 @@ if(!settings.appearanceSceneV2){
     settings.appearance.clip = false;
   }
   settings.appearanceSceneV2 = true;
+  save(LS.settings, settings);
+}
+/* Migração v3 (2026-12-17): o avatar deixa de ser futurista.
+   Quem tinha preset antigo (clara/neon/original/…) ou roupa
+   "padrao/neon/pastel" ganha o look novo de secretária, mantendo
+   corpo e tatuagem que já tinha ajustado. Só o computador
+   continua holográfico. */
+if(!settings.appearanceStyleV3){
+  var NEW_PRESETS = { secretaria:1, professora:1, vestido:1, azul:1,
+                      rosa:1, platinada:1, casual:1, dark:1 };
+  var NEW_OUTFITS = { secretaria:1, professora:1, vestido:1, casual:1, dark:1 };
+  if(!NEW_PRESETS[settings.appearance.preset] || !NEW_OUTFITS[settings.appearance.outfit]){
+    var keepBody = settings.appearance.body;
+    var keepTattoo = { tattoo:settings.appearance.tattoo,
+      tattooPlace:settings.appearance.tattooPlace,
+      tattooColor:settings.appearance.tattooColor,
+      tattooSize:settings.appearance.tattooSize };
+    settings.appearance = Object.assign({}, SETTINGS_DEFAULTS.appearance,
+      keepTattoo, { body:Object.assign({}, SETTINGS_DEFAULTS.appearance.body, keepBody,
+        { hairVol:Math.max(keepBody.hairVol || 1, 1.15),
+          hairLen:Math.max(keepBody.hairLen || 1, 1.35) }) });
+  }
+  if(!settings.appearance.legs) settings.appearance.legs = "pele";
+  settings.appearanceStyleV3 = true;
+  save(LS.settings, settings);
+}
+/* Migração v4 (2026-12-17): o Tiago analisou de novo e tinha razão —
+   o avatar não tinha mudado como ele imaginava. Só recolorir o modelo
+   antigo (cabelo curto, roupa pintada no corpo, óculos enormes) não
+   virava as referências dele. A base trocou de verdade: modelo anime
+   de cabelo LONGO com camisa, colete e saia como peças separadas
+   (Sendagaya Shino, amostra VRoid/pixiv CC0). Quem tinha look salvo
+   do modelo antigo ganha o look novo de secretária de cabelo longo,
+   mantendo tatuagem, tema, voz e o resto. */
+if(!settings.appearanceModelV4){
+  var keepTattoo4 = { tattoo:settings.appearance.tattoo,
+    tattooPlace:settings.appearance.tattooPlace,
+    tattooColor:settings.appearance.tattooColor,
+    tattooSize:settings.appearance.tattooSize };
+  settings.appearance = Object.assign({}, SETTINGS_DEFAULTS.appearance, keepTattoo4,
+    { body:Object.assign({}, SETTINGS_DEFAULTS.appearance.body) });
+  settings.appearanceModelV4 = true;
+  save(LS.settings, settings);
+}
+/* Migração v5 (2026-12-17): o Tiago viu os prints e apontou pernas
+   estranhas e acessórios mal posicionados. As âncoras dos acessórios
+   foram refeitas pelas medidas reais do modelo (olhos, orelhas, pescoço)
+   e as proporções padrão voltam a valores naturais (quadril/busto
+   exagerados deformavam a coxa). Quem tinha a meia 3/4 do look de
+   secretária ganha a meia-calça de perna toda, sem o recorte no meio
+   da canela. Tipo de cabelo entra como escolha nova. */
+if(!settings.appearanceFixV5){
+  settings.appearance.body = Object.assign({}, SETTINGS_DEFAULTS.appearance.body);
+  if(!settings.appearance.hairStyle) settings.appearance.hairStyle = "longo-liso";
+  if(settings.appearance.preset === "secretaria" && settings.appearance.legs === "meia-preta")
+    settings.appearance.legs = "meia-calca";
+  settings.appearanceFixV5 = true;
   save(LS.settings, settings);
 }
 /* Migração única para Luna: o nome exibido passa a ser Luna (nomes
@@ -1600,7 +1680,7 @@ var STATE_LABEL = { idle:"ociosa", listening:"ouvindo você", thinking:"trabalha
 var STATE_LINE = {
   idle:function(){ return "pronta, <b>"+esc(settings.userName)+"</b> — toque no microfone ou escreva"; },
   listening:function(){ return "ouvindo você, <b>"+esc(settings.userName)+"</b>… pode falar"; },
-  thinking:function(){ return "virada pro computador, <b>digitando pra você</b>…"; },
+  thinking:function(){ return "virada pro computador, <b>mexendo nas telas holográficas</b> pra você…"; },
   speaking:function(){ return "<b>"+esc(settings.botName)+"</b> falando com você — toque em “Parar de falar” para interromper"; },
   awaiting:function(){ return "olhando pra você, <b>"+esc(settings.userName)+"</b> — confirma pra eu continuar?"; }
 };
@@ -1619,7 +1699,8 @@ function setState(s){
 
 /* ================= coreografia da secretária =================
    Ele pede -> ela olha pra ele (aceno de "entendi") -> vira pro
-   computador e digita enquanto trabalha de verdade (pesquisa,
+   computador holográfico e toca/arrasta/amplia as telas enquanto
+   trabalha de verdade (pesquisa,
    ferramenta, IA pensando) -> termina, volta a olhar e fala. */
 var workCount = 0, workMinUntil = 0, workLabel = "";
 var replyQueue = [], replyTimer = null, replyNextAt = 0, replyPumping = false;
@@ -2236,7 +2317,7 @@ function pumpReplies(){
   }
   var wait = Math.max(0, workMinUntil - now);
   if(wait > 0 && workCount > 0){
-    /* ela ainda está virada digitando: a resposta espera ela terminar */
+    /* ela ainda está virada mexendo nas telas: a resposta espera ela terminar */
     replyNextAt = workMinUntil;
     if(!replyTimer) replyTimer = setTimeout(function(){ replyTimer = null; pumpReplies(); }, wait);
     return;
@@ -2258,7 +2339,7 @@ function pumpReplies(){
 }
 /* vigia por quadro: garante que a resposta sai mesmo se o navegador
    segurar os timers (aba em segundo plano, economia de bateria) e que
-   ela nunca fique digitando pra sempre sem tarefa de verdade */
+   ela nunca fique mexendo nas telas pra sempre sem tarefa de verdade */
 (function replyWatch(){
   requestAnimationFrame(replyWatch);
   if(replyQueue.length && performance.now() >= replyNextAt) pumpReplies();
@@ -3367,7 +3448,7 @@ function searchOnMonitor(query){
   beginWork(kind === "compra" ? "comparando no monitor" : "pesquisando no monitor", 1800);
   setMonitor({ mode:"searching", query:query, kind:kind, results:[],
     summary:"", recommendation:"", bestIndex:-1, error:"",
-    status:"digitando a busca e abrindo os resultados…" });
+    status:"tocando na tela, abrindo a busca e arrastando os resultados…" });
   addMsg("sys", "Pesquisando no monitor dela: “" + query + "”");
   var job = (ai.geminiKey && ai.geminiKey.trim())
     ? geminiGroundedSearch(query, kind).catch(function(err){
@@ -4177,40 +4258,67 @@ $("soundBtn").addEventListener("click", function(){
 $("demoWorkBtn").addEventListener("click", function(){
   ensureAudio();
   acknowledge();
-  beginWork("digitando no computador", 4200);
+  beginWork("mexendo nas telas holográficas", 4200);
   setState("thinking");
   setTimeout(function(){
-    reply(personaLine("ack") + " Viu? Eu olho pra você, viro pro computador, digito enquanto trabalho e volto pra falar.");
+    reply(personaLine("ack") + " Viu? Eu olho pra você, viro pro computador holográfico, toco e arrasto as telas enquanto trabalho e volto pra falar.");
   }, 4300);
 });
 
 
 /* ================= aparência: UI ================= */
 var APPEARANCE_PRESETS = {
-  clara:   { hair:"#dceeff", eyes:"#1f8fff", cloth:"#7fb2e8", cloth2:"#2b5d94", skin:"#ffd9c2",
-             lip:"#e56b8c", brow:"#5a4632", outfit:"padrao", boots:"salto", bootColor:"#16283f",
-             headset:false, clip:false, bow:false, earrings:false, choker:false, glassesStyle:"nenhum" },
-  dark:    { hair:"#14101f", eyes:"#8b5cf6", cloth:"#141021", cloth2:"#0d0a18", skin:"#f3d7c4",
-             lip:"#a83250", brow:"#241a30", outfit:"dark", boots:"botinha", bootColor:"#120d1e",
-             headset:false, clip:false, bow:false, earrings:true, choker:true, glassesStyle:"nenhum" },
-  executiva:{ hair:"#3a2418", eyes:"#5b3a1e", cloth:"#23202e", cloth2:"#e8e4da", skin:"#ffd9c2",
-             lip:"#c24a5e", brow:"#2e1c10", outfit:"dark", boots:"salto", bootColor:"#141218",
-             headset:false, clip:false, bow:false, earrings:true, choker:false, glassesStyle:"quadrado" },
-  neon:    { hair:"#1b1030", eyes:"#37f5e0", cloth:"#241243", cloth2:"#37f5e0", skin:"#f6d9c8",
-             lip:"#ff5f9e", brow:"#1b1030", outfit:"neon", boots:"botinha", bootColor:"#1b1030",
-             headset:true, clip:false, bow:false, earrings:false, choker:true, glassesStyle:"nenhum" },
-  rosa:    { hair:"#ffd7ea", eyes:"#ff5f9e", cloth:"#ffc2dc", cloth2:"#e14e86", skin:"#ffe7d6",
-             lip:"#ff7aa8", brow:"#8a5a44", outfit:"pastel", boots:"salto", bootColor:"#e14e86",
-             headset:false, clip:true, bow:true, earrings:false, choker:false, glassesStyle:"nenhum" },
-  menta:   { hair:"#c9f5e3", eyes:"#12b981", cloth:"#b7ecd8", cloth2:"#0e8a6d", skin:"#ffe7d6",
-             lip:"#e56b8c", brow:"#5a4632", outfit:"pastel", boots:"salto", bootColor:"#0e8a6d",
-             headset:false, clip:true, bow:false, earrings:false, choker:false, glassesStyle:"redondo" },
-  violeta: { hair:"#ddd0ff", eyes:"#8b5cf6", cloth:"#c9b8ff", cloth2:"#6d4bd8", skin:"#ffe3d6",
-             lip:"#b04a8c", brow:"#4a3462", outfit:"padrao", boots:"botinha", bootColor:"#4a3462",
-             headset:true, clip:true, bow:false, earrings:true, choker:false, glassesStyle:"nenhum" },
-  original:{ hair:"#eaf4ff", eyes:"#2f9bff", cloth:"#8fc7ee", cloth2:"#2b5d94", skin:"#ffe7d6",
-             lip:"#e56b8c", brow:"#5a4632", outfit:"padrao", boots:"original", bootColor:"#2b5d94",
-             headset:false, clip:false, bow:false, earrings:false, choker:false, glassesStyle:"nenhum" }
+  /* Estilos inspirados nas referências do Tiago (anime adulta, roupa
+     comum/elegante), sem copiar personagem nenhum e sem limitar a
+     elas: cada preset é só um ponto de partida pros controles. */
+  secretaria:{ hairStyle:"ondulado", hair:"#eab54e", eyes:"#2f7fd6", cloth:"#ffffff", cloth2:"#d95f92", skin:"#ffd9c2",
+             lip:"#e56b8c", brow:"#8a5a2b", outfit:"secretaria", legs:"meia-calca",
+             boots:"salto", bootColor:"#1a1a22",
+             headset:false, clip:false, bow:false, earrings:true, choker:false,
+             glassesStyle:"gatinho", glassesColor:"#b84a6e",
+             body:{ hairVol:1.05, hairLen:1.15 } },
+  professora:{ hairStyle:"longo-liso", hair:"#1c1a20", eyes:"#2f8fff", cloth:"#f7f3ec", cloth2:"#23202a", skin:"#ffd9c2",
+             lip:"#c24a5e", brow:"#2e1c10", outfit:"professora", legs:"pele",
+             boots:"salto", bootColor:"#141218",
+             headset:false, clip:false, bow:false, earrings:true, choker:false,
+             glassesStyle:"nenhum", glassesColor:"#1d3a5f",
+             body:{ hairVol:1.05, hairLen:1.2 } },
+  vestido:  { hairStyle:"longo-liso", hair:"#e8e4f2", eyes:"#6a5cff", cloth:"#17141f", cloth2:"#17141f", skin:"#f6d9c8",
+             lip:"#a83250", brow:"#4a3a44", outfit:"vestido", legs:"pele",
+             boots:"botinha", bootColor:"#120d1e",
+             headset:false, clip:false, bow:false, earrings:true, choker:true,
+             glassesStyle:"nenhum", glassesColor:"#1d3a5f",
+             body:{ hairVol:1.05, hairLen:1.25 } },
+  azul:     { hairStyle:"rabo", hair:"#1e9be0", eyes:"#2f8fff", cloth:"#14141c", cloth2:"#14141c", skin:"#ffd9c2",
+             lip:"#e56b8c", brow:"#2e4a66", outfit:"vestido", legs:"pele",
+             boots:"salto", bootColor:"#101016",
+             headset:false, clip:false, bow:false, earrings:true, choker:false,
+             glassesStyle:"nenhum", glassesColor:"#1d3a5f",
+             body:{ hairVol:1.08, hairLen:1.1 } },
+  rosa:     { hairStyle:"maria-chiquinha", hair:"#f6a8c9", eyes:"#d63d7d", cloth:"#fff0f6", cloth2:"#e56b9e", skin:"#ffe7d6",
+             lip:"#ff7aa8", brow:"#8a5a44", outfit:"casual", legs:"pele",
+             boots:"salto", bootColor:"#e14e86",
+             headset:false, clip:false, bow:true, earrings:false, choker:false,
+             glassesStyle:"nenhum", glassesColor:"#e56b8c",
+             body:{ hairVol:1.08, hairLen:1.15 } },
+  platinada:{ hairStyle:"longo-liso", hair:"#eef2f7", eyes:"#2f8fff", cloth:"#f4f7fb", cloth2:"#33506e", skin:"#ffd9c2",
+             lip:"#e56b8c", brow:"#5a4632", outfit:"secretaria", legs:"pele",
+             boots:"salto", bootColor:"#16283f",
+             headset:false, clip:false, bow:false, earrings:true, choker:false,
+             glassesStyle:"nenhum", glassesColor:"#1d3a5f",
+             body:{ hairVol:1.05, hairLen:1.25 } },
+  casual:   { hairStyle:"curto", hair:"#6b4226", eyes:"#3a9e6e", cloth:"#e8f4ee", cloth2:"#4a6b8a", skin:"#ffd9c2",
+             lip:"#e56b8c", brow:"#4a2e18", outfit:"casual", legs:"pele",
+             boots:"botinha", bootColor:"#5a3a22",
+             headset:false, clip:true, bow:false, earrings:false, choker:false,
+             glassesStyle:"redondo", glassesColor:"#5a3a22",
+             body:{ hairVol:1.02, hairLen:1.05 } },
+  dark:     { hairStyle:"coque", hair:"#14101f", eyes:"#8b5cf6", cloth:"#1b1626", cloth2:"#100d18", skin:"#f3d7c4",
+             lip:"#a83250", brow:"#241a30", outfit:"dark", legs:"meia-calca",
+             boots:"botinha", bootColor:"#120d1e",
+             headset:false, clip:false, bow:false, earrings:true, choker:true,
+             glassesStyle:"nenhum", glassesColor:"#1d3a5f",
+             body:{ hairVol:1.05, hairLen:1.2 } }
 };
 var BODY_SLIDERS = [
   ["height","Altura",0.92,1.08],["bust","Busto",0.75,1.45],["hips","Quadril / bunda",0.8,1.4],
@@ -4294,14 +4402,16 @@ document.querySelectorAll("[data-preset]").forEach(function(btn){
     /* Preset muda cor/roupa/acessório, mas preserva corpo e tatuagem
        que ele já ajustou — como trocar de look sem trocar de pessoa. */
     settings.appearance = Object.assign({}, settings.appearance, preset,
-      { preset:btn.dataset.preset });
+      { preset:btn.dataset.preset,
+        body:Object.assign({}, settings.appearance.body, preset.body || {}) });
     applyAppearanceToUI();
     appearanceChanged(btn.dataset.preset);
     if(btn.dataset.preset === "dark" && settings.theme !== "dark"){
       settings.theme = "dark"; applySettingsToUI(); applyTheme();
       if(!save(LS.settings, settings)) warnStorage();
     }
-    if(btn.dataset.preset === "clara" && settings.theme !== "light"){
+    if((btn.dataset.preset === "secretaria" || btn.dataset.preset === "platinada") &&
+       settings.theme !== "light"){
       settings.theme = "light"; applySettingsToUI(); applyTheme();
       if(!save(LS.settings, settings)) warnStorage();
     }
@@ -4336,8 +4446,9 @@ $("vrmResetBtn").addEventListener("click", function(){
    local) com modelo VRM rigado (luna.vrm, trocável nas
    Configurações). Ela fica sentada numa mesa de secretária 3D com
    computador holográfico: olha pra ele ao ouvir/falar, vira pro
-   computador e digita (braços/mãos/dedos no teclado) enquanto
-   trabalha, volta a olhar e fala com lip-sync. Piscadas, respiração,
+   computador e toca, arrasta, amplia e aponta nas telas com as
+   mãos enquanto trabalha, volta a olhar e fala com lip-sync.
+   Piscadas, respiração,
    expressões e cabelo com física (spring bones do modelo).
    Tema claro/escuro muda a cena inteira com transição suave.
    Sem imagem nem vídeo como personagem. */
@@ -4452,7 +4563,7 @@ function createLunaAvatar(container, wrap){
   key.shadow.camera.top = 2.6; key.shadow.camera.bottom = -.6;
   key.shadow.bias = -.0004;
   scene.add(key);
-  var rim = new THREE.PointLight(0x38b6ff, 13, 8, 1.8); rim.position.set(-2.1, 2.0, -1.0); scene.add(rim);
+  var rim = new THREE.PointLight(0xcfd9e8, 7, 8, 1.8); /* contorno suave, sem neon no avatar */ rim.position.set(-2.1, 2.0, -1.0); scene.add(rim);
   var monitorLight = new THREE.PointLight(0x6fd8ff, 4.2, 3.0, 1.9); monitorLight.position.set(.55, 1.38, .48); scene.add(monitorLight);
   var fill = new THREE.PointLight(0xffd3e2, 2.4, 6, 2); fill.position.set(-1.7, 1.45, 2.3); scene.add(fill);
   /* sol de dia / luar de noite, vindo da janela atrás dela */
@@ -4475,10 +4586,11 @@ function createLunaAvatar(container, wrap){
     palette.push({ m:material, dark:new THREE.Color(dark), light:new THREE.Color(light) });
     return material;
   }
-  var wallMat   = themed(mat(0x0a1526,.92), 0x0a1526, 0xdcebf8);
-  var wallMat2  = themed(mat(0x0e1d36,.9),  0x0e1d36, 0xc9def2);
-  var floorMat  = themed(mat(0x060f1e,.34,.28), 0x060f1e, 0xb9d3ec);
-  var rugMat    = themed(mat(0x0d2444,.85), 0x0d2444, 0xd8e9f8);
+  var wallMat   = themed(mat(0x10141f,.92), 0x10141f, 0xe9e2d6);
+  var wallMat2  = themed(mat(0x161c2a,.9),  0x161c2a, 0xd9e2ec);
+  var floorMat  = themed(mat(0x0b1018,.34,.28), 0x0b1018, 0xc7d2de);
+  var rugMat    = themed(mat(0x1a2233,.85), 0x1a2233, 0xe3d9c8);
+  var trimMat   = themed(mat(0x8a6f4d,.6,.25), 0x8a6f4d, 0xb08d5f);
   var deskMat   = themed(mat(0x1a304f,.3,.38), 0x1a304f, 0xf2f7fd);
   var deskSideMat = themed(mat(0x10233f,.42,.35), 0x10233f, 0xbcd6ef);
   var chairMat  = themed(mat(0x122a4a,.68), 0x122a4a, 0x8fb9df);
@@ -4519,13 +4631,13 @@ function createLunaAvatar(container, wrap){
     return addMesh(mesh,parent);
   }
 
-  /* ---------- escritório futurista ---------- */
+  /* ---------- escritório comum e elegante (só o computador é holográfico) ---------- */
   var floor = new THREE.Mesh(new THREE.PlaneGeometry(16,10), floorMat);
   floor.rotation.x = -Math.PI/2; floor.position.z = .7; floor.receiveShadow = true; scene.add(floor);
   var rug = new THREE.Mesh(new THREE.CircleGeometry(1.55,48), rugMat);
   rug.rotation.x = -Math.PI/2; rug.scale.set(1.25,.62,1); rug.position.set(0,.006,.22);
   rug.receiveShadow = true; scene.add(rug);
-  var rugRing = new THREE.Mesh(new THREE.TorusGeometry(1.55,.012,8,72), glowMat);
+  var rugRing = new THREE.Mesh(new THREE.TorusGeometry(1.55,.012,8,72), trimMat);
   rugRing.rotation.x = Math.PI/2; rugRing.scale.set(1.25,.62,1); rugRing.position.set(0,.012,.22);
   scene.add(rugRing);
   var shadowCanvas=document.createElement("canvas");
@@ -4618,24 +4730,26 @@ function createLunaAvatar(container, wrap){
   for(var wi=0;wi<5;wi++) box(.026,1.74,.035,winFrameMat,-2.36+wi*.82,1.78,-1.77);
   box(3.39,.026,.035,winFrameMat,-.72,2.65,-1.77);
   box(3.39,.026,.035,winFrameMat,-.72,.91,-1.77);
-  box(3.39,.02,.03,glowMat,-.72,.885,-1.76).castShadow=false;
+  box(3.39,.02,.03,winFrameMat,-.72,.885,-1.76).castShadow=false;
 
   /* painéis e prateleira à direita */
   var artCanvas=document.createElement("canvas");
   artCanvas.width=384; artCanvas.height=576;
   (function(){
     var g=artCanvas.getContext("2d");
-    var grad=g.createLinearGradient(0,0,384,576);
-    grad.addColorStop(0,"#0d3a6e"); grad.addColorStop(.6,"#1168a8"); grad.addColorStop(1,"#0aa79b");
+    var grad=g.createLinearGradient(0,0,0,576);
+    grad.addColorStop(0,"#f7d9a8"); grad.addColorStop(.45,"#f2b8a0"); grad.addColorStop(1,"#7d9bb8");
     g.fillStyle=grad; g.fillRect(0,0,384,576);
-    g.strokeStyle="rgba(160,240,255,.85)"; g.lineWidth=5;
-    [150,112,76].forEach(function(r){ g.beginPath(); g.arc(192,238,r,0,Math.PI*2); g.stroke(); });
-    g.fillStyle="#dff6ff"; g.beginPath(); g.arc(192,238,34,0,Math.PI*2); g.fill();
-    g.strokeStyle="rgba(255,255,255,.55)"; g.lineWidth=3;
-    for(var li=0;li<5;li++){ g.beginPath(); g.moveTo(42,430+li*26);
-      g.bezierCurveTo(140,400+li*26,244,460+li*26,342,424+li*26); g.stroke(); }
-    g.fillStyle="rgba(255,214,150,.95)";
-    g.beginPath(); g.arc(300,96,17,0,Math.PI*2); g.fill();
+    g.fillStyle="#fff3d6"; g.beginPath(); g.arc(268,150,46,0,Math.PI*2); g.fill();
+    g.fillStyle="rgba(255,255,255,.75)";
+    [[90,110,52],[150,96,38],[300,240,44]].forEach(function(c){
+      g.beginPath(); g.ellipse(c[0],c[1],c[2],c[2]*.32,0,0,Math.PI*2); g.fill(); });
+    g.fillStyle="#5d7d99";
+    g.beginPath(); g.moveTo(0,400); g.quadraticCurveTo(110,320,220,392);
+    g.quadraticCurveTo(310,448,384,398); g.lineTo(384,576); g.lineTo(0,576); g.fill();
+    g.fillStyle="#3f5d78";
+    g.beginPath(); g.moveTo(0,478); g.quadraticCurveTo(140,412,260,472);
+    g.quadraticCurveTo(330,506,384,478); g.lineTo(384,576); g.lineTo(0,576); g.fill();
   })();
   var artTex=new THREE.CanvasTexture(artCanvas); artTex.colorSpace=THREE.SRGBColorSpace;
   for(var pi=0;pi<2;pi++){
@@ -4646,7 +4760,7 @@ function createLunaAvatar(container, wrap){
         new THREE.MeshBasicMaterial({ map:artTex }));
       art.position.set(1.62,1.86,-1.748); scene.add(art);
     }
-    box(.92,.022,.02,glowMat,1.62+pi*1.02,1.18,-1.75).castShadow=false;
+    box(.92,.022,.02,trimMat,1.62+pi*1.02,1.18,-1.75).castShadow=false;
   }
   /* luminária de chão com luz quente no canto direito */
   var lampMat=new THREE.MeshBasicMaterial({ color:0xffd9a0 });
@@ -4683,7 +4797,7 @@ function createLunaAvatar(container, wrap){
 
   [-1.15,.15,1.45].forEach(function(x,i){
     var ring=new THREE.Mesh(new THREE.TorusGeometry(.34,.016,10,48),
-      new THREE.MeshBasicMaterial({ color:i===1?0xbfe6ff:0x6fc9ff }));
+      new THREE.MeshBasicMaterial({ color:i===1?0xffe2b0:0xf2cf9a }));
     ring.rotation.x=Math.PI/2; ring.position.set(x,2.72,-.15+i*.12); scene.add(ring);
     cylinder(.006,.006,.5,chromeMat,x,2.98,-.15+i*.12).castShadow=false;
   });
@@ -4749,9 +4863,25 @@ function createLunaAvatar(container, wrap){
   var holoRing=new THREE.Mesh(new THREE.TorusGeometry(.62,.008,8,64),
     new THREE.MeshBasicMaterial({ color:0x5ff2e0,transparent:true,opacity:.55 }));
   holoRing.rotation.x=Math.PI/2.25; holoRing.position.y=-.48; monitor.add(holoRing);
+  /* Toque nas telas: ondinhas de luz onde o dedo dela encosta,
+     sincronizadas com o gesto (tocar/arrastar/pinçar/apontar). */
+  var touchRipples=[];
+  for(var tri=0;tri<3;tri++){
+    var ripple=new THREE.Mesh(new THREE.RingGeometry(.032,.042,40),
+      new THREE.MeshBasicMaterial({ color:0x9ff7ea,transparent:true,opacity:0,
+        side:THREE.DoubleSide,depthWrite:false }));
+    ripple.position.set(0,0,.035); ripple.visible=false; monitor.add(ripple);
+    touchRipples.push(ripple);
+  }
+  var touchDot=new THREE.Mesh(new THREE.CircleGeometry(.016,24),
+    new THREE.MeshBasicMaterial({ color:0xeafffb,transparent:true,opacity:0,depthWrite:false }));
+  touchDot.position.set(0,0,.036); touchDot.visible=false; monitor.add(touchDot);
+  var fingerGlow=new THREE.Mesh(new THREE.SphereGeometry(.02,14,10),
+    new THREE.MeshBasicMaterial({ color:0x9ff7ea,transparent:true,opacity:0,depthWrite:false }));
+  fingerGlow.visible=false; scene.add(fingerGlow);
 
   var holoPanels=[];
-  [[.74,1.72,-.4,.52,.34],[-1.02,1.62,-.48,.46,.3],[.68,.96,-.02,.42,.27]].forEach(function(cfg,idx){
+  [[.52,1.68,-.38,.52,.34],[-.88,1.6,-.46,.46,.3],[.48,.98,-.06,.42,.27]].forEach(function(cfg,idx){
     var grp=new THREE.Group(); grp.position.set(cfg[0],cfg[1],cfg[2]); grp.rotation.y=idx? .28:-.3;
     var plane=new THREE.Mesh(new THREE.PlaneGeometry(cfg[3],cfg[4]),
       new THREE.MeshBasicMaterial({ color:0x2fa8e8,transparent:true,opacity:.13,side:THREE.DoubleSide,depthWrite:false }));
@@ -4857,6 +4987,9 @@ function createLunaAvatar(container, wrap){
 
   /* Monitor virtual da secretária: a mesma superfície mostra a busca
      acontecendo, os resultados reais, a comparação e a recomendação. */
+  /* estado do gesto nas telas (preenchido por computeTouch) —
+     declarado aqui porque drawScreen já roda na criação */
+  var touchState={ mode:"idle",x:0,y:0,tap:0,drag:0,pinch:0,swipe:0,point:0,active:0 };
   var monitorState={
     mode:"idle",query:"",status:"pronta pra você",results:[],summary:"",
     recommendation:"",bestIndex:-1,error:"",startedAt:performance.now(),
@@ -4942,7 +5075,7 @@ function createLunaAvatar(container, wrap){
       g.strokeStyle="#5ff2e0";
       g.beginPath(); g.arc(820,150,52,-Math.PI/2,-Math.PI/2+(working?(now*.002)%(Math.PI*2):4.4)); g.stroke();
     }else if(ms.mode==="searching"){
-      var steps=["digitando a busca","abrindo resultados","comparando fontes e preços"];
+      var steps=["tocando na tela e abrindo a busca","arrastando os resultados","ampliando e comparando fontes e preços"];
       steps.forEach(function(step,i){
         var active=elapsed>i*.75;
         g.fillStyle=active?"#5ff2e0":"rgba(150,200,235,.35)";
@@ -4987,7 +5120,7 @@ function createLunaAvatar(container, wrap){
         g.fillStyle=best?"rgba(20,110,92,.88)":"rgba(13,43,78,.88)";
         monitorRoundRect(g,36,y,W-72,cardH,16); g.fill();
         g.strokeStyle=best?"#5ff2a0":"rgba(127,220,255,.42)";
-        g.lineWidth=best?4:2; g.stroke();
+        g.lineWidth=best?4+2*Math.abs(Math.sin(now*.004)):2; g.stroke();
         g.fillStyle=best?"#5ff2a0":"#7fdcff";
         g.font="800 20px 'Segoe UI',sans-serif";
         g.fillText(best?"★ MELHOR OPÇÃO":"#"+(i+1),58,y+24);
@@ -5013,150 +5146,426 @@ function createLunaAvatar(container, wrap){
       monitorWrap(g,ms.recommendation||ms.summary||"Confira os resultados e as fontes no chat.",
         58,footerY+58,W-116,27,2);
     }
+    /* onde o dedo dela encosta, a tela acende */
+    if(touchState.active>.05||touchState.point>0){
+      var tx=(touchState.x/.96+.5)*W,ty=(.5-touchState.y/.57)*H;
+      var tg=g.createRadialGradient(tx,ty,2,tx,ty,64);
+      tg.addColorStop(0,"rgba(190,255,246,.95)");
+      tg.addColorStop(.35,"rgba(95,242,224,.45)");
+      tg.addColorStop(1,"rgba(95,242,224,0)");
+      g.fillStyle=tg; g.beginPath(); g.arc(tx,ty,64,0,Math.PI*2); g.fill();
+      g.strokeStyle="rgba(220,255,250,.95)"; g.lineWidth=3;
+      g.beginPath(); g.arc(tx,ty,15+8*Math.max(touchState.tap,.2),0,Math.PI*2); g.stroke();
+    }
     screenTex.needsUpdate=true;
   }
   drawScreen(performance.now()); drawNameplate();
 
   /* ---------- acessórios opcionais ---------- */
-  var accessories=new THREE.Group(); accessories.scale.setScalar(1.06); accessories.visible=false; scene.add(accessories);
+  /* Âncoras medidas no modelo real (unidades do modelo, origem no
+     osso da cabeça, +z = frente do rosto, +y = cima):
+     olhos em (±.035, +.061, frente .087), orelhas em (±.105, +.03,
+     frente -.02), topo do cabelo em +.228, queixo em -.034.
+     A versão anterior usava medidas de outro modelo e escala fixa:
+     óculos 5cm abaixo dos olhos, brincos na altura do queixo.
+     Agora o grupo inteiro escala junto com o modelo/cabeça, então
+     acessório acompanha altura, tamanho de rosto e todos os estados. */
+  var accessories=new THREE.Group(); accessories.visible=false; scene.add(accessories);
   var accFlip=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),Math.PI);
   var accHeadset=new THREE.Group(),accGlasses=new THREE.Group(),accClip=new THREE.Group();
+  var accGlassesSquare=new THREE.Group(),accGlassesCat=new THREE.Group();
+  var accBow=new THREE.Group(),accEarrings=new THREE.Group(),accChoker=new THREE.Group();
+  var glassesFrameMat=new THREE.MeshStandardMaterial({ color:0xb84a6e,roughness:.3,metalness:.5 });
+  var hairPieceMat=new THREE.MeshStandardMaterial({ color:0xeab54e,roughness:.62,metalness:0 });
+  var hairTieMat=new THREE.MeshStandardMaterial({ color:0xd95f92,roughness:.45,metalness:.1 });
+  function accMesh(geo,mat,x,y,z,parent){
+    var m=new THREE.Mesh(geo,mat); m.position.set(x||0,y||0,z||0);
+    m.castShadow=true; (parent||accessories).add(m); return m;
+  }
+  /* hastes dos óculos: da armação até a orelha, anguladas pra fora */
+  function glassesTemple(side,parent){
+    var from=new THREE.Vector3(side*.072,.07,.088),to=new THREE.Vector3(side*.1,.045,-.015);
+    var dir=to.clone().sub(from),len=dir.length();
+    var t=new THREE.Mesh(new THREE.CylinderGeometry(.0032,.0032,len,6),glassesFrameMat);
+    t.position.copy(from).addScaledVector(dir,.5);
+    t.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir.normalize());
+    parent.add(t);
+    var tip=new THREE.Mesh(new THREE.CylinderGeometry(.003,.003,.035,6),glassesFrameMat);
+    tip.position.set(side*.1,.028,-.018); parent.add(tip);
+  }
+  function glassesLens(x,y,parent,w,h){
+    var l=new THREE.Mesh(new THREE.CircleGeometry(.5,28),
+      new THREE.MeshBasicMaterial({ color:0xcfeaff,transparent:true,opacity:.1,depthWrite:false,side:THREE.DoubleSide }));
+    l.scale.set(w,h,1); l.position.set(x,y,.094); parent.add(l);
+  }
   (function buildAccessories(){
-    var band=new THREE.Mesh(new THREE.TorusGeometry(.125,.014,10,36,Math.PI),darkPlastic);
-    accHeadset.add(band);
+    /* headset: arco sobre o cabelo, conchas nas orelhas, microfone na boca */
+    var band=accMesh(new THREE.TorusGeometry(.138,.011,10,40,Math.PI),darkPlastic,0,.082,-.012,accHeadset);
+    band.scale.set(1,1.08,1);
     [-1,1].forEach(function(side){
-      var cupM=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.035,20),darkPlastic);
-      cupM.rotation.z=Math.PI/2; cupM.position.set(side*.125,-.01,0); accHeadset.add(cupM);
-      var ring=new THREE.Mesh(new THREE.TorusGeometry(.032,.006,8,24),glowMat);
-      ring.rotation.y=Math.PI/2; ring.position.set(side*.145,-.01,0); accHeadset.add(ring);
+      var cup=accMesh(new THREE.CylinderGeometry(.042,.046,.034,20),darkPlastic,side*.116,.042,-.014,accHeadset);
+      cup.rotation.z=Math.PI/2;
+      var cushion=accMesh(new THREE.TorusGeometry(.03,.009,8,24),darkPlastic,side*.1,.042,-.014,accHeadset);
+      cushion.rotation.y=Math.PI/2;
+      var ring=accMesh(new THREE.TorusGeometry(.03,.004,8,24),glowMat,side*.134,.042,-.014,accHeadset);
+      ring.rotation.y=Math.PI/2;
     });
-    var boom=new THREE.Mesh(new THREE.CylinderGeometry(.006,.006,.17,8),darkPlastic);
-    boom.position.set(.105,-.07,.07); boom.rotation.set(.7,0,.85); accHeadset.add(boom);
-    var micTip=new THREE.Mesh(new THREE.SphereGeometry(.014,12,10),glowCyanMat);
-    micTip.position.set(.06,-.1,.125); accHeadset.add(micTip);
-    accHeadset.position.y=.035;
+    var boomFrom=new THREE.Vector3(.112,.02,.01),boomTo=new THREE.Vector3(.04,-.008,.092);
+    var boomDir=boomTo.clone().sub(boomFrom);
+    var boom=new THREE.Mesh(new THREE.CylinderGeometry(.0045,.0045,boomDir.length(),8),darkPlastic);
+    boom.position.copy(boomFrom).addScaledVector(boomDir,.5);
+    boom.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),boomDir.clone().normalize());
+    accHeadset.add(boom);
+    accMesh(new THREE.SphereGeometry(.011,12,10),glowCyanMat,.036,-.009,.096,accHeadset);
+    accessories.add(accHeadset);
 
-    var frameMat=new THREE.MeshStandardMaterial({ color:0x1d3a5f,roughness:.35,metalness:.55,emissive:0x0a2a4d });
+    /* óculos redondos centrados nos olhos */
     [-1,1].forEach(function(side){
-      var rimG=new THREE.Mesh(new THREE.TorusGeometry(.04,.006,8,28),frameMat);
-      rimG.position.set(side*.048,0,0); accGlasses.add(rimG);
-      var lens=new THREE.Mesh(new THREE.CircleGeometry(.035,24),
-        new THREE.MeshBasicMaterial({ color:0xbfe6ff,transparent:true,opacity:.16,depthWrite:false }));
-      lens.position.set(side*.048,0,-.002); accGlasses.add(lens);
-      var temple=new THREE.Mesh(new THREE.CylinderGeometry(.0035,.0035,.13,6),frameMat);
-      temple.rotation.x=Math.PI/2; temple.position.set(side*.09,.014,-.06); accGlasses.add(temple);
+      var rim=accMesh(new THREE.TorusGeometry(.032,.0042,8,32),glassesFrameMat,side*.037,.061,.096,accGlasses);
+      rim.scale.set(1.08,.94,1);
+      glassesLens(side*.037,.061,accGlasses,.066,.058);
+      glassesTemple(side,accGlasses);
     });
-    var bridge=new THREE.Mesh(new THREE.CylinderGeometry(.004,.004,.03,6),frameMat);
-    bridge.rotation.z=Math.PI/2; accGlasses.add(bridge);
-    accGlasses.position.set(0,.02,.118);
+    var bridge=accMesh(new THREE.CylinderGeometry(.0035,.0035,.018,6),glassesFrameMat,0,.07,.096,accGlasses);
+    bridge.rotation.z=Math.PI/2;
+    accessories.add(accGlasses);
 
+    /* presilha de estrela sobre a mecha lateral, encostada no cabelo */
     var starShape=new THREE.Shape();
     for(var i=0;i<10;i++){
-      var r=i%2?.016:.034,a=i/10*Math.PI*2-Math.PI/2;
+      var r=i%2?.013:.027,a=i/10*Math.PI*2-Math.PI/2;
       var px=Math.cos(a)*r,py=Math.sin(a)*r;
       if(i===0)starShape.moveTo(px,py);else starShape.lineTo(px,py);
     }
     starShape.closePath();
-    var star=new THREE.Mesh(new THREE.ExtrudeGeometry(starShape,{depth:.012,bevelEnabled:false}),
-      new THREE.MeshStandardMaterial({ color:0xffd76a,roughness:.3,metalness:.55,emissive:0x664d00 }));
-    accClip.add(star);
-    var gem=new THREE.Mesh(new THREE.SphereGeometry(.011,14,10),
-      new THREE.MeshStandardMaterial({ color:0x38b6ff,roughness:.15,metalness:.2,emissive:0x0a4a77 }));
-    gem.position.z=.014; accClip.add(gem);
-    accClip.position.set(.112,.122,.072); accClip.rotation.z=-.25; accClip.scale.setScalar(1.18);
-    accessories.add(accHeadset); accessories.add(accGlasses); accessories.add(accClip);
+    accMesh(new THREE.ExtrudeGeometry(starShape,{depth:.009,bevelEnabled:false}),
+      new THREE.MeshStandardMaterial({ color:0xffd76a,roughness:.3,metalness:.55,emissive:0x664d00 }),0,0,0,accClip);
+    accMesh(new THREE.SphereGeometry(.0085,14,10),
+      new THREE.MeshStandardMaterial({ color:0x38b6ff,roughness:.15,metalness:.2,emissive:0x0a4a77 }),0,0,.011,accClip);
+    accClip.position.set(.08,.138,.058); accClip.rotation.set(-.15,.55,-.2);
+    accessories.add(accClip);
   })();
 
-
-  /* ---------- acessórios extras: óculos por estilo, laço, brincos, gargantilha ---------- */
-  var glassesFrameMat=new THREE.MeshStandardMaterial({ color:0x1d3a5f,roughness:.32,metalness:.55,emissive:0x0a2a4d });
-  var accGlassesSquare=new THREE.Group(),accGlassesCat=new THREE.Group();
-  var accBow=new THREE.Group(),accEarrings=new THREE.Group(),accChoker=new THREE.Group();
   (function buildExtraAccessories(){
-    function lens(w,h,x,parent){
-      var l=new THREE.Mesh(new THREE.CircleGeometry(.035,24),
-        new THREE.MeshBasicMaterial({ color:0xbfe6ff,transparent:true,opacity:.15,depthWrite:false }));
-      l.scale.set(w/.07,h/.07,1); l.position.set(x,0,-.002); parent.add(l);
-    }
-    function temple(side,parent){
-      var t=new THREE.Mesh(new THREE.CylinderGeometry(.0035,.0035,.13,6),glassesFrameMat);
-      t.rotation.x=Math.PI/2; t.position.set(side*.09,.014,-.06); parent.add(t);
-    }
     [-1,1].forEach(function(side){
-      /* quadrado: moldura de 4 barrinhas */
-      var cx=side*.048;
-      [[.082,.007,0,.034],[.082,.007,0,-.034],[.007,.068,-.041,0],[.007,.068,.041,0]].forEach(function(b){
-        var bar=new THREE.Mesh(new THREE.BoxGeometry(b[0],b[1],.006),glassesFrameMat);
-        bar.position.set(cx+b[2],b[3],0); accGlassesSquare.add(bar);
+      var cx=side*.037;
+      /* quadrado */
+      [[.072,.0055,0,.027],[.072,.0055,0,-.027],[.0055,.059,-.036,0],[.0055,.059,.036,0]].forEach(function(b){
+        accMesh(new THREE.BoxGeometry(b[0],b[1],.006),glassesFrameMat,cx+b[2],.061+b[3],.096,accGlassesSquare);
       });
-      lens(.078,.064,cx,accGlassesSquare); temple(side,accGlassesSquare);
-      /* gatinho: aro inclinado com pontinha levantada */
-      var rim=new THREE.Mesh(new THREE.TorusGeometry(.04,.006,8,28),glassesFrameMat);
-      rim.position.set(cx,.004,0); rim.scale.set(1.08,.86,1); rim.rotation.z=side*-.16;
-      accGlassesCat.add(rim);
-      var wing=new THREE.Mesh(new THREE.ConeGeometry(.011,.04,10),glassesFrameMat);
-      wing.position.set(cx+side*.046,.032,0); wing.rotation.z=side*-1.15; accGlassesCat.add(wing);
-      lens(.08,.062,cx,accGlassesCat); temple(side,accGlassesCat);
+      glassesLens(cx,.061,accGlassesSquare,.068,.052);
+      glassesTemple(side,accGlassesSquare);
+      /* gatinho: aro largo com pontinha levantada na lateral externa */
+      var rim=accMesh(new THREE.TorusGeometry(.032,.0042,8,32),glassesFrameMat,cx,.062,.096,accGlassesCat);
+      rim.scale.set(1.14,.88,1); rim.rotation.z=side*-.1;
+      var wing=accMesh(new THREE.ConeGeometry(.009,.032,10),glassesFrameMat,cx+side*.04,.082,.096,accGlassesCat);
+      wing.rotation.z=side*-1.25;
+      glassesLens(cx,.062,accGlassesCat,.07,.054);
+      glassesTemple(side,accGlassesCat);
     });
     [accGlassesSquare,accGlassesCat].forEach(function(g){
-      var bridge=new THREE.Mesh(new THREE.CylinderGeometry(.004,.004,.03,6),glassesFrameMat);
-      bridge.rotation.z=Math.PI/2; bridge.position.y=.012; g.add(bridge);
-      g.position.set(0,.02,.118); accessories.add(g);
+      var bridge=accMesh(new THREE.CylinderGeometry(.0035,.0035,.018,6),glassesFrameMat,0,.07,.096,g);
+      bridge.rotation.z=Math.PI/2;
+      accessories.add(g);
     });
-    /* laço */
+    /* laço no topo lateral da cabeça, sobre o cabelo */
     var bowMat=new THREE.MeshStandardMaterial({ color:0xff7aa8,roughness:.45,metalness:.1,emissive:0x4d0f28 });
     [-1,1].forEach(function(side){
-      var loop=new THREE.Mesh(new THREE.SphereGeometry(.045,16,12),bowMat);
-      loop.scale.set(1.25,.62,.42); loop.position.set(side*.048,0,0); loop.rotation.z=side*.38;
-      accBow.add(loop);
-      var tail=new THREE.Mesh(new THREE.BoxGeometry(.03,.07,.008),bowMat);
-      tail.position.set(side*.032,-.055,-.006); tail.rotation.z=side*-.3; accBow.add(tail);
+      var loop=accMesh(new THREE.SphereGeometry(.04,16,12),bowMat,side*.042,0,0,accBow);
+      loop.scale.set(1.25,.6,.4); loop.rotation.z=side*.35;
+      var tail=accMesh(new THREE.BoxGeometry(.026,.062,.007),bowMat,side*.028,-.05,-.005,accBow);
+      tail.rotation.z=side*-.28;
     });
-    var knot=new THREE.Mesh(new THREE.SphereGeometry(.02,14,10),bowMat);
-    knot.scale.set(1,.85,.7); accBow.add(knot);
-    accBow.position.set(-.1,.155,.045); accBow.rotation.set(-.25,.3,-.2);
+    var knot=accMesh(new THREE.SphereGeometry(.017,14,10),bowMat,0,0,.004,accBow);
+    knot.scale.set(1,.85,.7);
+    accBow.position.set(-.078,.19,.03); accBow.rotation.set(-.3,.35,-.18); accBow.scale.setScalar(.82);
     accessories.add(accBow);
-    /* brincos */
+    /* brincos no lóbulo da orelha, pingente logo abaixo */
     var goldMat=new THREE.MeshStandardMaterial({ color:0xffd76a,roughness:.25,metalness:.8,emissive:0x554400 });
     [-1,1].forEach(function(side){
-      var stud=new THREE.Mesh(new THREE.SphereGeometry(.009,12,10),goldMat);
-      stud.position.set(side*.108,-.025,.005); accEarrings.add(stud);
-      var drop=new THREE.Mesh(new THREE.SphereGeometry(.013,14,10),
-        new THREE.MeshStandardMaterial({ color:0x38b6ff,roughness:.15,metalness:.3,emissive:0x0a4a77 }));
-      drop.scale.set(.8,1.35,.8); drop.position.set(side*.11,-.062,.005); accEarrings.add(drop);
+      accMesh(new THREE.SphereGeometry(.0075,12,10),goldMat,side*.104,.026,-.018,accEarrings);
+      var drop=accMesh(new THREE.SphereGeometry(.011,14,10),
+        new THREE.MeshStandardMaterial({ color:0x38b6ff,roughness:.15,metalness:.3,emissive:0x0a4a77 }),
+        side*.105,.002,-.016,accEarrings);
+      drop.scale.set(.8,1.4,.8);
     });
     accessories.add(accEarrings);
-    /* gargantilha */
-    var chokerBand=new THREE.Mesh(new THREE.TorusGeometry(.052,.009,10,36),
-      new THREE.MeshStandardMaterial({ color:0x171126,roughness:.5,metalness:.2 }));
-    chokerBand.rotation.x=Math.PI/2.15; accChoker.add(chokerBand);
-    var pendant=new THREE.Mesh(new THREE.SphereGeometry(.013,14,10),
-      new THREE.MeshStandardMaterial({ color:0x5ff2e0,roughness:.15,metalness:.3,emissive:0x0a5a50 }));
-    pendant.scale.set(.8,1.25,.6); pendant.position.set(0,-.018,.052); accChoker.add(pendant);
-    accChoker.position.set(0,-.128,.012);
-    accessories.add(accChoker);
+    /* gargantilha no pescoço (ancorada no osso do pescoço, não na
+       cabeça — senão ela balança quando ela vira o rosto) */
+    var chokerBand=accMesh(new THREE.TorusGeometry(.047,.008,10,36),
+      new THREE.MeshStandardMaterial({ color:0x171126,roughness:.5,metalness:.2 }),0,0,0,accChoker);
+    chokerBand.rotation.x=Math.PI/2.12;
+    var pendant=accMesh(new THREE.SphereGeometry(.012,14,10),
+      new THREE.MeshStandardMaterial({ color:0x5ff2e0,roughness:.15,metalness:.3,emissive:0x0a5a50 }),0,-.02,.046,accChoker);
+    pendant.scale.set(.8,1.25,.6);
+    accChoker.visible=false; scene.add(accChoker);
   })();
+
+  /* ---------- tipos de cabelo: peças 3D presas na cabeça ----------
+     O cabelo do modelo é separável em franja, mechas laterais e
+     parte longa de trás. Longo liso = modelo original. Curto esconde
+     a parte longa. Ondulado/rabo/maria-chiquinha/coque escondem
+     laterais+trás e ganham peças novas (mechas afuniladas geradas
+     por código, na cor escolhida), mantendo a franja do modelo. */
+  function strandGeometry(points,r0,r1,waveAmp,waveFreq,phase){
+    var curve=new THREE.CatmullRomCurve3(points.map(function(p){
+      return new THREE.Vector3(p[0],p[1],p[2]);
+    }));
+    var segs=42,radial=10,pos=[],norm=[],idx=[];
+    var frames=curve.computeFrenetFrames(segs,false);
+    for(var i=0;i<=segs;i++){
+      var t=i/segs,c=curve.getPointAt(t);
+      if(waveAmp){
+        var w=Math.sin(t*waveFreq*Math.PI*2+(phase||0))*waveAmp*Math.min(1,t*3);
+        c.x+=w; c.z+=Math.cos(t*waveFreq*Math.PI*2+(phase||0))*waveAmp*.55*Math.min(1,t*3);
+      }
+      var r=r0+(r1-r0)*Math.pow(t,.8);
+      r*=1-.25*Math.pow(Math.max(0,t-.82)/.18,2); /* ponta fina */
+      for(var j=0;j<=radial;j++){
+        var a=j/radial*Math.PI*2;
+        var nx=Math.cos(a),ny=Math.sin(a);
+        var normal=frames.normals[i].clone().multiplyScalar(nx)
+          .addScaledVector(frames.binormals[i],ny).normalize();
+        /* seção achatada, como mecha de anime */
+        var v=c.clone().addScaledVector(normal,r);
+        v.z=c.z+(v.z-c.z)*.72;
+        pos.push(v.x,v.y,v.z); norm.push(normal.x,normal.y,normal.z);
+      }
+    }
+    for(var i2=0;i2<segs;i2++)for(var j2=0;j2<radial;j2++){
+      var a2=i2*(radial+1)+j2,b2=a2+radial+1;
+      idx.push(a2,b2,a2+1,b2,b2+1,a2+1);
+    }
+    var geo=new THREE.BufferGeometry();
+    geo.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));
+    geo.setAttribute("normal",new THREE.Float32BufferAttribute(norm,3));
+    geo.setIndex(idx);
+    return geo;
+  }
+  function addStrand(parent,points,r0,waveAmp,waveFreq,phase){
+    var m=new THREE.Mesh(strandGeometry(points,r0,.004,waveAmp,waveFreq,phase),hairPieceMat);
+    m.castShadow=true; parent.add(m); return m;
+  }
+  function addHairTie(parent,x,y,z,rx,rz){
+    var tie=new THREE.Mesh(new THREE.TorusGeometry(.027,.011,10,24),hairTieMat);
+    tie.position.set(x,y,z); tie.rotation.set(rx||0,0,rz||0);
+    tie.castShadow=true; parent.add(tie); return tie;
+  }
+  var hairPieces={};
+  (function buildHairPieces(){
+    /* ondulado/enrolado: mechas em onda nas laterais, frente e trás */
+    var ond=new THREE.Group();
+    [-1,1].forEach(function(side){
+      addStrand(ond,[[side*.085,.17,.03],[side*.115,.05,.045],[side*.11,-.1,.05],[side*.105,-.26,.04]],.052,.02,2.6,side);
+      addStrand(ond,[[side*.07,.19,-.02],[side*.125,.02,-.01],[side*.12,-.16,0],[side*.11,-.32,-.01]],.056,.022,2.4,side*2);
+      addStrand(ond,[[side*.045,.2,-.07],[side*.1,.0,-.1],[side*.095,-.2,-.1],[side*.085,-.36,-.08]],.058,.02,2.2,side*3);
+    });
+    addStrand(ond,[[0,.21,-.08],[.01,-.02,-.145],[0,-.22,-.14],[0,-.38,-.11]],.064,.018,2.1,1);
+    addStrand(ond,[[-.04,.2,-.09],[-.06,-.05,-.14],[-.05,-.28,-.12]],.045,.02,2.3,4);
+    addStrand(ond,[[.04,.2,-.09],[.06,-.05,-.14],[.05,-.28,-.12]],.045,.02,2.3,5);
+    hairPieces.ondulado=ond;
+    /* rabo de cavalo alto atrás */
+    var rabo=new THREE.Group();
+    addStrand(rabo,[[0,.2,-.085],[.03,.12,-.16],[.07,-.06,-.17],[.09,-.27,-.14],[.085,-.43,-.1]],.062,.012,1.6,0);
+    addStrand(rabo,[[.025,.19,-.08],[.04,.05,-.16],[.035,-.2,-.15],[.02,-.36,-.12]],.04,.014,1.8,2);
+    addStrand(rabo,[[-.025,.19,-.08],[-.04,.05,-.16],[-.035,-.2,-.15],[-.02,-.36,-.12]],.04,.014,1.8,3);
+    addHairTie(rabo,0,.185,-.1,.9,0);
+    hairPieces.rabo=rabo;
+    /* maria-chiquinha: duas mechas longas presas nas laterais */
+    var maria=new THREE.Group();
+    [-1,1].forEach(function(side){
+      addStrand(maria,[[side*.09,.175,-.01],[side*.155,.05,0],[side*.165,-.16,.01],[side*.15,-.36,.02]],.062,.016,2.0,side);
+      addStrand(maria,[[side*.085,.16,-.045],[side*.14,-.02,-.04],[side*.145,-.24,-.03]],.048,.018,2.2,side*2);
+      addHairTie(maria,side*.1,.165,-.015,.4,side*.7);
+    });
+    hairPieces["maria-chiquinha"]=maria;
+    /* coque alto com mecha solta */
+    var coque=new THREE.Group();
+    var bun=accMesh(new THREE.SphereGeometry(.068,22,16),hairPieceMat,0,.225,-.075,coque);
+    bun.scale.set(1,.88,.92);
+    var bunWrap=accMesh(new THREE.TorusGeometry(.062,.02,10,28),hairPieceMat,0,.215,-.07,coque);
+    bunWrap.rotation.x=Math.PI/2.4;
+    addStrand(coque,[[.05,.18,-.06],[.085,.05,-.07],[.08,-.08,-.06]],.026,.012,2.2,1);
+    addStrand(coque,[[-.05,.18,-.06],[-.085,.05,-.07],[-.08,-.08,-.06]],.026,.012,2.2,2);
+    addHairTie(coque,0,.19,-.062,1.1,0);
+    hairPieces.coque=coque;
+    Object.keys(hairPieces).forEach(function(k){
+      hairPieces[k].visible=false; accessories.add(hairPieces[k]);
+    });
+  })();
+  /* Classifica as peças do cabelo do modelo pelos limites de cada
+     parte (franja / lateral / trás longa) e clona o material de cada
+     parte pra poder mostrar/esconder uma a uma. */
+  var hairParts=[],hairStyleApplied="longo-liso",hairStyleFallback=false;
+  function prepareHairParts(){
+    hairParts=[]; hairStyleFallback=false;
+    if(!vrm)return;
+    /* O carregador entrega cada peça do cabelo como uma malha
+       própria (franja, mechas laterais, parte longa de trás).
+       Classificamos cada uma pelos limites dela e damos material
+       próprio pra mostrar/esconder uma a uma. A calota (HairBack)
+       fica sempre, é a base do cabelo preso/curto. */
+    var candidates=[];
+    vrm.scene.traverse(function(obj){
+      if(!obj.isMesh||!obj.geometry||!obj.geometry.attributes.position)return;
+      var mats=Array.isArray(obj.material)?obj.material:[obj.material];
+      var hairMat=mats.filter(function(m){
+        return /HAIR/i.test(m.name||"")&&!/HAIRBACK/i.test(m.name||"");
+      })[0];
+      if(!hairMat)return;
+      var pos=obj.geometry.attributes.position;
+      /* as peças dividem o mesmo atributo de posição; os limites
+         de cada uma vêm só dos vértices que o índice dela usa */
+      var index=obj.geometry.index;
+      var mnY=1e9,mxY=-1e9,mxZ=-1e9;
+      var total=index?index.count:pos.count;
+      for(var i=0;i<total;i++){
+        var vi=index?index.getX(i):i;
+        mnY=Math.min(mnY,pos.getY(vi)); mxY=Math.max(mxY,pos.getY(vi));
+        mxZ=Math.max(mxZ,pos.getZ(vi));
+      }
+      candidates.push({ obj:obj,mat:hairMat,mnY:mnY,mxY:mxY,mxZ:mxZ });
+    });
+    if(candidates.length<3){ hairStyleFallback=true; return; }
+    var topY=Math.max.apply(null,candidates.map(function(c){return c.mxY;}));
+    var k=topY>0?topY/1.645:1;
+    candidates.forEach(function(c){
+      var kind="topo";
+      if(c.mnY<1.22*k)kind="tras";
+      else if(c.mnY<1.42*k&&c.mxZ<.012)kind="lateral";
+      var clone=c.mat.clone(); clone.name=c.mat.name;
+      if(Array.isArray(c.obj.material)){
+        c.obj.material=c.obj.material.map(function(m){ return m===c.mat?clone:m; });
+      }else c.obj.material=clone;
+      hairParts.push({ mat:clone,kind:kind });
+    });
+  }
+  /* Meia-calça como camada 3D sobre a perna: recorta os triângulos
+     da perna do próprio corpo, desloca 2mm pra fora e usa o mesmo
+     esqueleto. Cobre coxa, joelho e canela continuamente, sem faixa
+     de pele e sem pintar os dedos (que dividem a textura da canela).
+     A cor de vértice não funciona no material MToon do modelo. */
+  var tightsMesh=null;
+  function prepareBodyTights(){
+    tightsMesh=null;
+    if(!vrm)return;
+    var bodyMesh=null;
+    vrm.scene.traverse(function(obj){
+      if(bodyMesh||!obj.isSkinnedMesh||!obj.geometry)return;
+      var mats=Array.isArray(obj.material)?obj.material:[obj.material];
+      if(mats.some(function(m){ return /BODY.*SKIN/i.test(m.name||""); }))bodyMesh=obj;
+    });
+    if(!bodyMesh||!bodyMesh.skeleton)return;
+    var geo=bodyMesh.geometry,pos=geo.attributes.position;
+    var index=geo.index;
+    if(!pos||!index)return;
+    var remap={},verts=[],idx=[];
+    function addVert(vi){
+      if(remap[vi]!==undefined)return remap[vi];
+      var n=geo.attributes.normal;
+      var off=.0022;
+      verts.push({
+        p:[pos.getX(vi)+(n?n.getX(vi)*off:0),
+           pos.getY(vi)+(n?n.getY(vi)*off:0),
+           pos.getZ(vi)+(n?n.getZ(vi)*off:0)],
+        n:n?[n.getX(vi),n.getY(vi),n.getZ(vi)]:[0,0,1],
+        si:geo.attributes.skinIndex?[geo.attributes.skinIndex.getX(vi),
+          geo.attributes.skinIndex.getY(vi),geo.attributes.skinIndex.getZ(vi),
+          geo.attributes.skinIndex.getW(vi)]:[0,0,0,0],
+        sw:geo.attributes.skinWeight?[geo.attributes.skinWeight.getX(vi),
+          geo.attributes.skinWeight.getY(vi),geo.attributes.skinWeight.getZ(vi),
+          geo.attributes.skinWeight.getW(vi)]:[1,0,0,0]
+      });
+      remap[vi]=verts.length-1;
+      return remap[vi];
+    }
+    /* só o primeiro grupo (corpo) — os outros são roupa/calçado */
+    var group=geo.groups&&geo.groups[0];
+    var startI=group?group.start:0,countI=group?group.count:index.count;
+    for(var i=startI;i<startI+countI;i+=3){
+      var a=index.getX(i),b=index.getX(i+1),c=index.getX(i+2);
+      var cx=(pos.getX(a)+pos.getX(b)+pos.getX(c))/3;
+      var cy=(pos.getY(a)+pos.getY(b)+pos.getY(c))/3;
+      if(Math.abs(cx)>.15||cy<.04||cy>.9)continue;
+      idx.push(addVert(a),addVert(b),addVert(c));
+    }
+    if(!idx.length)return;
+    var g2=new THREE.BufferGeometry();
+    var pa=[],na=[],sia=[],swa=[];
+    verts.forEach(function(v){
+      pa.push(v.p[0],v.p[1],v.p[2]); na.push(v.n[0],v.n[1],v.n[2]);
+      sia.push(v.si[0],v.si[1],v.si[2],v.si[3]);
+      swa.push(v.sw[0],v.sw[1],v.sw[2],v.sw[3]);
+    });
+    g2.setAttribute("position",new THREE.Float32BufferAttribute(pa,3));
+    g2.setAttribute("normal",new THREE.Float32BufferAttribute(na,3));
+    g2.setAttribute("skinIndex",new THREE.Uint16BufferAttribute(sia,4));
+    g2.setAttribute("skinWeight",new THREE.Float32BufferAttribute(swa,4));
+    g2.setIndex(idx);
+    tightsMesh=new THREE.SkinnedMesh(g2,new THREE.MeshStandardMaterial({
+      color:0x17141f,roughness:.82,metalness:0,
+      polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2 }));
+    tightsMesh.frustumCulled=false;
+    tightsMesh.castShadow=true;
+    vrm.scene.add(tightsMesh);
+    tightsMesh.bind(bodyMesh.skeleton,bodyMesh.bindMatrix);
+    tightsMesh.visible=false;
+  }
+  function applyTights(){
+    if(!tightsMesh)return;
+    var a=appearance||{};
+    var colors={ "meia-calca":"#1a1724","meia-branca":"#f2f0ee" };
+    var col=colors[a.legs]||(a.legs==="meia-saia"?(a.cloth2||"#333344"):null);
+    tightsMesh.visible=!!col;
+    if(col)tightsMesh.material.color.set(col);
+  }
+  function applyHairStyle(){
+    var a=appearance||{};
+    var style=a.hairStyle||"longo-liso";
+    hairStyleApplied=style;
+    hairPieceMat.color.set(a.hair||"#eab54e");
+    hairTieMat.color.set(a.cloth2||"#d95f92");
+    var b=a.body||{};
+    Object.keys(hairPieces).forEach(function(k){
+      hairPieces[k].visible=(k===style)&&!!vrm;
+      hairPieces[k].scale.set(clamp(b.hairVol||1,.8,1.3),
+        clamp(b.hairLen||1,.75,1.4),clamp(b.hairVol||1,.8,1.3));
+    });
+    var hide={ "longo-liso":{}, curto:{tras:1}, ondulado:{tras:1,lateral:1},
+               rabo:{tras:1,lateral:1}, "maria-chiquinha":{tras:1,lateral:1},
+               coque:{tras:1,lateral:1} }[style]||{};
+    hairParts.forEach(function(part){
+      part.mat.visible=!hide[part.kind];
+    });
+    if(hairStyleFallback&&style!=="longo-liso"&&vrm){
+      /* modelo trocado sem cabelo separável: esconde o cabelo inteiro
+         dele e usa só as peças novas (a franja some junto) */
+      materialCats.hair.forEach(function(m){
+        if(!/HAIRBACK/i.test(m.name||""))m.visible=false;
+      });
+    }
+  }
 
   /* ---------- salto alto / botinha 3D (seguem os pés) ---------- */
   var bootMat=new THREE.MeshStandardMaterial({ color:0x1c2f52,roughness:.32,metalness:.35 });
   var bootSoleMat=new THREE.MeshStandardMaterial({ color:0x0b0e16,roughness:.55,metalness:.2 });
-  var bootTrimMat=new THREE.MeshBasicMaterial({ color:0x5ff2e0 });
+  var bootTrimMat=new THREE.MeshStandardMaterial({ color:0x8a8f9e,roughness:.4,metalness:.5 });
   function buildBoot(){
     var g=new THREE.Group();
-    var shaft=new THREE.Mesh(new THREE.CylinderGeometry(.054,.046,.17,20),bootMat);
-    shaft.position.set(0,.045,-.012); shaft.castShadow=true; shaft.name="shaft"; g.add(shaft);
-    var cuff=new THREE.Mesh(new THREE.TorusGeometry(.054,.008,8,24),bootTrimMat);
-    cuff.rotation.x=Math.PI/2; cuff.position.set(0,.128,-.012); cuff.name="cuff"; g.add(cuff);
-    var footBody=new THREE.Mesh(new THREE.SphereGeometry(.06,20,14),bootMat);
-    footBody.scale.set(.78,.62,2.05); footBody.position.set(0,-.042,.048); footBody.castShadow=true; g.add(footBody);
-    var toe=new THREE.Mesh(new THREE.SphereGeometry(.042,18,12),bootMat);
-    toe.scale.set(.92,.62,1.25); toe.position.set(0,-.052,.145); toe.castShadow=true; g.add(toe);
-    var sole=new THREE.Mesh(new THREE.BoxGeometry(.082,.016,.27),bootSoleMat);
-    sole.position.set(0,-.062,.05); sole.rotation.x=.045; g.add(sole);
-    var heel=new THREE.Mesh(new THREE.CylinderGeometry(.017,.011,.095,10),bootSoleMat);
-    heel.position.set(0,-.045,-.055); heel.name="heel"; g.add(heel);
-    var strap=new THREE.Mesh(new THREE.TorusGeometry(.05,.007,8,24),bootTrimMat);
-    strap.rotation.x=Math.PI/2; strap.position.set(0,-.005,-.01); g.add(strap);
+    var shaft=new THREE.Mesh(new THREE.CylinderGeometry(.047,.04,.17,20),bootMat);
+    shaft.position.set(0,.045,-.01); shaft.castShadow=true; shaft.name="shaft"; g.add(shaft);
+    var cuff=new THREE.Mesh(new THREE.TorusGeometry(.047,.007,8,24),bootTrimMat);
+    cuff.rotation.x=Math.PI/2; cuff.position.set(0,.128,-.01); cuff.name="cuff"; g.add(cuff);
+    var footBody=new THREE.Mesh(new THREE.SphereGeometry(.052,20,14),bootMat);
+    footBody.scale.set(.72,.55,1.85); footBody.position.set(0,-.046,.032); footBody.castShadow=true; g.add(footBody);
+    var toe=new THREE.Mesh(new THREE.SphereGeometry(.037,18,12),bootMat);
+    toe.scale.set(.86,.55,1.15); toe.position.set(0,-.055,.112); toe.castShadow=true; g.add(toe);
+    var sole=new THREE.Mesh(new THREE.BoxGeometry(.068,.012,.225),bootSoleMat);
+    sole.position.set(0,-.064,.028); sole.rotation.x=.04; g.add(sole);
+    var heel=new THREE.Mesh(new THREE.CylinderGeometry(.013,.008,.09,10),bootSoleMat);
+    heel.position.set(0,-.048,-.048); heel.name="heel"; g.add(heel);
+    var strap=new THREE.Mesh(new THREE.TorusGeometry(.043,.006,8,24),bootTrimMat);
+    strap.rotation.x=Math.PI/2; strap.position.set(0,-.005,-.008); g.add(strap);
     g.visible=false; scene.add(g);
     return g;
   }
@@ -5263,9 +5672,9 @@ function createLunaAvatar(container, wrap){
   }
 
   /* ---------- personalização de materiais ---------- */
-  var materialCats={ hair:[],eyes:[],cloth:[],shoes:[],skin:[],lip:[],brow:[] };
+  var materialCats={ hair:[],eyes:[],tops:[],bottoms:[],accessory:[],cloth:[],shoes:[],skin:[],lip:[],brow:[] };
   function collectMaterials(){
-    materialCats={ hair:[],eyes:[],cloth:[],shoes:[],skin:[],lip:[],brow:[] };
+    materialCats={ hair:[],eyes:[],tops:[],bottoms:[],accessory:[],cloth:[],shoes:[],skin:[],lip:[],brow:[] };
     if(!vrm)return;
     var seen={};
     vrm.scene.traverse(function(obj){
@@ -5275,6 +5684,9 @@ function createLunaAvatar(container, wrap){
         var n=String(m.name||"").toUpperCase();
         if(n.indexOf("HAIR")!==-1)materialCats.hair.push(m);
         else if(n.indexOf("EYEIRIS")!==-1||n.indexOf("IRIS")!==-1)materialCats.eyes.push(m);
+        else if(n.indexOf("TOPS")!==-1)materialCats.tops.push(m);
+        else if(n.indexOf("BOTTOMS")!==-1)materialCats.bottoms.push(m);
+        else if(n.indexOf("ACCESSORY")!==-1)materialCats.accessory.push(m);
         else if(n.indexOf("SHOES")!==-1||n.indexOf("SHOE")!==-1)materialCats.shoes.push(m);
         else if(n.indexOf("CLOTH")!==-1||n.indexOf("ONEPI")!==-1||n.indexOf("DRESS")!==-1)materialCats.cloth.push(m);
         else if(n.indexOf("FACEMOUTH")!==-1||n.indexOf("MOUTH")!==-1)materialCats.lip.push(m);
@@ -5295,7 +5707,9 @@ function createLunaAvatar(container, wrap){
     if(!orig||!orig.image){ if(material.color)material.color.set(hex); return; }
     var cacheKey=material.uuid+"|"+hex;
     if(recolorCache[cacheKey]){
-      material.map=recolorCache[cacheKey]; material.needsUpdate=true; return;
+      material.map=recolorCache[cacheKey];
+      if("shadeMultiplyTexture" in material)material.shadeMultiplyTexture=recolorCache[cacheKey];
+      material.needsUpdate=true; return;
     }
     try{
       var img=orig.image;
@@ -5313,7 +5727,11 @@ function createLunaAvatar(container, wrap){
       tex.flipY=orig.flipY; tex.wrapS=orig.wrapS; tex.wrapT=orig.wrapT;
       tex.repeat.copy(orig.repeat); tex.offset.copy(orig.offset);
       recolorCache[cacheKey]=tex;
-      material.map=tex; material.needsUpdate=true;
+      material.map=tex;
+      /* a textura de sombra do MToon é a mesma arte: sem trocar,
+         a sombra continuava azul futurista sobre a cor nova */
+      if("shadeMultiplyTexture" in material)material.shadeMultiplyTexture=tex;
+      material.needsUpdate=true;
     }catch(e){
       if(material.color)material.color.set(hex);
     }
@@ -5325,6 +5743,210 @@ function createLunaAvatar(container, wrap){
       clamp(target.r/Math.max(.05,base.r),.3,1.6),
       clamp(target.g/Math.max(.05,base.g),.3,1.6),
       clamp(target.b/Math.max(.05,base.b),.3,1.6));
+  }
+  /* ---- roupa comum pintada sobre o modelo ----
+     O modelo padrão nasceu com roupa futurista azul brilhante
+     pintada na textura do corpo (camisa/saia/meia) e fitas neon
+     na textura da peça. Em vez de só trocar o tom (o brilho sci-fi
+     continuava), repintamos pixel a pixel: onde era azul/ciano
+     vira tecido comum — camisa, saia ou vestido, cinto, meia ou
+     pele — preservando o sombreado original. Só o computador
+     holográfico continua futurista. */
+  function hexRgb(hex){
+    var c=new THREE.Color(hex||"#ffffff");
+    return [Math.round(c.r*255),Math.round(c.g*255),Math.round(c.b*255)];
+  }
+  function mixRgb(a,b,t){
+    return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
+  }
+  function fabricShade(target,lum){
+    var tl=(.2126*target[0]+.7152*target[1]+.0722*target[2])/255;
+    var f=tl>.55 ? (.8+.42*lum) : (.55+.95*lum);
+    return [Math.min(255,target[0]*f),Math.min(255,target[1]*f),Math.min(255,target[2]*f)];
+  }
+  function repaintTexture(material,kind,a){
+    var orig=material.userData._origMap;
+    if(!orig||!orig.image){ if(material.color)material.color.set(a.cloth||"#ffffff"); return; }
+    var cacheKey=material.uuid+"|"+kind+"|"+[a.cloth,a.cloth2,a.skin,a.hair,a.legs,a.outfit].join("|");
+    if(recolorCache[cacheKey]){
+      material.map=recolorCache[cacheKey];
+      if("shadeMultiplyTexture" in material)material.shadeMultiplyTexture=recolorCache[cacheKey];
+      material.needsUpdate=true; return;
+    }
+    try{
+      var img=orig.image;
+      var W=Math.min(640,img.width||512),H=Math.round(W*(img.height||512)/(img.width||512));
+      var canvas=document.createElement("canvas"); canvas.width=W; canvas.height=H;
+      var g=canvas.getContext("2d",{ willReadFrequently:true });
+      g.drawImage(img,0,0,W,H);
+      var data=g.getImageData(0,0,W,H),px=data.data;
+      var cloth=hexRgb(a.cloth||"#ffffff"),cloth2=hexRgb(a.cloth2||"#333344");
+      var skin=hexRgb(a.skin||"#ffd9c2"),hair=hexRgb(a.hair||"#eec25e");
+      var trim=mixRgb(cloth2,[255,255,255],.55);
+      var legsCol=a.legs==="meia-preta"?[26,24,32]:
+                  a.legs==="meia-branca"?[242,240,238]:
+                  a.legs==="meia-saia"?cloth2:skin;
+      var dress=(a.outfit==="vestido"||a.outfit==="dark");
+      var skinBase=[255,231,214];
+      for(var y=0;y<H;y++){
+        var v=y/H;
+        for(var x=0;x<W;x++){
+          var i=(y*W+x)*4,r=px[i],gg=px[i+1],b=px[i+2],alpha=px[i+3];
+          if(alpha<12)continue;
+          var u=x/W;
+          var lum=(.2126*r+.7152*gg+.0722*b)/255;
+          var mx=Math.max(r,gg,b),mn=Math.min(r,gg,b);
+          var sat=mx? (mx-mn)/mx : 0;
+          var isBlue=b>r+16&&b>=gg-14&&sat>.16;
+          var isCyan=gg>r+6&&b>r+6&&sat>.05; /* resíduo ciano do visual antigo */
+          var isGlow=lum>.66&&sat>.1&&b>r; /* só a linha clara vira acabamento */
+          var out=null;
+          if(kind==="trim"){
+            /* fitas/laço/cinto da peça: tecido da cor da saia,
+               linhas claras viram acabamento suave, sem neon */
+            out=fabricShade(isGlow?trim:cloth2,lum);
+          }else if(isBlue||isCyan){
+            if(v<.205&&((u>.28&&u<.45)||(u>.55&&u<.72))){
+              out=fabricShade(isGlow?[242,201,74]:hair,lum); /* acessório do cabelo */
+            }else if(v>.5&&(u<.245||u>.755)){
+              out=fabricShade(legsCol,lum); /* meia ou pele nas pernas */
+              if(isGlow)out=mixRgb(out,[0,0,0],.18);
+            }else if(u<.245||u>.755){
+              out=fabricShade(cloth,lum); /* manga da camisa/vestido */
+              if(isGlow)out=fabricShade(trim,lum);
+            }else if(dress){
+              out=fabricShade(cloth,lum); /* vestido de uma cor só */
+              if(isGlow)out=fabricShade(trim,lum);
+            }else if(v<.452){
+              out=fabricShade(cloth,lum); /* camisa/blusa */
+              if(isGlow)out=fabricShade(trim,lum);
+            }else if(v<.492){
+              out=fabricShade(mixRgb(cloth2,[0,0,0],.25),lum); /* cinto */
+            }else{
+              out=fabricShade(cloth2,lum); /* saia */
+              if(isGlow)out=fabricShade(trim,lum);
+            }
+            /* renda discreta no vestido/dark: xadrez fininho */
+            if(dress&&(((x>>3)+(y>>3))%2===0))out=mixRgb(out,[0,0,0],.07);
+          }else if(u>.235&&u<.765&&v>.36&&v<.64){
+            /* fecha a camisa/vestido onde o modelo expunha a
+               barriga: tecido contínuo até o cinto e a saia */
+            var fillCol=dress?cloth:(v<.452?cloth:v<.492?mixRgb(cloth2,[0,0,0],.25):cloth2);
+            out=fabricShade(fillCol,lum*.58);
+          }else if((u<.245||u>.755)&&v>.1&&v<.5){
+            out=fabricShade(cloth,lum*.58); /* manga contínua até o ombro */
+          }else if(u>.28&&u<.72&&v>.615&&v<.675){
+            out=fabricShade(dress?cloth:cloth2,lum*.58); /* barra da saia/vestido */
+          }else{
+            /* pele: tinge pro tom escolhido e tira resíduo azulado */
+            var rr=r*Math.min(1.5,Math.max(.45,skin[0]/skinBase[0]));
+            var rg=gg*Math.min(1.5,Math.max(.45,skin[1]/skinBase[1]));
+            var rb=Math.min(b,rr*.94)*Math.min(1.5,Math.max(.45,skin[2]/skinBase[2]));
+            out=[rr,rg,rb];
+          }
+          px[i]=out[0]; px[i+1]=out[1]; px[i+2]=out[2];
+        }
+      }
+      g.putImageData(data,0,0);
+      var tex=new THREE.CanvasTexture(canvas);
+      tex.colorSpace=THREE.SRGBColorSpace;
+      tex.flipY=orig.flipY; tex.wrapS=orig.wrapS; tex.wrapT=orig.wrapT;
+      tex.repeat.copy(orig.repeat); tex.offset.copy(orig.offset);
+      tex.anisotropy=4;
+      recolorCache[cacheKey]=tex;
+      material.map=tex;
+      if("shadeMultiplyTexture" in material)material.shadeMultiplyTexture=tex;
+      material.needsUpdate=true;
+    }catch(e){
+      if(material.color)material.color.set(a.cloth||"#ffffff");
+    }
+  }
+
+  /* ---- pintura das peças separadas do modelo de cabelo longo ----
+     Camisa+colete (tops), saia plissada (bottoms), laço (accessory),
+     calçado e corpo (pele + meia) são texturas próprias: repintamos
+     pixel a pixel preservando o sombreado, então a cor escolhida é a
+     cor que aparece — loiro de verdade, saia rosa de verdade. */
+  function paintGarment(material,kind,a){
+    var orig=material.userData._origMap;
+    if(!orig||!orig.image){ if(material.color)material.color.set(a.cloth2||"#333344"); return; }
+    var cacheKey=material.uuid+"|g|"+kind+"|"+[a.cloth,a.cloth2,a.skin,a.legs,a.outfit,a.bootColor].join("|");
+    if(recolorCache[cacheKey]){
+      material.map=recolorCache[cacheKey];
+      if("shadeMultiplyTexture" in material)material.shadeMultiplyTexture=recolorCache[cacheKey];
+      material.needsUpdate=true; return;
+    }
+    try{
+      var img=orig.image;
+      var W=Math.min(640,img.width||512),H=Math.round(W*(img.height||512)/(img.width||512));
+      var canvas=document.createElement("canvas"); canvas.width=W; canvas.height=H;
+      var g=canvas.getContext("2d",{ willReadFrequently:true });
+      g.drawImage(img,0,0,W,H);
+      var data=g.getImageData(0,0,W,H),px=data.data;
+      var shirt=hexRgb(a.cloth||"#ffffff"),skirt=hexRgb(a.cloth2||"#333344");
+      var vest=mixRgb(skirt,[0,0,0],.14),accent=mixRgb(skirt,[0,0,0],.32);
+      var skin=hexRgb(a.skin||"#ffd9c2"),skinBase=[255,231,214];
+      var legsCol=(a.legs==="meia-preta"||a.legs==="meia-calca")?[26,24,32]:
+                  a.legs==="meia-branca"?[242,240,238]:
+                  a.legs==="meia-saia"?skirt:skin;
+      var dress=(a.outfit==="vestido"||a.outfit==="dark");
+      if(dress){ vest=shirt; }
+      for(var y=0;y<H;y++){
+        var v=y/H;
+        for(var x=0;x<W;x++){
+          var i=(y*W+x)*4,r=px[i],gg=px[i+1],b=px[i+2],alpha=px[i+3];
+          if(alpha<12)continue;
+          var u=x/W;
+          var lum=(.2126*r+.7152*gg+.0722*b)/255;
+          var mx=Math.max(r,gg,b),mn=Math.min(r,gg,b);
+          var sat=mx?(mx-mn)/mx:0;
+          var out=null;
+          if(kind==="tops"){
+            if(sat>.2&&b>r+16)out=fabricShade(accent,.4+.75*lum); /* laço/gola azul de origem */
+            else if(lum>.52)out=fabricShade(shirt,.62+.45*lum);   /* camisa */
+            else out=fabricShade(vest,.34+1.55*lum);              /* colete */
+          }else if(kind==="bottoms"){
+            out=lum>.55?fabricShade(mixRgb(skirt,[255,255,255],.45),lum)
+                       :fabricShade(skirt,.36+1.85*lum);          /* saia plissada */
+          }else if(kind==="accessory"){
+            out=lum>.6?fabricShade(mixRgb(accent,[255,255,255],.5),lum)
+                      :fabricShade(accent,.36+1.5*lum);           /* laço do pescoço */
+          }else if(kind==="shoes"){
+            out=fabricShade(hexRgb(a.bootColor||"#1a1a22"),.34+1.7*lum);
+          }else{ /* body: pele + meia */
+            if(a.legs==="meia-calca"&&(u<.3||u>.7)&&v>.5&&v<.7){
+              /* meia-calça na coxa pela textura; joelho e canela
+                 entram pela cor de vértice (applyTights), porque os
+                 dedos dividem essa área da textura com a canela */
+              out=fabricShade(legsCol,.3+.3*lum);
+            }else if(a.legs==="meia-calca"&&(u<.3||u>.7)&&v>=.7&&lum<.3){
+              /* canela: clareia a meia original pro tom da coxa,
+                 sem recorte de dois tons no meio da perna */
+              out=fabricShade(legsCol,.45+.5*lum);
+            }else if(lum<.3&&(u<.3||u>.7)&&v>.48){
+              out=fabricShade(legsCol,.36+1.9*lum);
+            }else{
+              out=[r*Math.min(1.5,Math.max(.45,skin[0]/skinBase[0])),
+                   gg*Math.min(1.5,Math.max(.45,skin[1]/skinBase[1])),
+                   b*Math.min(1.5,Math.max(.45,skin[2]/skinBase[2]))];
+            }
+          }
+          px[i]=out[0]; px[i+1]=out[1]; px[i+2]=out[2];
+        }
+      }
+      g.putImageData(data,0,0);
+      var tex=new THREE.CanvasTexture(canvas);
+      tex.colorSpace=THREE.SRGBColorSpace;
+      tex.flipY=orig.flipY; tex.wrapS=orig.wrapS; tex.wrapT=orig.wrapT;
+      tex.repeat.copy(orig.repeat); tex.offset.copy(orig.offset);
+      tex.anisotropy=4;
+      recolorCache[cacheKey]=tex;
+      material.map=tex;
+      if("shadeMultiplyTexture" in material)material.shadeMultiplyTexture=tex;
+      material.needsUpdate=true;
+    }catch(e){
+      if(material.color)material.color.set(a.cloth2||"#333344");
+    }
   }
   function rawBone(name){
     if(!vrm||!vrm.humanoid)return null;
@@ -5401,10 +6023,11 @@ function createLunaAvatar(container, wrap){
     accClip.visible=!!a.clip;
     accBow.visible=!!a.bow;
     accEarrings.visible=!!a.earrings;
-    accChoker.visible=!!a.choker;
+    accChoker.visible=!!a.choker&&!!vrm;
     var bootStyle=a.boots||"salto";
     bootLeft.visible=bootRight.visible=!!vrm&&bootStyle!=="original";
     bootMat.color.set(a.bootColor||"#1c2f52");
+    bootTrimMat.color.set(a.bootColor||"#1c2f52").lerp(new THREE.Color(0xffffff),.45);
     [bootLeft,bootRight].forEach(function(boot){
       boot.traverse(function(o){
         if(o.name==="shaft"){ o.scale.y=bootStyle==="botinha"?1:.42; o.position.y=bootStyle==="botinha"?.045:-.005; }
@@ -5417,51 +6040,85 @@ function createLunaAvatar(container, wrap){
     });
     if(a.tattoo&&a.tattoo!=="nenhuma")drawTattoo(a.tattoo,a.tattooColor||"#26355c");
     if(!vrm)return;
-    /* Calibração do modelo anime padrão (Vita/VRoid): cabelo platinado
-       azulado, olhos azuis, roupa azul/ciano futurista leve. Modelos
-       trocados usam uma base neutra. */
-    var base=isDefaultModel
-      ? { hair:[205,.32,.9],eyes:[205,.85,.5],cloth:[202,.85,.4] }
-      : { hair:[210,.3,.72],eyes:[210,.55,.5],cloth:[210,.4,.65] };
+    /* Modelo padrão novo (cabelo longo, peças separadas): a textura
+       do cabelo é em tons de cinza e a cor vem do material, então
+       loiro/preto/azul/rosa são cores de verdade. Camisa, colete,
+       saia, laço, meia e calçado são repintados peça a peça. */
+    var base={ eyes:[28,.72,.45],cloth:[210,.4,.65] };
     materialCats.hair.forEach(function(m){
-      recolorTexture(m,a.hair||"#dceeff",base.hair[0],base.hair[1],base.hair[2]);
-      if(m.color)m.color.set(0xffffff);
-      if(m.shadeColorFactor)m.shadeColorFactor.set(a.hair||"#dceeff").multiplyScalar(.74);
+      if(m.userData._origMap){ m.map=m.userData._origMap;
+        if("shadeMultiplyTexture" in m)m.shadeMultiplyTexture=m.userData._origMap; }
+      if(m.color)m.color.set(a.hair||"#eec25e");
+      if(m.shadeColorFactor)m.shadeColorFactor.set(a.hair||"#eec25e").multiplyScalar(.72);
+      if(m.outlineColorFactor)m.outlineColorFactor.set(a.hair||"#eec25e").multiplyScalar(.45);
+      if(m.emissive)m.emissive.set(0x000000); /* sem brilho azulado de origem */
+      m.needsUpdate=true;
     });
     materialCats.eyes.forEach(function(m){
-      recolorTexture(m,a.eyes||"#1f8fff",base.eyes[0],base.eyes[1],base.eyes[2]);
+      recolorTexture(m,a.eyes||"#2f7fd6",base.eyes[0],base.eyes[1],base.eyes[2]);
       if(m.color)m.color.set(0xffffff);
-      if(m.emissive)m.emissive.set(a.eyes||"#1f8fff").multiplyScalar(.2);
+      if(m.emissive)m.emissive.set(a.eyes||"#2f7fd6").multiplyScalar(.15);
     });
-    var outfit=a.outfit||"padrao";
+    materialCats.tops.forEach(function(m){
+      m.visible=true; paintGarment(m,"tops",a);
+      if(m.color)m.color.set(0xffffff);
+      if(m.shadeColorFactor)m.shadeColorFactor.set(a.cloth2||"#e56b9e").lerp(new THREE.Color(0xffffff),.55);
+      if(m.emissive)m.emissive.set(0x000000);
+    });
+    materialCats.bottoms.forEach(function(m){
+      m.visible=true; paintGarment(m,"bottoms",a);
+      if(m.color)m.color.set(0xffffff);
+      if(m.shadeColorFactor)m.shadeColorFactor.set(a.cloth2||"#e56b9e").multiplyScalar(.8);
+      if(m.emissive)m.emissive.set(0x000000);
+    });
+    materialCats.accessory.forEach(function(m){
+      m.visible=true; paintGarment(m,"accessory",a);
+      if(m.color)m.color.set(0xffffff);
+      if(m.emissive)m.emissive.set(0x000000);
+    });
     materialCats.cloth.forEach(function(m){
-      recolorTexture(m,a.cloth||"#7fb2e8",base.cloth[0],base.cloth[1],base.cloth[2]);
-      if(m.color)m.color.set(outfit==="dark"?0x5a5f78:0xffffff);
-      if(m.shadeColorFactor)m.shadeColorFactor.set(a.cloth||"#7fb2e8").multiplyScalar(outfit==="dark"?.45:.72);
-      if(m.emissive){
-        if(outfit==="neon")m.emissive.set(a.cloth2||"#37f5e0").multiplyScalar(.34);
-        else if(outfit==="pastel")m.emissive.set(a.cloth||"#ffc2dc").multiplyScalar(.13);
-        else m.emissive.set(0x000000);
-      }
+      /* peça única só aparece em modelo trocado pelo usuário */
+      m.visible=true;
+      recolorTexture(m,a.cloth2||"#e56b9e",base.cloth[0],base.cloth[1],base.cloth[2]);
+      if(m.color)m.color.set(0xffffff);
+      if(m.shadeColorFactor)m.shadeColorFactor.set(a.cloth2||"#e56b9e").multiplyScalar(.72);
+      if(m.emissive)m.emissive.set(0x000000);
     });
     materialCats.shoes.forEach(function(m){
       m.visible=bootStyle==="original";
-      recolorTexture(m,a.cloth2||"#2b5d94",base.cloth[0],base.cloth[1],base.cloth[2]);
+      paintGarment(m,"shoes",a);
       if(m.color)m.color.set(0xffffff);
-      if(m.shadeColorFactor)m.shadeColorFactor.set(a.cloth2||"#2b5d94").multiplyScalar(.7);
+      if(m.emissive)m.emissive.set(0x000000);
     });
-    materialCats.skin.forEach(function(m){ tintMaterial(m,a.skin||"#ffd9c2","#ffe7d6"); });
-    materialCats.lip.forEach(function(m){ tintMaterial(m,a.lip||"#e56b8c","#e56b8c"); });
-    materialCats.brow.forEach(function(m){ tintMaterial(m,a.brow||"#5a4632","#5a4632"); });
+    materialCats.skin.forEach(function(m){
+      if(/BODY/i.test(m.name||""))paintGarment(m,"body",a);
+      else tintMaterial(m,a.skin||"#ffd9c2","#ffe7d6");
+      if(m.emissive)m.emissive.set(0x000000);
+    });
+    materialCats.lip.forEach(function(m){
+      if(m.color)m.color.set(a.lip||"#e56b8c").lerp(new THREE.Color(0xffffff),.25);
+    });
+    materialCats.brow.forEach(function(m){
+      if(m.color)m.color.set(a.brow||"#8a5a2b").lerp(new THREE.Color(0xffffff),.1);
+    });
     applyBody();
+    applyTights();
+    applyHairStyle();
     var status=$("appearanceStatus");
     if(status){
-      var names={ hair:"cabelo",eyes:"olhos",cloth:"roupa",shoes:"calçado do modelo",
-                  skin:"pele",lip:"batom",brow:"sobrancelha/delineado" };
+      var names={ hair:"cabelo longo",eyes:"olhos",tops:"camisa/colete",bottoms:"saia",
+                  accessory:"laço",cloth:"roupa",shoes:"calçado do modelo",
+                  skin:"pele/meia",lip:"batom",brow:"sobrancelha/delineado" };
       var got=appliedCats.map(function(k){return names[k]||k;}).join(", ");
+      var hairNames={ "longo-liso":"longo liso",ondulado:"longo ondulado/enrolado",
+        curto:"curto (bob)",rabo:"rabo de cavalo","maria-chiquinha":"maria-chiquinha",coque:"coque" };
       status.textContent="Modelo ativo: "+modelName+". Cores aplicadas em: "+
         (got||"nenhum material reconhecido neste modelo")+
-        ". Corpo, rosto, cabelo, tatuagem, óculos e salto ajustam nos controles acima.";
+        ". Cabelo atual: "+(hairNames[hairStyleApplied]||hairStyleApplied)+
+        (hairStyleFallback&&hairStyleApplied!=="longo-liso"
+          ? " (neste modelo o cabelo não é separável, então ele foi escondido e ficaram só as peças novas, sem a franja original)"
+          : "")+
+        ". Tipo de cabelo, camisa, colete, saia, corpo, rosto, tatuagem, óculos e salto ajustam nos controles acima.";
     }
   }
 
@@ -5535,7 +6192,7 @@ function createLunaAvatar(container, wrap){
       recolorCache={}; nodeCache={};
       vrm=newVrm;
       isDefaultModel=!url;
-      modelName=name||"Luna anime padrão (base Vita, amostra VRoid/pixiv)";
+      modelName=name||"Luna anime de cabelo longo (base Sendagaya Shino, amostra VRoid/pixiv CC0)";
       if(VRM.VRMUtils&&VRM.VRMUtils.rotateVRM0)VRM.VRMUtils.rotateVRM0(vrm);
       vrm.scene.traverse(function(o){ o.frustumCulled=false; if(o.isMesh)o.castShadow=true; });
       scene.add(vrm.scene);
@@ -5547,8 +6204,12 @@ function createLunaAvatar(container, wrap){
       vrm.scene.scale.setScalar(scale);
       vrm.scene.position.set(-.3,isDefaultModel?-.065:0,-.03);
       if(vrm.lookAt)vrm.lookAt.target=gazeTargetObj;
+      prepareHairParts();
+      prepareBodyTights();
       collectMaterials();
       applyAppearance();
+      if(vrm.springBoneManager&&vrm.springBoneManager.reset)
+        vrm.springBoneManager.reset();
       accessories.visible=true;
       setLoading("",1,true);
       start();
@@ -5610,11 +6271,11 @@ function createLunaAvatar(container, wrap){
     leftUpperArm:[.06,.02,1.27],rightUpperArm:[.06,-.02,-1.27],
     leftLowerArm:[.02,-.2,.03],rightLowerArm:[.02,.2,-.03],
     leftHand:[-.04,0,.04],rightHand:[-.04,0,-.04],
-    leftUpperLeg:[.015,0,-.05],rightUpperLeg:[.015,0,.05],
-    leftLowerLeg:[-.03,0,.016],rightLowerLeg:[-.03,0,-.016],
-    leftFoot:[-.01,.1,0],rightFoot:[-.01,-.1,0]
+    leftUpperLeg:[.01,0,-.085],rightUpperLeg:[.01,0,.085],
+    leftLowerLeg:[-.016,0,.045],rightLowerLeg:[-.016,0,-.045],
+    leftFoot:[.004,.045,0],rightFoot:[.004,-.045,0]
   };
-  var POSE_TYPE={ /* virada pros hologramas, mãos na tela */
+  var POSE_TOUCH={ /* virada pros hologramas, mãos tocando nas telas */
     hipsY:.002,hipsRotY:0,
     spine:[-.03,.02,0],chest:[-.026,.035,0],upperChest:[-.018,.025,0],
     neck:[.004,.01,0],head:[-.04,0,0],
@@ -5622,9 +6283,9 @@ function createLunaAvatar(container, wrap){
     leftUpperArm:[.62,.05,1.06],rightUpperArm:[.62,-.05,-1.06],
     leftLowerArm:[.02,-.56,.04],rightLowerArm:[.02,.56,-.04],
     leftHand:[-.22,0,.03],rightHand:[-.22,0,-.03],
-    leftUpperLeg:[.02,0,-.055],rightUpperLeg:[.02,0,.055],
-    leftLowerLeg:[-.035,0,.018],rightLowerLeg:[-.035,0,-.018],
-    leftFoot:[-.01,.1,0],rightFoot:[-.01,-.1,0]
+    leftUpperLeg:[.014,0,-.087],rightUpperLeg:[.014,0,.087],
+    leftLowerLeg:[-.02,0,.046],rightLowerLeg:[-.02,0,-.046],
+    leftFoot:[.004,.045,0],rightFoot:[.004,-.045,0]
   };
   /* Limites anatômicos: nenhum estado, gesto ou transição passa
      daqui — pescoço, ombros, cotovelos, quadril e joelhos só se
@@ -5656,9 +6317,58 @@ function createLunaAvatar(container, wrap){
     return [clamp(rx,L[0][0],L[0][1]),clamp(ry,L[1][0],L[1][1]),clamp(rz,L[2][0],L[2][1])];
   }
   var FINGERS=["Index","Middle","Ring","Little"];
-  function keyPulse(t,phase){
-    var cycle=(t*2.35+phase)%1;
-    return Math.exp(-cycle*cycle*34);
+  function tapPulse(t,phase){
+    var cycle=(t*1.4+phase)%1;
+    return Math.exp(-cycle*cycle*30);
+  }
+  /* Coreografia de trabalho nas telas holográficas — nada de
+     digitar no nada. Ciclo contínuo enquanto ela trabalha:
+     TOCA num resultado (ondinha acende onde o dedo encosta) ->
+     ARRASTA a janela de um lado pro outro -> PINÇA e amplia com
+     as duas mãos -> desliza pra rolar. Com resultados na tela e
+     ela falando, APONTA pra melhor opção. */
+  var touchState={ mode:"idle",x:0,y:0,tap:0,drag:0,pinch:0,swipe:0,point:0,active:0 };
+  function computeTouch(now,active,pointing){
+    var t=now/1000;
+    touchState.active=active;
+    touchState.tap=touchState.drag=touchState.pinch=touchState.swipe=touchState.point=0;
+    if(pointing){
+      touchState.mode="point"; touchState.point=1;
+      touchState.x=.3; touchState.y=.1+Math.sin(t*1.6)*.012;
+      touchState.tap=.55+.45*Math.sin(t*3.2);
+      return touchState;
+    }
+    if(!active){ touchState.mode="idle"; return touchState; }
+    var cyc=t%7.6;
+    if(cyc<1.9){ /* tocar: dois toques em pontos diferentes */
+      touchState.mode="tap";
+      var second=cyc>.95;
+      touchState.x=second?.17:-.2;
+      touchState.y=second?-.04:.09;
+      touchState.tap=tapPulse(t,second?.5:0);
+    }else if(cyc<3.7){ /* arrastar a janela */
+      touchState.mode="drag";
+      var dp=(cyc-1.9)/1.8;
+      touchState.drag=Math.sin(dp*Math.PI*2-Math.PI/2)*.5+.5; /* 0->1->0 suave */
+      touchState.drag=touchState.drag*2-1; /* -1..1 */
+      touchState.x=touchState.drag*.3;
+      touchState.y=.02;
+      touchState.tap=.8;
+    }else if(cyc<5.5){ /* pinçar e ampliar com as duas mãos */
+      touchState.mode="pinch";
+      var pp=(cyc-3.7)/1.8;
+      touchState.pinch=Math.sin(pp*Math.PI);
+      touchState.x=0; touchState.y=.03;
+      touchState.tap=.7;
+    }else{ /* deslizar pra cima, rolando os resultados */
+      touchState.mode="swipe";
+      var sp=(cyc-5.5)/2.1;
+      touchState.swipe=Math.sin(sp*Math.PI);
+      touchState.x=.08;
+      touchState.y=-.14+sp*.3;
+      touchState.tap=sp<.85?.85:0;
+    }
+    return touchState;
   }
   function applyPose(now,dt){
     if(!vrm)return;
@@ -5668,7 +6378,7 @@ function createLunaAvatar(container, wrap){
     var gesture=smooth(chGesture.v),wave=smooth(chWave.v),glance=smooth(chGlance.v);
     var dance=smooth(chDance.v),facing=smooth(chFacing.v);
     var breathe=reduced?0:Math.sin(t*1.25)*.5+.5;
-    var typing=armWork>.55&&working;
+    var touching=armWork>.4&&touchState.active>.05;
     var nod=0;
     if(now<ackUntil){
       var ackP=1-(ackUntil-now)/680;
@@ -5682,14 +6392,14 @@ function createLunaAvatar(container, wrap){
     if(hips){
       var baseY=hips.userData._baseY;
       if(baseY===undefined){ baseY=hips.position.y; hips.userData._baseY=baseY; }
-      hips.position.y=baseY+lerp(POSE_LOOK.hipsY,POSE_TYPE.hipsY,turn)+breathe*.003+bounce+
+      hips.position.y=baseY+lerp(POSE_LOOK.hipsY,POSE_TOUCH.hipsY,turn)+breathe*.003+bounce+
         dance*Math.abs(Math.sin(t*4.6))*.034;
       hips.rotation.set(-.015,0,Math.sin(t*.42)*.006*(1-turn)+dance*Math.sin(t*4.6)*.045);
     }
     Object.keys(POSE_LOOK).forEach(function(name){
       if(name==="hipsY"||name==="hipsRotY")return;
       var b=bone(name); if(!b)return;
-      var a=POSE_LOOK[name],c=POSE_TYPE[name];
+      var a=POSE_LOOK[name],c=POSE_TOUCH[name];
       var mix=(name==="head"||name==="neck")?headTurn:
               (name.indexOf("Arm")!==-1||name.indexOf("Hand")!==-1||name.indexOf("Shoulder")!==-1)?armWork:turn;
       var rx=lerp(a[0],c[0],mix),ry=lerp(a[1],c[1],mix),rz=lerp(a[2],c[2],mix);
@@ -5703,13 +6413,25 @@ function createLunaAvatar(container, wrap){
         if(expr.laugh>.05)rx+=Math.abs(Math.sin(t*9))*.045*expr.laugh;
       }
       if(name==="neck")ry+=glance*.14;
-      if(typing){
-        if(name==="leftLowerArm")ry-=keyPulse(t,.08)*.04;
-        if(name==="rightLowerArm")ry+=keyPulse(t,.52)*.042;
-        if(name==="leftHand")rx-=keyPulse(t,.18)*.07;
-        if(name==="rightHand")rx-=keyPulse(t,.66)*.075;
-        if(name==="leftUpperArm")rz-=Math.sin(t*3.1)*.006;
-        if(name==="rightUpperArm")rz+=Math.sin(t*2.7+1.2)*.006;
+      if(touching){
+        /* mão direita trabalha na tela; esquerda segura a borda
+           do holograma ou ajuda a ampliar */
+        var ts=touchState,ta=armWork;
+        if(name==="rightLowerArm")ry+=(ts.tap*.2+ts.point*.34)*ta;
+        if(name==="rightUpperArm"){
+          rz+=(ts.drag*.24-ts.pinch*.3-ts.point*.16)*ta;
+          rx+=(ts.swipe*.34+ts.point*.22+ts.tap*.05)*ta;
+        }
+        if(name==="rightHand")rx-=(ts.tap*.28+ts.point*.1)*ta;
+        if(name==="leftLowerArm")ry-=(ts.pinch*.22+.06)*ta;
+        if(name==="leftUpperArm"){
+          rz+=(ts.pinch*.3)*ta;
+          rx+=(ts.pinch*.12)*ta;
+        }
+        if(name==="leftHand")rx-=(ts.pinch*.2)*ta;
+        if(name==="chest")ry+=ts.drag*.07*ta;
+        if(name==="head"){ ry+=ts.drag*.14*ta; rx-=ts.swipe*.05*ta; }
+        if(name==="neck")ry+=ts.drag*.08*ta;
       }
       if(state==="speaking"&&!wave){
         var gestR=Math.sin(t*2.3)*.15*gesture,gestL=Math.sin(t*2.3+Math.PI)*.11*gesture;
@@ -5747,11 +6469,9 @@ function createLunaAvatar(container, wrap){
         if(name==="leftUpperArm")rz+=Math.sin(t*1.25)*.012;
         if(name==="rightUpperArm")rz-=Math.sin(t*1.25)*.012;
       }
-      if(facing>.35&&working){
-        if(name==="leftUpperArm")rz-=Math.sin(t*2.7)*.07*facing;
-        if(name==="rightUpperArm")rz+=Math.sin(t*2.7+Math.PI)*.07*facing;
-        if(name==="leftHand")rx-=keyPulse(t,.2)*.12*facing;
-        if(name==="rightHand")rx-=keyPulse(t,.7)*.12*facing;
+      if(facing>.35&&working&&!touching){
+        if(name==="leftUpperArm")rz-=Math.sin(t*2.7)*.04*facing;
+        if(name==="rightUpperArm")rz+=Math.sin(t*2.7+Math.PI)*.04*facing;
       }
       if(wave>.001&&name==="rightUpperArm"){
         rx=lerp(rx,.16,wave); ry=lerp(ry,0,wave); rz=lerp(rz,-.38,wave);
@@ -5769,21 +6489,43 @@ function createLunaAvatar(container, wrap){
         var inter=bone(side+finger+"Intermediate");
         var distal=bone(side+finger+"Distal");
         var curl=.16+armWork*.2+(state==="speaking"?.05:0);
-        if(typing)curl=Math.min(1.05,curl+keyPulse(t,.12+fi*.19+si*.47)*.4);
+        if(touching){
+          /* indicador estendido tocando/apontando; os outros
+             dedos recolhidos, como quem usa uma tela de toque.
+             Pinçando, indicador e polegar se aproximam. */
+          if(side==="right")curl=finger==="Index"
+            ? .06+touchState.pinch*.4
+            : .68-touchState.pinch*.15;
+          else curl=finger==="Index" ? .14+touchState.pinch*.42 : .55;
+        }
         var sign=side==="left"?1:-1;
         if(prox)prox.rotation.set(0,0,sign*curl);
         if(inter)inter.rotation.set(0,0,sign*curl*.68);
         if(distal)distal.rotation.set(0,0,sign*curl*.42);
       });
       var thumb=bone(side+"ThumbProximal");
-      if(thumb)thumb.rotation.set(-.18-armWork*.12,0,side==="left"?.32:-.32);
+      if(thumb)thumb.rotation.set(-.18-armWork*.12-(touching?touchState.pinch*.3:0),0,
+        (side==="left"?.32:-.32)*(touching?1-touchState.pinch*.45:1));
     });
     var head=bone("head");
-    if(head){
+    if(head&&vrm){
       var pos=new THREE.Vector3(),quat=new THREE.Quaternion();
       head.getWorldPosition(pos); head.getWorldQuaternion(quat);
       accessories.position.copy(pos);
       accessories.quaternion.copy(quat).multiply(accFlip);
+      var headF=clamp(((appearance&&appearance.body)||{}).head||1,.88,1.14);
+      accessories.scale.setScalar(vrm.scene.scale.x*headF);
+      var neck=bone("neck");
+      if(neck){
+        neck.getWorldPosition(pos); neck.getWorldQuaternion(quat);
+        accChoker.position.copy(pos);
+        accChoker.quaternion.copy(quat).multiply(accFlip);
+        accChoker.scale.setScalar(vrm.scene.scale.x);
+        /* desce do osso do pescoço até a base dele, onde a
+           gargantilha assenta */
+        accChoker.translateY(-.028*vrm.scene.scale.x);
+        accChoker.translateZ(-.004*vrm.scene.scale.x);
+      }
     }
   }
 
@@ -5862,7 +6604,7 @@ function createLunaAvatar(container, wrap){
     sunShaftMat.color.setHex(0x9fd0ff).lerp(new THREE.Color(0xffdf9e),m);
     lampMat.color.setHex(0xffc98a).lerp(new THREE.Color(0xfff0d6),m);
     key.intensity=lerp(1.42,2.02,m);
-    rim.intensity=lerp(11,5,m);
+    rim.intensity=lerp(6,3.2,m);
     fill.intensity=lerp(2.8,1.5,m);
     monitorLight.intensity=working?lerp(7.5,3.4,m):lerp(4.2,2.1,m);
     glowMat.color.setHex(0x38b6ff).lerp(new THREE.Color(0x0f7fd6),m*.5);
@@ -5998,12 +6740,12 @@ function createLunaAvatar(container, wrap){
     var holoAmt=smooth(chHolo.v);
     monitor.visible=holoAmt>.015;
     if(monitor.visible){
-      var holoGoal=researching?{x:.28,y:1.4,z:-.52,s:1.08,r:-.55}:
-        hasResults?{x:.62,y:1.34,z:-.22,s:.58,r:-.35}:
-        {x:.42,y:1.36,z:-.18,s:.92,r:-.5};
-      var hs=Math.max(.001,holoGoal.s*holoAmt);
+      var holoGoal=researching?{x:.14,y:1.38,z:-.42,s:1.08,r:-.55}:
+        hasResults?{x:.48,y:1.34,z:-.18,s:.62,r:-.35}:
+        {x:.2,y:1.36,z:-.28,s:.98,r:-.5};
+      var hs=Math.max(.001,holoGoal.s*holoAmt*(1+touchState.pinch*.14));
       monitor.scale.setScalar(hs);
-      monitor.position.x=damp(monitor.position.x,holoGoal.x,4.5,dt);
+      monitor.position.x=damp(monitor.position.x,holoGoal.x+touchState.drag*.055,4.5,dt);
       monitor.position.y=damp(monitor.position.y,holoGoal.y+(reduced?0:Math.sin(now*.0013)*.014),4.5,dt);
       monitor.position.z=damp(monitor.position.z,holoGoal.z,4.5,dt);
       monitor.rotation.y=damp(monitor.rotation.y,holoGoal.r,4.5,dt);
@@ -6012,11 +6754,15 @@ function createLunaAvatar(container, wrap){
       monitorLight.intensity=2+5*holoAmt;
     }
     var panelAmt=smooth(chPanels.v);
-    holoPanels.forEach(function(p){
+    holoPanels.forEach(function(p,pi){
       p.visible=panelAmt>.015;
       if(!p.visible)return;
-      p.scale.setScalar(Math.max(.001,panelAmt));
-      p.position.y=p.userData.baseY+(reduced?0:Math.sin(now*.001+p.userData.phase)*.02);
+      if(p.userData.baseX===undefined)p.userData.baseX=p.position.x;
+      /* ela arrasta os painéis de comando junto com a mão */
+      p.scale.setScalar(Math.max(.001,panelAmt*(1+touchState.pinch*.08)));
+      p.position.x=p.userData.baseX+touchState.drag*.07*(pi===1?-.6:1);
+      p.position.y=p.userData.baseY+(reduced?0:Math.sin(now*.001+p.userData.phase)*.02)+
+        touchState.swipe*.05;
       p.rotation.y=(p.position.x<0?.3:-.3)+Math.sin(now*.0007+p.userData.phase)*.035;
     });
     var danceAmt=smooth(chDance.v);
@@ -6029,20 +6775,41 @@ function createLunaAvatar(container, wrap){
         note.scale.setScalar(danceAmt*(0.85+Math.sin(ph*4)*.18));
       });
     }
-    if(keys.instanceColor&&keyboard.visible){
-      var typingNow=chArms.v>.55&&working;
-      for(var ki=0;ki<keyCount;ki++){
-        var hot=typingNow&&keyPulse(now/1000,(ki%14)*.071+Math.floor(ki/14)*.17)>.82;
-        keys.setColorAt(ki,hot?(ki%3?keyHot:keyCyan):keyBase);
-      }
-      keys.instanceColor.needsUpdate=true;
-    }
+    computeTouch(now,
+      (wantType&&chArms.v>.35)?smooth(chArms.v):0,
+      hasResults&&state==="speaking"&&chHolo.v>.2);
     screenTimer+=dt;
     if(screenTimer>(monitorState.mode==="searching"?.08:working?.16:.65)){ screenTimer=0; drawScreen(now); }
     applyThemeMix(now,dt);
     applyPose(now,dt);
+    /* ondinhas onde o dedo encosta + brilho na mão que toca */
+    var touchVisible=monitor.visible&&touchState.active>.05||touchState.point>0;
+    touchRipples.forEach(function(ripple,ri){
+      ripple.visible=!!touchVisible;
+      if(!ripple.visible)return;
+      var phase=((now/1000)*1.15+ri/3)%1;
+      var strength=Math.max(touchState.tap,.25);
+      ripple.position.x=touchState.x; ripple.position.y=touchState.y;
+      ripple.scale.setScalar(.55+phase*2.1);
+      ripple.material.opacity=(1-phase)*.85*strength;
+    });
+    touchDot.visible=!!touchVisible;
+    if(touchDot.visible){
+      touchDot.position.x=touchState.x; touchDot.position.y=touchState.y;
+      touchDot.material.opacity=.35+.6*Math.max(touchState.tap,.2);
+      touchDot.scale.setScalar(1+touchState.tap*.7);
+    }
+    var rightHandBone=bone("rightHand");
+    fingerGlow.visible=!!(touchVisible&&rightHandBone);
+    if(fingerGlow.visible){
+      var hp=new THREE.Vector3();
+      rightHandBone.getWorldPosition(hp);
+      fingerGlow.position.copy(hp);
+      fingerGlow.material.opacity=.25+.55*Math.max(touchState.tap,.2);
+      fingerGlow.scale.setScalar(1+touchState.tap*.9);
+    }
     applyExpressions(now,dt);
-    if(vrm)vrm.update(dt);
+    if(vrm)vrm.update(Math.min(dt,1/30));
     if(bootLeft.visible){ updateBoot(bootLeft,"leftFoot","leftToes"); updateBoot(bootRight,"rightFoot","rightToes"); }
     updateTattoo();
     var head=bone("head");
@@ -6051,6 +6818,19 @@ function createLunaAvatar(container, wrap){
       head.getWorldPosition(pos); head.getWorldQuaternion(quat);
       accessories.position.copy(pos);
       accessories.quaternion.copy(quat).multiply(accFlip);
+      var headF=clamp(((appearance&&appearance.body)||{}).head||1,.88,1.14);
+      accessories.scale.setScalar(vrm.scene.scale.x*headF);
+      var neck=bone("neck");
+      if(neck){
+        neck.getWorldPosition(pos); neck.getWorldQuaternion(quat);
+        accChoker.position.copy(pos);
+        accChoker.quaternion.copy(quat).multiply(accFlip);
+        accChoker.scale.setScalar(vrm.scene.scale.x);
+        /* desce do osso do pescoço até a base dele, onde a
+           gargantilha assenta */
+        accChoker.translateY(-.028*vrm.scene.scale.x);
+        accChoker.translateZ(-.004*vrm.scene.scale.x);
+      }
     }
     var chip=sceneCtx==="music"?"dancing":
       monitorState.mode==="error"?"error":
@@ -6058,7 +6838,7 @@ function createLunaAvatar(container, wrap){
       researching?"researching":
       hasResults&&state==="speaking"?"results":
       taskOn?"executing":
-      chArms.v>.68&&wantType?"typing":
+      chArms.v>.68&&wantType?"touching":
       (Math.abs((wantType?1:0)-chTurn.v)>.08?"turning":"looking");
     if(chip!==chipState){
       chipState=chip;
@@ -6066,15 +6846,21 @@ function createLunaAvatar(container, wrap){
       poseChip(chip==="dancing"?"dançando pra você ♪":
         chip==="error"?"ops · mostrando o erro no holograma":
         chip==="awaiting"?"aguardando sua confirmação":
-        chip==="researching"?"pesquisando no holograma · "+(workLabel||"comparando"):
-        chip==="results"?"apresentando os resultados":
-        chip==="executing"?"executando nos hologramas · "+(workLabel||"tarefa"):
-        chip==="typing"?(researching?"pesquisando no holograma · ":"mexendo nos hologramas · ")+(workLabel||"trabalhando"):
+        chip==="researching"?"pesquisando nas telas holográficas":
+        chip==="results"?"apontando a melhor opção":
+        chip==="executing"?"mexendo nas telas holográficas":
+        chip==="touching"?(researching?"pesquisando no holograma · ":"mexendo nos hologramas · ")+(workLabel||"trabalhando"):
         chip==="turning"?(wantType?"virando pros hologramas…":"voltando pra você…"):
         state==="listening"?"olhando pra você · ouvindo":
         state==="speaking"?"olhando pra você · falando":"olhando pra você");
-    }else if(chip==="typing"&&sceneCtx!=="music"){
-      poseChip((researching?"pesquisando no holograma · ":"mexendo nos hologramas · ")+(workLabel||"trabalhando"));
+    }else if(chip==="touching"&&sceneCtx!=="music"){
+      var gestureLabel=touchState.mode==="tap"?"tocando na tela":
+        touchState.mode==="drag"?"arrastando a janela":
+        touchState.mode==="pinch"?"ampliando com as duas mãos":
+        touchState.mode==="swipe"?"rolando os resultados":"mexendo nas telas";
+      poseChip(gestureLabel+" nas telas holográficas");
+    }else if(chip==="results"){
+      poseChip("apontando a melhor opção pra você");
     }
     renderer.render(scene,camera);
   }
@@ -6181,6 +6967,7 @@ function createLunaAvatar(container, wrap){
     pose:function(){
       return { loaded:!!vrm,mix:chTurn.v,headMix:chHead.v,armMix:chArms.v,
         state:state,scene:sceneCtx,working:working,awaiting:awaiting,
+        gesture:touchState.mode,gestureTap:touchState.tap,
         cameraMode:cameraMode,model:modelName,applied:appliedCats.slice(),testMode:testMode,
         expressions:vrm&&vrm.expressionManager?Object.keys(vrm.expressionManager.expressionMap||{}):[] };
     }

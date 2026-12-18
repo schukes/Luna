@@ -10,10 +10,11 @@ definido pelo usuário nas configurações.
 
 - `index.html` — aplicativo web/PWA completo
 - `manifest.json` — manifesto PWA
-- `sw.js` — service worker, cache `assistente-pessoal-v27`
+- `sw.js` — service worker, cache `assistente-pessoal-v28`
 - `icon-192.png` e `icon-512.png` — ícones
 - `assistente-windows.zip` — pacote Windows portátil (janela completa
   e núcleo flutuante), também baixável dentro do site
+- `backup-versao-anterior.zip` — backup preservado antes da reestruturação
 - `documentacao.md` — instalação, motores, voz, permissões e limites
 - `relatorio-auditoria.md` — auditoria da reestruturação
 - `README.md` — este arquivo
@@ -26,8 +27,17 @@ definido pelo usuário nas configurações.
    parte do projeto: `luna.vrm` e `luna3d.min.js` (o avatar foi
    removido; subir por cima não apaga arquivo antigo).
 3. Aguarde a aba Actions ficar verde e recarregue com Ctrl+Shift+R.
-   O service worker novo (cache `assistente-pessoal-v27`) apaga o
-   cache antigo (`luna-v25`/`assistente-pessoal-v26`) sozinho na primeira visita.
+   O service worker novo (cache `assistente-pessoal-v28`) apaga o
+   cache antigo (`luna-v25`/`assistente-pessoal-v26`/`assistente-pessoal-v27`) sozinho na primeira visita.
+
+## Ollama (corrigido nesta versão)
+
+Em Configurações → Motor de IA → Ollama local há o botão
+**“Baixar o Ollama para Windows (site oficial)”**, que baixa o
+instalador de ollama.com. O botão “Baixar modelo” só funciona com o
+Ollama já instalado e aberto; a confirmação aparece na própria tela
+de configurações e há botão para copiar o comando `ollama pull …`
+para o PowerShell.
 
 ## Limites honestos
 

@@ -40,6 +40,7 @@
     --blue:#0f7fd6; --blue2:#0b63ad; --cyan:#0aa79b; --violet:#6a55d6;
   }
   *{box-sizing:border-box}
+  [hidden]{display:none!important}
   html{scroll-behavior:smooth}
   body{
     margin:0;color:var(--ink);font-family:var(--font);line-height:1.5;
@@ -438,6 +439,16 @@
 
           <div id="ollamaBox" hidden>
             <h3>Ollama local</h3>
+            <p class="hint">Atenção: o botão “Baixar modelo” mais abaixo <b>não instala o Ollama</b>. Ele só pede o download do modelo para um Ollama <b>já instalado e aberto</b> neste computador. Se o Ollama ainda não está instalado, baixe primeiro o programa:</p>
+            <div class="row" style="margin-top:10px">
+              <a class="btn primary" href="https://ollama.com/download/OllamaSetup.exe" target="_blank" rel="noopener">Baixar o Ollama para Windows (site oficial)</a>
+            </div>
+            <ol class="steps">
+              <li>Execute o instalador baixado e abra o Ollama (ele fica no ícone perto do relógio do Windows).</li>
+              <li>Volte aqui e clique em “Verificar Ollama e modelos”.</li>
+              <li>Se aparecer “não alcancei o Ollama” mesmo com ele aberto, o navegador está bloqueando a conversa com ele: no Windows, crie a variável de ambiente <span style="font-family:var(--mono)">OLLAMA_ORIGINS</span> com o valor <span style="font-family:var(--mono)" id="ollamaOriginHint">a origem desta página</span>, feche o Ollama pelo ícone e abra de novo (esse valor é o do seu site no GitHub; se abrir a página de outro endereço, use a origem dele). Não use <span style="font-family:var(--mono)">*</span> nem abra a porta no roteador.</li>
+              <li>Com a verificação respondendo, baixe o modelo abaixo — ou copie o comando e cole no PowerShell, que funciona mesmo com o bloqueio do navegador.</li>
+            </ol>
             <label class="f"><span>Endereço do Ollama</span><input id="ollamaUrl" type="url" value="http://localhost:11434" /></label>
             <label class="f"><span>Modelo padrão</span><input id="ollamaModel" type="text" value="qwen3:4b" placeholder="ex.: qwen3:4b" /></label>
             <div class="row">
@@ -446,7 +457,7 @@
             </div>
             <div class="status-box" id="ollamaStatus" style="margin-top:12px">Modelos ainda não consultados nesta sessão.</div>
             <div class="model-list" id="ollamaModelList"></div>
-            <h3>Baixar modelo</h3>
+            <h3>Baixar modelo (com o Ollama já aberto)</h3>
             <label class="f"><span>Sugestões</span>
               <select id="ollamaPullSelect">
                 <option value="">Escolher uma sugestão…</option>
@@ -456,16 +467,18 @@
                 <option value="qwen3:8b">qwen3:8b — mais capaz, exige mais memória</option>
               </select>
             </label>
-            <label class="f"><span>Nome exato no Ollama</span><input id="ollamaPullName" type="text" placeholder="ex.: qwen3:4b" /></label>
-            <div class="row">
-              <button class="btn primary" type="button" id="pullOllamaBtn">Baixar com minha autorização</button>
+            <label class="f"><span>Nome exato no Ollama</span><input id="ollamaPullName" type="text" value="qwen3:4b" placeholder="ex.: qwen3:4b" /></label>
+            <div class="row" id="ollamaPullRow">
+              <button class="btn primary" type="button" id="pullOllamaBtn">Baixar modelo com minha autorização</button>
+              <button class="btn" type="button" id="copyPullCmdBtn">Copiar comando p/ PowerShell</button>
               <button class="btn danger" type="button" id="cancelPullBtn" hidden>Cancelar download</button>
             </div>
+            <p class="hint">Comando equivalente no PowerShell: <span style="font-family:var(--mono)" id="ollamaPullCmd">ollama pull qwen3:4b</span></p>
             <div id="ollamaPullProgress" hidden>
               <progress id="ollamaPullBar" max="100" value="0"></progress>
               <p class="hint" id="ollamaPullText">Preparando…</p>
             </div>
-            <p class="hint">Nenhum modelo é baixado automaticamente. Para o navegador alcançar o Ollama, libere somente a origem desta página em <span style="font-family:var(--mono)">OLLAMA_ORIGINS</span>; não use <span style="font-family:var(--mono)">*</span> nem abra a porta no roteador. Página HTTPS chamando HTTP em outro aparelho pode ser bloqueada pelo navegador.</p>
+            <p class="hint">Nenhum modelo é baixado automaticamente: o download só começa depois da sua confirmação aqui mesmo, nesta tela.</p>
           </div>
         </section>
 
@@ -610,6 +623,11 @@
               <div><h3>Relatório de auditoria</h3><p>Problemas encontrados, correções, testes executados e limitações que dependem do aparelho.</p></div>
               <a class="btn" href="relatorio-auditoria.md" download>Baixar relatório</a>
             </div>
+            <div class="download-item">
+              <div><h3>Backup da versão anterior</h3><p>Arquivo preservado antes da reestruturação, com instruções de restauração.</p></div>
+              <a class="btn" href="backup-versao-anterior.zip" download>Baixar backup</a>
+            </div>
+          </div>
           <p class="hint" id="downloadStatus"></p>
         </section>
 
@@ -4037,11 +4055,11 @@ function askOllama(userText){
   function request(useTools){
     var body = { model:ai.ollamaModel.trim(), messages:messages, stream:false };
     if(useTools) body.tools = ollamaTools();
-    return fetchWithTimeout(base + "/api/chat", {
+    return fetchWithTimeout(base + "/api/chat", ollamaFetchOpts({
       method:"POST",
       headers:{ "Content-Type":"application/json" },
       body:JSON.stringify(body)
-    }, 120000).then(function(res){
+    }, base), 120000).then(function(res){
       if(res.status === 404)
         throw new Error("o modelo “" + ai.ollamaModel.trim() + "” não está instalado nesse Ollama. Baixa com: ollama pull " + ai.ollamaModel.trim());
       if(!res.ok){ var e = new Error("HTTP " + res.status + " do Ollama"); e.status = res.status; throw e; }
@@ -4326,6 +4344,75 @@ $("testGeminiBtn").addEventListener("click", function(){
 
 var ollamaModelsCache = [];
 var ollamaPullAbort = null;
+var OLLAMA_DOWNLOAD_URL = "https://ollama.com/download/OllamaSetup.exe";
+/* Confirmação DENTRO das Configurações. Antes o download do modelo usava
+   confirmAction(), que coloca os botões Confirmar/Não na conversa (outra
+   tela): o clique parecia não fazer nada e o download nunca começava. */
+function inlineConfirm(anchor, text, confirmLabel){
+  return new Promise(function(resolve){
+    var parent = anchor.parentNode;
+    var old = parent.querySelector(".inline-confirm");
+    if(old) old.remove();
+    var box = document.createElement("div");
+    box.className = "status-box inline-confirm";
+    box.style.marginTop = "12px";
+    var msg = document.createElement("div");
+    msg.textContent = text;
+    var row = document.createElement("div");
+    row.className = "row";
+    row.style.marginTop = "10px";
+    var yes = document.createElement("button");
+    yes.type = "button"; yes.className = "btn primary small";
+    yes.textContent = confirmLabel || "Confirmar";
+    var no = document.createElement("button");
+    no.type = "button"; no.className = "btn small"; no.textContent = "Não";
+    function done(v){ box.remove(); resolve(v); }
+    yes.addEventListener("click", function(){ done(true); });
+    no.addEventListener("click", function(){ done(false); });
+    row.appendChild(yes); row.appendChild(no);
+    box.appendChild(msg); box.appendChild(row);
+    parent.insertBefore(box, anchor.nextSibling);
+    box.scrollIntoView({ block:"nearest", behavior:"smooth" });
+    yes.focus();
+  });
+}
+/* Chrome exige declarar o espaço de endereço ao chamar localhost/rede
+   local a partir de uma página pública (Private Network Access). */
+function ollamaFetchOpts(opts, base){
+  opts = opts || {};
+  try{
+    var host = new URL(base).hostname.toLowerCase();
+    if(host === "localhost" || host === "127.0.0.1" || host === "::1")
+      opts.targetAddressSpace = "loopback";
+    else if(endpointIsLocal(base))
+      opts.targetAddressSpace = "private";
+  }catch(e){}
+  return opts;
+}
+function pageOriginText(){
+  /* valor para OLLAMA_ORIGINS no site publicado; se a página for aberta
+     de outro endereço, vale a origem desse endereço */
+  return "https://schukes.github.io";
+}
+function ollamaUnreachableHtml(base){
+  return '<b class="bad">Não alcancei o Ollama em ' + esc(base) + '.</b> ' +
+    'Isso acontece quando o Ollama não está instalado/aberto neste computador, ' +
+    'ou quando o navegador bloqueia a página de falar com ele. Confira nesta ordem: ' +
+    '(1) instale pelo <a href="' + OLLAMA_DOWNLOAD_URL + '" target="_blank" rel="noopener">site oficial</a> e abra o Ollama; ' +
+    '(2) no Windows, crie a variável de ambiente <span style="font-family:var(--mono)">OLLAMA_ORIGINS</span> = ' +
+    '<span style="font-family:var(--mono)">' + esc(pageOriginText()) + '</span>, feche o Ollama pelo ícone e abra de novo; ' +
+    '(3) clique em “Verificar Ollama e modelos”. ' +
+    'Para baixar o modelo sem depender do navegador, copie o comando do PowerShell abaixo.';
+}
+function showOllamaStatus(html){
+  var el = $("ollamaStatus");
+  el.innerHTML = html;
+  el.scrollIntoView({ block:"nearest", behavior:"smooth" });
+}
+function updatePullCmdHint(){
+  var name = $("ollamaPullName").value.trim() || $("ollamaModel").value.trim() || "qwen3:4b";
+  $("ollamaPullCmd").textContent = "ollama pull " + name;
+}
 function formatBytes(bytes){
   var n = Number(bytes) || 0;
   if(n >= 1024*1024*1024) return (n/(1024*1024*1024)).toFixed(1).replace(".", ",") + " GB";
@@ -4376,7 +4463,7 @@ function renderOllamaModels(){
     var del = document.createElement("button");
     del.type = "button"; del.className = "btn small danger"; del.textContent = "Remover modelo";
     del.addEventListener("click", function(){
-      confirmAction("Remover o modelo " + model.name + " do Ollama? Isso libera " + formatBytes(model.size) + ".")
+      inlineConfirm(ops, "Remover o modelo " + model.name + " do Ollama? Isso libera " + formatBytes(model.size) + ".", "Remover")
         .then(function(ok){
           if(!ok) return;
           deleteOllamaModel(model.name);
@@ -4395,10 +4482,10 @@ function refreshOllamaModels(){
   }
   $("ollamaStatus").textContent = "Consultando " + base + "…";
   return Promise.all([
-    fetchWithTimeout(base + "/api/version", {}, 10000).then(function(r){
+    fetchWithTimeout(base + "/api/version", ollamaFetchOpts({}, base), 10000).then(function(r){
       return r.ok ? r.json().catch(function(){ return {}; }) : {};
     }).catch(function(){ return {}; }),
-    fetchWithTimeout(base + "/api/tags", {}, 12000).then(function(r){
+    fetchWithTimeout(base + "/api/tags", ollamaFetchOpts({}, base), 12000).then(function(r){
       if(!r.ok) throw new Error("HTTP " + r.status);
       return r.json();
     })
@@ -4418,8 +4505,8 @@ function refreshOllamaModels(){
   }).catch(function(err){
     ollamaModelsCache = [];
     renderOllamaModels();
-    $("ollamaStatus").innerHTML = '<b class="bad">Não alcancei o Ollama.</b> Verifique se ele está rodando, o endereço, a rede e a origem liberada em OLLAMA_ORIGINS. Detalhe: ' +
-      esc(friendlyAIError(err));
+    showOllamaStatus(ollamaUnreachableHtml(base) +
+      ' <span class="warn">Detalhe técnico: ' + esc(String(err && err.message || err)) + '</span>');
     throw err;
   });
 }
@@ -4427,15 +4514,33 @@ $("testOllamaBtn").addEventListener("click", function(){ refreshOllamaModels().c
 $("refreshOllamaBtn").addEventListener("click", function(){ refreshOllamaModels().catch(function(){}); });
 $("ollamaPullSelect").addEventListener("change", function(){
   if(this.value) $("ollamaPullName").value = this.value;
+  updatePullCmdHint();
+});
+$("ollamaPullName").addEventListener("input", updatePullCmdHint);
+$("copyPullCmdBtn").addEventListener("click", function(){
+  var name = $("ollamaPullName").value.trim() || $("ollamaModel").value.trim() || "qwen3:4b";
+  var cmd = "ollama pull " + name;
+  function done(){
+    showOllamaStatus('<b class="ok">Comando copiado:</b> <span style="font-family:var(--mono)">' +
+      esc(cmd) + '</span> — abra o PowerShell, cole e aperte Enter. ' +
+      'Quando terminar, volte aqui e clique em “Verificar Ollama e modelos”.');
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(cmd).then(done, function(){
+      showOllamaStatus('Copie manualmente: <span style="font-family:var(--mono)">' + esc(cmd) + '</span>');
+    });
+  }else{
+    showOllamaStatus('Copie manualmente: <span style="font-family:var(--mono)">' + esc(cmd) + '</span>');
+  }
 });
 function deleteOllamaModel(name){
   var base = ollamaBase();
   $("ollamaStatus").textContent = "Removendo " + name + "…";
-  fetchWithTimeout(base + "/api/delete", {
+  fetchWithTimeout(base + "/api/delete", ollamaFetchOpts({
     method:"DELETE",
     headers:{ "Content-Type":"application/json" },
     body:JSON.stringify({ model:name })
-  }, 30000).then(function(res){
+  }, base), 30000).then(function(res){
     if(!res.ok) throw new Error("HTTP " + res.status);
     addMsg("sys", "Modelo removido do Ollama: " + name + ".", null, { record:false });
     return refreshOllamaModels();
@@ -4446,34 +4551,58 @@ function deleteOllamaModel(name){
 $("pullOllamaBtn").addEventListener("click", function(){
   var name = $("ollamaPullName").value.trim();
   if(!name){
-    $("ollamaStatus").innerHTML = '<b class="warn">Informe o nome exato do modelo.</b>';
-    return;
+    /* campo apagado: usa o modelo padrão já configurado em vez de travar */
+    name = $("ollamaModel").value.trim() || "qwen3:4b";
+    $("ollamaPullName").value = name;
+    updatePullCmdHint();
   }
   if(!/^[A-Za-z0-9._:\/-]+$/.test(name)){
-    $("ollamaStatus").innerHTML = '<b class="bad">Nome de modelo inválido.</b>';
+    showOllamaStatus('<b class="bad">Nome de modelo inválido.</b> Use o nome exato, ex.: qwen3:4b.');
+    $("ollamaPullName").focus();
+    $("ollamaPullName").select();
     return;
   }
-  confirmAction("Baixar o modelo " + name + " pelo Ollama? O download pode ocupar vários GB e usar sua conexão.")
+  inlineConfirm($("ollamaPullRow"),
+    "Baixar o modelo " + name + " pelo Ollama deste computador? O download pode ocupar vários GB e usar sua conexão. " +
+    "O Ollama precisa estar instalado e aberto; se não estiver, baixe o programa pelo botão no topo desta seção.",
+    "Baixar agora")
     .then(function(ok){ if(ok) pullOllamaModel(name); });
 });
 function pullOllamaModel(name){
-  if(!persistAI(true)) return;
-  var base = ollamaBase();
+  if(!persistAI(true)){
+    showOllamaStatus('<b class="bad">Configuração do Ollama inválida.</b> Confira o endereço e o modelo acima.');
+    return;
+  }
+  var base;
+  try{ base = ollamaBase(); }catch(err){
+    showOllamaStatus('<b class="bad">' + esc(err.message) + '</b>');
+    return;
+  }
   var box = $("ollamaPullProgress"), bar = $("ollamaPullBar"), text = $("ollamaPullText");
   box.hidden = false;
   bar.value = 0;
-  text.textContent = "Iniciando download de " + name + "…";
+  text.textContent = "Verificando se o Ollama responde em " + base + "…";
+  box.scrollIntoView({ block:"nearest", behavior:"smooth" });
   $("cancelPullBtn").hidden = false;
   $("pullOllamaBtn").disabled = true;
   ollamaPullAbort = window.AbortController ? new AbortController() : null;
-  var opts = {
-    method:"POST",
-    headers:{ "Content-Type":"application/json" },
-    body:JSON.stringify({ model:name, stream:true })
-  };
-  if(ollamaPullAbort) opts.signal = ollamaPullAbort.signal;
-  fetch(base + "/api/pull", opts).then(function(res){
-    if(!res.ok) throw new Error("HTTP " + res.status);
+  var signal = ollamaPullAbort ? ollamaPullAbort.signal : undefined;
+  /* Pré-checagem: sem Ollama aberto (ou com o navegador bloqueando), o
+     download nem começa — avisa o motivo em vez de falhar em silêncio. */
+  fetchWithTimeout(base + "/api/version",
+      ollamaFetchOpts(signal ? { signal:signal } : {}, base), 8000)
+  .then(function(res){
+    if(!res.ok) throw new Error("HTTP " + res.status + " ao consultar o Ollama");
+    text.textContent = "Ollama respondeu. Iniciando download de " + name + "…";
+    var opts = ollamaFetchOpts({
+      method:"POST",
+      headers:{ "Content-Type":"application/json" },
+      body:JSON.stringify({ model:name, stream:true })
+    }, base);
+    if(signal) opts.signal = signal;
+    return fetch(base + "/api/pull", opts);
+  }).then(function(res){
+    if(!res.ok) throw new Error("HTTP " + res.status + " do Ollama ao baixar o modelo");
     if(!res.body || !res.body.getReader){
       text.textContent = "Download solicitado; este navegador não mostra progresso em tempo real.";
       return null;
@@ -4489,16 +4618,13 @@ function pullOllamaModel(name){
         buffer = lines.pop() || "";
         lines.forEach(function(line){
           if(!line.trim()) return;
-          try{
-            var data = JSON.parse(line);
-            if(data.error) throw new Error(data.error);
-            if(data.total && data.completed != null)
-              bar.value = Math.max(0, Math.min(100, Math.round(data.completed / data.total * 100)));
-            text.textContent = (data.status || "Baixando") +
-              (data.total ? " · " + formatBytes(data.completed || 0) + " de " + formatBytes(data.total) : "");
-          }catch(e){
-            if(e.message && !/JSON/.test(e.message)) throw e;
-          }
+          var data;
+          try{ data = JSON.parse(line); }catch(e){ return; }
+          if(data.error) throw new Error(data.error);
+          if(data.total && data.completed != null)
+            bar.value = Math.max(0, Math.min(100, Math.round(data.completed / data.total * 100)));
+          text.textContent = (data.status || "Baixando") +
+            (data.total ? " · " + formatBytes(data.completed || 0) + " de " + formatBytes(data.total) : "");
         });
         return read();
       });
@@ -4510,12 +4636,23 @@ function pullOllamaModel(name){
     ai.ollamaModel = name;
     $("ollamaModel").value = name;
     persistAI(true);
+    showOllamaStatus('<b class="ok">Modelo ' + esc(name) + ' baixado</b> e definido como padrão.');
     addMsg("sys", "Modelo baixado e definido como padrão: " + name + ".", null, { record:false });
     return refreshOllamaModels();
   }).catch(function(err){
-    text.textContent = err && err.name === "AbortError"
-      ? "Download cancelado por você."
-      : "Falha no download: " + friendlyAIError(err);
+    if(err && err.name === "AbortError"){
+      text.textContent = "Download cancelado por você.";
+      return;
+    }
+    var msg = String(err && err.message || err || "");
+    if(/failed to fetch|networkerror|load failed/i.test(msg)){
+      text.textContent = "O download não começou: o navegador não alcançou o Ollama.";
+      showOllamaStatus(ollamaUnreachableHtml(base));
+    }else{
+      text.textContent = "Falha no download: " + msg;
+      showOllamaStatus('<b class="bad">Falha no download do modelo:</b> ' + esc(msg) +
+        ' Se persistir, copie o comando do PowerShell abaixo e baixe por lá.');
+    }
   }).finally(function(){
     $("cancelPullBtn").hidden = true;
     $("pullOllamaBtn").disabled = false;
@@ -4952,7 +5089,8 @@ $("importDataFile").addEventListener("change", function(){
     var data = JSON.parse(text);
     if(!data || data.format !== "assistente-pessoal-dados")
       throw new Error("arquivo de dados não reconhecido");
-    return confirmAction("Importar estes dados e substituir ajustes, memória, lembretes, planos e histórico locais? A chave atual do Gemini será mantida.")
+    return inlineConfirm($("importDataFile").closest(".row") || $("importDataFile"),
+      "Importar estes dados e substituir ajustes, memória, lembretes, planos e histórico locais? A chave atual do Gemini será mantida.", "Importar")
       .then(function(ok){
         if(!ok) return;
         if(data.settings && typeof data.settings === "object")
@@ -5837,6 +5975,9 @@ if(!settings.storeApiKey) ai.geminiKey = "";
 $("geminiModel").value = ai.geminiModel || GEMINI_DEFAULT_MODEL;
 $("ollamaUrl").value = ai.ollamaUrl || "http://localhost:11434";
 $("ollamaModel").value = ai.ollamaModel || "qwen3:4b";
+$("ollamaPullName").value = ai.ollamaModel || "qwen3:4b";
+$("ollamaOriginHint").textContent = pageOriginText();
+updatePullCmdHint();
 applySettingsToUI();
 applyTheme();
 refreshBrainUI();

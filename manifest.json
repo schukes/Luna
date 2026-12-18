@@ -1,13 +1,13 @@
 {
   "name": "Luna — Assistente Pessoal",
   "short_name": "Luna",
-  "description": "Assistente pessoal feminina com voz em português: conversa contínua, comandos locais, memória editável, lembretes e planos, temas claro/escuro e IA opcional (Gemini ou Ollama).",
+  "description": "Luna, inteligência luminosa: assistente pessoal feminina elegante e inteligente, com voz em português, conversa contínua, comandos locais, memória editável, lembretes, planos, painéis de pesquisa com fontes, temas claro/escuro e IA opcional (Gemini ou Ollama).",
   "lang": "pt-BR",
   "start_url": ".",
   "scope": ".",
   "display": "standalone",
-  "background_color": "#141e4d",
-  "theme_color": "#141e4d",
+  "background_color": "#050a13",
+  "theme_color": "#050a13",
   "icons": [
     {
       "src": "icon-192.png",

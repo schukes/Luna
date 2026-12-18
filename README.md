@@ -1,24 +1,20 @@
 # Luna — Assistente Pessoal
 
-Assistente pessoal feminina, em português brasileiro: uma secretária em
-**3D em tempo real** (three.js + three-vrm, sem imagem nem vídeo da
-personagem), em pé no escritório dela, interagindo com hologramas flutuantes, com voz. Roda no
-navegador do celular ou do computador e pode ser instalada como app (PWA).
-Sem servidor, sem mensalidade: os dados ficam **só no aparelho**.
+Assistente pessoal feminina, em português brasileiro: a Luna, uma
+inteligência luminosa — núcleo de luz com anéis que pulsam com a voz
+dela, aceleram pensando, abrem painéis com resultados e fontes quando
+ela pesquisa e dançam em espectro na música. Tela bem limpa, nome
+Luna e voz de mulher elegante e inteligente.
 
 ## A Luna
 
-- **Avatar 3D vivo com hologramas**: ela fica em pé no centro da cena,
-  olhando pra você, respirando e piscando. Ao pesquisar, ela **vira de
-  costas/lado e abre um monitor holográfico flutuante** à frente dela,
-  gesticulando e digitando nos hologramas enquanto os resultados reais
-  aparecem; termina, o holograma encolhe, ela **volta a olhar pra você e
-  fala** a recomendação. Em tarefas/ferramentas, abrem **painéis
-  holográficos de comando** ao redor dela mostrando a operação. Ao tocar
-  música, ela **dança** com notas musicais 3D ao redor. Boca no ritmo da
-  voz, cabelo com física, expressões, olhar que segue seu mouse/toque e
-  reações ao clicar/arrastar. Se o modelo 3D falhar ao carregar, ela tenta
-  de novo sozinha (até 3 vezes) e mostra erro claro se não conseguir.
+- **Núcleo luminoso vivo**: anéis HUD girando, partículas e ondas de
+  áudio reagindo à voz dela e ao microfone; estados claros (ociosa,
+  ouvindo, pensando, pesquisando com painéis de resultados reais,
+  falando, música em espectro, erro em vermelho suave). O avatar
+  anime clássico continua escondido em Personalizar e só carrega
+  (modelo de ~5 MB) se for escolhido.
+
 - **Personalização em menu próprio** (menu inferior → Personalizar): ela
   aparece grande ao lado dos controles, com câmeras Corpo/Rosto/Cena.
   **Tipo de cabelo** (longo liso, longo ondulado/enrolado, curto bob, rabo
@@ -145,7 +141,7 @@ e o modelo dela). Suba todos juntos, senão a Luna 3D não carrega.
    Se aparecer a versão antiga, aperte **Ctrl+F5** para forçar atualizar.
 
 A Luna é instalável na tela inicial e abre offline depois da primeira visita
-(comandos locais, memória e o avatar 3D; IA, pesquisa e reconhecimento de
+(comandos locais, memória e o núcleo luminoso; IA, pesquisa e reconhecimento de
 voz precisam de internet). No celular, a qualidade do 3D se adapta sozinha
 ao aparelho para manter a fluidez.
 
@@ -159,8 +155,11 @@ ao aparelho para manter a fluidez.
   suportar); sem ele, o texto funciona igual e a conversa contínua fica desligada.
 - A voz natural depende da chave do Gemini, de internet e da cota gratuita;
   fora isso, vale a voz do aparelho.
-- A Luna é um avatar 3D em tempo real (modelo VRM rigado): a boca acompanha
-  o volume/envelope da voz com vogais do modelo, não cada fonema exato.
-  O modelo padrão é um avatar livre da VRoid/pixiv próximo do visual dela,
-  não um modelo 3D da arte original — trocável por qualquer `.vrm` em
-  Personalizar ou substituindo `luna.vrm` na raiz.
+- A Luna é um núcleo luminoso em tempo real (canvas): o pulso acompanha
+  a voz dela (analisador do áudio natural e sílabas da voz do aparelho)
+  e as ondas entram com o nível do microfone enquanto ela ouve.
+  O avatar clássico opcional é um modelo VRM livre da VRoid/pixiv
+  (Sendagaya Shino, CC0), carregado só se escolhido em Personalizar.
+
+
+Versão do pacote: **luna-v25** (núcleo luminoso, tela limpa). Se o site mostrar a versão antiga depois de subir os arquivos, confira se o `sw.js` novo subiu e aperte Ctrl+Shift+R.

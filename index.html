@@ -505,25 +505,43 @@
           <label class="check"><input type="checkbox" id="interruptToggle" checked /><span>Permitir interromper a fala<small>Toque no núcleo ou no microfone para parar e falar. No modo contínuo, a escuta só reabre depois da fala para não capturar a própria voz.</small></span></label>
           <label class="f"><span>Motor de voz</span>
             <select id="voiceModeSelect">
-              <option value="auto">Automático — Gemini online, Kokoro local, aparelho</option>
-              <option value="gemini">Gemini online</option>
-              <option value="kokoro">Kokoro local</option>
-              <option value="device">Voz do aparelho</option>
+              <option value="auto">Automático — voz feminina: Gemini online, Dii baixada, aparelho</option>
+              <option value="piper">Voz feminina Dii baixada (roda no navegador, offline)</option>
+              <option value="gemini">Gemini online (voz feminina)</option>
+              <option value="kokoro">Kokoro local (servidor próprio)</option>
+              <option value="device">Voz feminina do aparelho</option>
             </select>
           </label>
-          <label class="f"><span>Voz do Gemini</span><select id="aiVoiceSelect"></select></label>
+          <div id="piperBox" style="border:1px solid var(--line-soft);border-radius:14px;padding:13px;margin-bottom:12px;background:rgba(90,160,230,.05)">
+            <b>Voz feminina baixável — Dii (português brasileiro)</b>
+            <p class="hint" style="margin-top:4px">Modelo Piper de voz feminina que roda no próprio navegador, sem servidor e sem internet depois de baixado. O download (cerca de 63,5 MB do modelo + 19 MB do fonetizador) só começa quando você clicar; fica guardado neste aparelho e pode ser apagado aqui. Velocidade e tom abaixo valem para ela.</p>
+            <p class="hint" id="piperStatus" role="status">Verificando se o modelo já está neste aparelho…</p>
+            <div id="piperProgressWrap" hidden>
+              <progress id="piperProgressBar" max="100" value="0"></progress>
+              <p class="hint" id="piperProgressText">Preparando…</p>
+            </div>
+            <div class="row" style="margin-top:8px">
+              <button class="btn primary" type="button" id="piperDownloadBtn">Baixar voz feminina Dii</button>
+              <button class="btn danger" type="button" id="piperCancelBtn" hidden>Cancelar download</button>
+              <button class="btn" type="button" id="piperPreviewBtn" hidden>Ouvir a Dii</button>
+              <button class="btn danger" type="button" id="piperRemoveBtn" hidden>Apagar modelo do aparelho</button>
+            </div>
+            <p class="hint">Voz Dii de TigreGotico Lda / OpenVoiceOS, licença CC BY-NC-ND 4.0 (uso pessoal, sem uso comercial): <a href="https://huggingface.co/OpenVoiceOS/pipertts_pt-BR_dii" target="_blank" rel="noopener">página do modelo</a>.</p>
+          </div>
+          <label class="f"><span>Voz feminina do Gemini</span><select id="aiVoiceSelect"></select></label>
           <div id="kokoroBox">
             <label class="f"><span>Endereço do Kokoro local</span><input id="kokoroUrl" type="url" value="http://localhost:8880" /></label>
             <label class="f"><span>Voz do Kokoro</span><input id="kokoroVoice" type="text" value="pf_dora" /></label>
             <button class="btn" type="button" id="testKokoroBtn">Testar Kokoro</button>
             <p class="hint">Esperado: servidor Kokoro compatível com <span style="font-family:var(--mono)">/v1/audio/speech</span>. Se ele não estiver rodando, a voz do aparelho assume.</p>
           </div>
-          <label class="f"><span>Voz do aparelho</span><select id="voiceSelect"><option value="">Automática em português</option></select></label>
+          <label class="f"><span>Voz do aparelho</span><select id="voiceSelect"><option value="">Automática feminina em português</option></select></label>
           <label class="f"><span>Dispositivo de saída</span><select id="speakerDeviceSelect"><option value="">Padrão do sistema</option></select></label>
           <p class="hint" id="speakerHint">A escolha de saída vale para áudios gerados quando o navegador suporta; a voz do aparelho segue a saída padrão do sistema.</p>
           <label class="f"><span>Volume: <b id="volumeLabel">90%</b></span><input id="volumeRange" type="range" min="0" max="100" step="1" value="90" /></label>
-          <label class="f"><span>Velocidade: <b id="rateLabel">1,0×</b></span><input id="rateRange" type="range" min="0.7" max="1.4" step="0.05" value="1" /></label>
-          <label class="f"><span>Tom da voz do aparelho: <b id="pitchLabel">1,0×</b></span><input id="pitchRange" type="range" min="0.8" max="1.4" step="0.02" value="1" /></label>
+          <label class="f"><span>Velocidade da fala: <b id="rateLabel">1,0×</b></span><input id="rateRange" type="range" min="0.7" max="1.4" step="0.05" value="1" /></label>
+          <label class="f"><span>Tom da voz (grave ↔ agudo): <b id="pitchLabel">1,0×</b></span><input id="pitchRange" type="range" min="0.8" max="1.4" step="0.02" value="1" /></label>
+          <p class="hint">Velocidade e tom valem para a Dii baixada, Gemini, Kokoro e voz do aparelho. Ao soltar o controle, você ouve uma prévia curta com o ajuste novo.</p>
           <p class="hint" id="voiceStatus"></p>
           <div class="row">
             <button class="btn primary" type="button" id="testVoiceBtn">Ouvir prévia</button>
@@ -592,7 +610,6 @@
               <div><h3>Relatório de auditoria</h3><p>Problemas encontrados, correções, testes executados e limitações que dependem do aparelho.</p></div>
               <a class="btn" href="relatorio-auditoria.md" download>Baixar relatório</a>
             </div>
-          </div>
           <p class="hint" id="downloadStatus"></p>
         </section>
 
@@ -644,7 +661,7 @@
             <thead><tr><th>Função</th><th>Online</th><th>Offline</th></tr></thead>
             <tbody>
               <tr><td>Conversa</td><td>Gemini ou Ollama</td><td>Ollama local</td></tr>
-              <tr><td>Voz</td><td>Gemini ou aparelho</td><td>Kokoro local ou aparelho</td></tr>
+              <tr><td>Voz feminina</td><td>Gemini, Dii baixada ou aparelho</td><td>Dii baixada, Kokoro local ou aparelho</td></tr>
               <tr><td>Transcrição</td><td>Navegador ou Gemini</td><td>Servidor local compatível</td></tr>
               <tr><td>Memória, contas, notas e lembretes</td><td>Sim</td><td>Sim</td></tr>
               <tr><td>Pesquisa na internet</td><td>Sim</td><td>Não</td></tr>
@@ -686,10 +703,11 @@
       </label>
       <label class="f"><span>Motor de voz</span>
         <select id="setupVoiceMode">
-          <option value="auto">Automático</option>
-          <option value="gemini">Gemini online</option>
+          <option value="auto">Automático (voz feminina)</option>
+          <option value="piper">Voz feminina Dii (baixar depois em Configurações)</option>
+          <option value="gemini">Gemini online (voz feminina)</option>
           <option value="kokoro">Kokoro local</option>
-          <option value="device">Voz do aparelho</option>
+          <option value="device">Voz feminina do aparelho</option>
         </select>
       </label>
       <label class="f" id="setupGeminiKeyWrap"><span>Chave do Gemini (se usar online)</span><input id="setupGeminiKey" type="password" autocomplete="off" placeholder="Opcional agora" /></label>
@@ -749,7 +767,7 @@ var SETTINGS_DEFAULTS = {
   voiceMode:"auto", aiVoice:"Kore", ttsModel:"", rememberChat:true,
   voiceInputMode:"continuous", transcriptionMode:"browser",
   micDeviceId:"", speakerDeviceId:"", micSensitivity:.5,
-  interruptSpeech:true, kokoroUrl:"http://localhost:8880", kokoroVoice:"pf_dora", kokoroConfigured:false,
+  interruptSpeech:true, kokoroUrl:"http://localhost:8880", kokoroVoice:"pf_dora", kokoroConfigured:false, piperDownloaded:false,
   sttUrl:"http://localhost:8000", sttModel:"whisper-1",
   autoReturnOnline:true, storeApiKey:true, onboardingDone:false,
   permissions:{ search:true, openSites:true, tasks:true, memory:true }
@@ -788,6 +806,13 @@ if(!settings.coreOnlyV8){
 if(!settings.voiceInputMode) settings.voiceInputMode = "continuous";
 if(!settings.transcriptionMode) settings.transcriptionMode = "browser";
 if(typeof settings.volume !== "number") settings.volume = .9;
+/* Voz feminina por padrão: corrige escolhas antigas que caíam numa voz
+   masculina (aparelho ou Kokoro pm_*). A escolha manual nova continua valendo. */
+if(!settings.femaleVoiceV9){
+  if(/^pm_/i.test(String(settings.kokoroVoice || ""))) settings.kokoroVoice = "pf_dora";
+  settings.femaleVoiceV9 = true;
+  save(LS.settings, settings);
+}
 if(typeof settings.micSensitivity !== "number") settings.micSensitivity = .5;
 function saveSettings(){
   var ok = save(LS.settings, settings);
@@ -887,7 +912,7 @@ if(!Array.isArray(plans)) plans = [];
    instruções livres do usuário orientam a IA e a voz gerada. */
 function persona(){
   return { label:behaviorText() ? "instruções personalizadas" : "neutro", rate:1, pitch:1,
-    tts:"voz natural, clara e calma, ritmo de conversa, dicção precisa e presença discreta" +
+    tts:"voz feminina natural, clara e calma, ritmo de conversa, dicção precisa e presença discreta" +
       (behaviorText() ? "; siga também estas instruções do usuário: " + behaviorText().slice(0,220) : ""),
     brain:"claro, útil e direto, sem inventar nome, gênero, personagem ou história pessoal" +
       (behaviorText() ? "; instruções do usuário: " + behaviorText() : "") };
@@ -1213,16 +1238,22 @@ $("newChatBtn").addEventListener("click", newConversation);
 var voices = [];
 /* Vozes em português são ordenadas por idioma e qualidade percebida;
    nenhuma voz é imposta quando o usuário escolhe outra. */
-var FEMALE_VOICE = /(maria|francisca|luciana|camila|vitoria|vitória|fernanda|julia|júlia|leticia|letícia|bruna|aline|raquel|ana|clara|sofia|female|feminina|woman)/i;
+/* A voz padrão é feminina. Nome feminino ganha de qualquer voz
+   masculina, mesmo "natural"; nome masculino só é usado se a pessoa
+   escolher manualmente na lista. */
+var FEMALE_VOICE = /(maria|francisca|luciana|camila|vitoria|vitória|fernanda|julia|júlia|leticia|letícia|bruna|aline|raquel|ana|clara|sofia|helena|beatriz|laura|mariana|patricia|patrícia|renata|tatiana|vanessa|daniela|gabriela|isabela|larissa|amanda|carla|paula|joana|ines|inês|catarina|leonor|matilde|filipa|female|feminina|woman)/i;
+var MALE_VOICE = /(antonio|antônio|daniel|ricardo|felipe|bruno|carlos|paulo|joao|joão|pedro|lucas|rafael|andre|andré|marcos|jorge|miguel|tiago|duarte|joaquim|male|masculina|homem)/i;
 function isFemaleVoice(v){
   return FEMALE_VOICE.test(v.name || "") ||
     /google português|google portugues/i.test(v.name || "");
 }
+function isMaleVoice(v){ return !isFemaleVoice(v) && MALE_VOICE.test(v.name || ""); }
 function isNaturalVoice(v){ return /(natural|neural|online|premium|enhanced|wavenet)/i.test(v.name || ""); }
 function voiceScore(v){
   var score = 0;
   if(/^pt[-_]BR/i.test(v.lang)) score += 40; else if(/^pt/i.test(v.lang)) score += 18;
-  
+  if(isFemaleVoice(v)) score += 200;
+  if(isMaleVoice(v)) score -= 200;
   if(isNaturalVoice(v)) score += 25;
   if(/microsoft|google|apple/i.test(v.name || "")) score += 5;
   return score;
@@ -1232,7 +1263,17 @@ function refreshVoices(){
   voices = window.speechSynthesis.getVoices() || [];
   var sel = $("voiceSelect");
   var keep = sel.value || settings.voiceURI || "";
-  sel.innerHTML = '<option value="">Automática em português</option>';
+  /* Se uma versão antiga guardou uma voz masculina, volta para a
+     automática feminina uma única vez. */
+  if(settings.voiceURI && !settings.femaleVoiceChecked){
+    for(var mi=0; mi<voices.length; mi++){
+      if(voices[mi].voiceURI === settings.voiceURI && isMaleVoice(voices[mi])){
+        settings.voiceURI = ""; saveSettings();
+      }
+    }
+    settings.femaleVoiceChecked = true; saveSettings();
+  }
+  sel.innerHTML = '<option value="">Automática feminina em português</option>';
   var ptVoices = voices.filter(function(v){ return /^pt/i.test(v.lang || ""); });
   var sorted = ptVoices.slice().sort(function(a,b){
     return voiceScore(b) - voiceScore(a) || a.name.localeCompare(b.name);
@@ -1247,6 +1288,7 @@ function refreshVoices(){
     var o = document.createElement("option");
     o.value = v.voiceURI;
     o.textContent = v.name + " (" + v.lang + ")" +
+      (isFemaleVoice(v) ? " · feminina" : isMaleVoice(v) ? " · masculina" : "") +
       (isNaturalVoice(v) ? " · natural" : "");
     sel.appendChild(o);
   });
@@ -1261,7 +1303,7 @@ function pickVoice(){
   if(settings.voiceURI){
     for(var i=0;i<voices.length;i++) if(voices[i].voiceURI===settings.voiceURI) return voices[i];
   }
-  var best = null, bestScore = -1;
+  var best = null, bestScore = -Infinity;
   voices.forEach(function(v){
     if(!/^pt/i.test(v.lang || "")) return;
     var sc = voiceScore(v);
@@ -1280,13 +1322,14 @@ function speechText(text){
     .trim();
 }
 /* ================= saída de voz: Gemini, Kokoro local e aparelho ================= */
+/* Somente vozes femininas do Gemini entram na lista. */
 var AI_VOICES = [
-  { name:"Aoede", desc:"leve" }, { name:"Kore", desc:"firme" },
-  { name:"Leda", desc:"jovem" }, { name:"Zephyr", desc:"brilhante" },
-  { name:"Sulafat", desc:"calorosa" }, { name:"Vindemiatrix", desc:"suave" },
-  { name:"Achernar", desc:"macia" }, { name:"Despina", desc:"aveludada" },
-  { name:"Callirrhoe", desc:"tranquila" }, { name:"Laomedeia", desc:"animada" },
-  { name:"Autonoe", desc:"nítida" }, { name:"Erinome", desc:"clara" }
+  { name:"Kore", desc:"feminina firme" }, { name:"Aoede", desc:"feminina leve" },
+  { name:"Leda", desc:"feminina jovem" }, { name:"Zephyr", desc:"feminina brilhante" },
+  { name:"Sulafat", desc:"feminina calorosa" }, { name:"Vindemiatrix", desc:"feminina suave" },
+  { name:"Achernar", desc:"feminina macia" }, { name:"Despina", desc:"feminina aveludada" },
+  { name:"Callirrhoe", desc:"feminina tranquila" }, { name:"Laomedeia", desc:"feminina animada" },
+  { name:"Autonoe", desc:"feminina nítida" }, { name:"Erinome", desc:"feminina clara" }
 ];
 var TTS_MODELS = ["gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts",
                   "gemini-3.1-flash-tts-preview", "gemini-2.5-flash-preview-tts"];
@@ -1326,12 +1369,28 @@ function refreshVoiceBadge(){
   if(!status) return;
   var engine = settings.voiceMode || "auto";
   var text;
-  if(engine === "device") text = "Voz ativa: aparelho.";
-  else if(engine === "kokoro") text = "Voz ativa: Kokoro local em " + settings.kokoroUrl + ", voz " + settings.kokoroVoice + ". Se falhar, uso a voz do aparelho.";
+  var deviceVoice = (typeof pickVoice === "function") ? pickVoice() : null;
+  var deviceText;
+  if(deviceVoice && isFemaleVoice(deviceVoice))
+    deviceText = "voz feminina do aparelho (" + deviceVoice.name + ")";
+  else if(deviceVoice && isMaleVoice(deviceVoice))
+    deviceText = "voz do aparelho (" + deviceVoice.name + ") — atenção: este aparelho só listou voz masculina em português; baixe a Dii acima ou use o Gemini para voz feminina";
+  else if(deviceVoice)
+    deviceText = "voz do aparelho (" + deviceVoice.name + ", gênero não identificado pelo nome; baixe a Dii acima para garantir voz feminina)";
+  else
+    deviceText = "voz do aparelho (nenhuma voz em português listada; baixe a Dii acima para voz feminina)";
+  if(engine === "device") text = "Voz ativa: " + deviceText + ".";
+  else if(engine === "piper") text = piperAvailable()
+    ? "Voz ativa: Dii, voz feminina baixada que roda neste navegador, offline. Velocidade e tom nos controles abaixo."
+    : "Voz Dii selecionada, mas o modelo ainda não foi baixado neste aparelho. Baixe no botão acima; por enquanto uso a " + deviceText + ".";
+  else if(engine === "kokoro") text = "Voz ativa: Kokoro local em " + settings.kokoroUrl + ", voz " + settings.kokoroVoice + ". Se falhar, uso a " + deviceText + ".";
   else if(engine === "gemini") text = hasGeminiKey()
-    ? "Voz ativa: Gemini, voz " + aiVoiceName() + ". Se falhar, uso a voz do aparelho."
-    : "Voz do Gemini selecionada, mas falta a chave. Por enquanto uso a voz do aparelho.";
-  else text = settings.kokoroConfigured ? "Voz automática: Gemini online quando houver chave e internet; Kokoro local configurado quando o Gemini não estiver disponível; voz do aparelho como reserva." : "Voz automática: Gemini online quando houver chave e internet; voz do aparelho nos demais casos. Configure e teste o Kokoro para incluí-lo no modo automático.";
+    ? "Voz ativa: Gemini, voz feminina " + aiVoiceName() + ". Se falhar, uso a " + deviceText + "."
+    : "Voz feminina do Gemini selecionada, mas falta a chave. Por enquanto uso a " + deviceText + ".";
+  else text = "Voz automática feminina: Gemini online quando houver chave e internet" +
+    (piperAvailable() ? "; Dii baixada quando estiver offline" : "") +
+    (settings.kokoroConfigured ? "; Kokoro local configurado como reserva" : "") +
+    "; " + deviceText + " nos demais casos.";
   if(voiceFallbackNote) text += " Última reserva: " + voiceFallbackNote + ".";
   status.textContent = text;
 }
@@ -1472,20 +1531,28 @@ function fetchKokoroTTS(text){
     return URL.createObjectURL(blob);
   });
 }
+function deviceVoicePhrase(){
+  var v = (typeof pickVoice === "function") ? pickVoice() : null;
+  if(v && isFemaleVoice(v)) return "a voz feminina do aparelho";
+  return "a voz do aparelho (este aparelho não listou voz feminina em português; baixe a Dii em Configurações para garantir voz feminina)";
+}
 function ttsFallbackInfo(provider, err){
   var status = err && err.status, msg = String(err && err.message || "");
+  var device = deviceVoicePhrase();
+  if(provider === "piper") return { note:"voz Dii indisponível",
+    say:"A voz feminina Dii não respondeu agora. Usei " + device + " nesta resposta; confira o modelo em Configurações, Voz e microfone." };
   if(provider === "kokoro") return { note:"Kokoro local indisponível",
-    say:"Não alcancei o Kokoro local. Usei a voz do aparelho nesta resposta." };
+    say:"Não alcancei o Kokoro local. Usei " + device + " nesta resposta." };
   if(status === 429) return { note:"cota da voz do Gemini atingida",
-    say:"A voz do Gemini atingiu o limite por agora. Usei a voz do aparelho nesta resposta." };
+    say:"A voz do Gemini atingiu o limite por agora. Usei " + device + " nesta resposta." };
   if(status === 400 || status === 401 || status === 403) return { note:"chave recusada para a voz",
-    say:"O Google recusou a chave para a voz. Usei a voz do aparelho; confira a chave nas Configurações." };
+    say:"O Google recusou a chave para a voz. Usei " + device + "; confira a chave nas Configurações." };
   if(/failed to fetch|networkerror|load failed/i.test(msg)) return { note:"sem conexão para a voz online",
-    say:"Sem conexão para gerar a voz online. Usei a voz do aparelho." };
+    say:"Sem conexão para gerar a voz online. Usei " + device + "." };
   if(isModelUnavailable(err)) return { note:"modelo de voz indisponível",
-    say:"O modelo de voz não está disponível para esta chave. Usei a voz do aparelho." };
+    say:"O modelo de voz não está disponível para esta chave. Usei " + device + "." };
   return { note:"voz gerada indisponível",
-    say:"Não consegui gerar a voz agora. Usei a voz do aparelho nesta resposta." };
+    say:"Não consegui gerar a voz agora. Usei " + device + " nesta resposta." };
 }
 function applyAudioOutput(audio){
   audio.volume = Math.max(0, Math.min(1, settings.volume == null ? .9 : settings.volume));
@@ -1535,15 +1602,26 @@ function speakDevice(clean, gen){
   }catch(e){ finishSpeech(gen); }
 }
 function speakGenerated(clean, gen, provider){
-  var chunks = chunkSpeech(clean, provider === "kokoro" ? 520 : 260);
+  currentSpeechProvider = provider;
+  var chunks = chunkSpeech(clean,
+    provider === "kokoro" ? 520 : provider === "piper" ? 320 : 260);
   var idx = 0, pending = {};
   function getChunk(i){
-    if(!pending[i]) pending[i] = provider === "kokoro" ? fetchKokoroTTS(chunks[i]) : fetchGeminiTTS(chunks[i]);
+    if(!pending[i]){
+      if(provider === "piper") pending[i] = fetchPiperTTS(chunks[i]);
+      else if(provider === "kokoro")
+        pending[i] = fetchKokoroTTS(chunks[i]).then(applyPitchToAudioUrl);
+      else pending[i] = fetchGeminiTTS(chunks[i]).then(applyPitchToAudioUrl);
+    }
     return pending[i];
   }
   function fallback(fromIdx, err){
     if(gen !== speechGen) return;
     if(provider === "kokoro") kokoroUnavailableUntil = Date.now() + 5*60*1000;
+    if(provider === "piper" && /não está baixado/i.test(String(err && err.message || ""))){
+      piperStored = false; settings.piperDownloaded = false;
+      saveSettings(); updatePiperUI();
+    }
     var info = ttsFallbackInfo(provider, err);
     voiceFallbackNote = info.note;
     refreshVoiceBadge();
@@ -1577,7 +1655,10 @@ function speakGenerated(clean, gen, provider){
       };
       audio.onerror = function(){ fallback(myIdx, new Error("falha ao tocar áudio gerado")); };
       audio.src = url;
-      audio.playbackRate = provider === "kokoro" ? 1 : Math.max(.7, Math.min(1.4, settings.rate || 1));
+      /* Dii e Kokoro já geram na velocidade escolhida; no Gemini a
+         velocidade vai na reprodução. O tom já vem aplicado no áudio. */
+      audio.playbackRate = provider === "gemini"
+        ? Math.max(.7, Math.min(1.4, settings.rate || 1)) : 1;
       if("preservesPitch" in audio) audio.preservesPitch = true;
       var p = audio.play();
       if(p && p.catch) p.catch(function(){ fallback(myIdx, new Error("áudio bloqueado pelo navegador")); });
@@ -1585,12 +1666,416 @@ function speakGenerated(clean, gen, provider){
   }
   playNext();
 }
+/* ================= voz feminina baixável: Piper "Dii" pt-BR =================
+   Modelo ONNX de voz feminina (OpenVoiceOS/Phoonnx, CC BY-NC-ND 4.0)
+   que roda no navegador com ONNX Runtime Web + fonetizador espeak-ng
+   em WebAssembly. Nada é baixado sem clique: o botão nas
+   Configurações baixa o modelo para o armazenamento privado do
+   navegador (OPFS), com progresso e cancelamento. Sem o modelo, a
+   fala usa Gemini (voz feminina) ou a voz feminina do aparelho. */
+var PIPER_MODEL_URL = "https://huggingface.co/OpenVoiceOS/pipertts_pt-BR_dii/resolve/main/dii_pt-BR.onnx";
+var PIPER_CONFIG_URL = PIPER_MODEL_URL + ".json";
+var PIPER_ORT_JS = "https://cdnjs.cloudflare.com/ajax/libs/onnxruntime-web/1.18.0/ort.min.js";
+var PIPER_ORT_WASM = "https://cdnjs.cloudflare.com/ajax/libs/onnxruntime-web/1.18.0/";
+var PIPER_PHON_BASE = "https://cdn.jsdelivr.net/npm/@diffusionstudio/piper-wasm@1.0.0/build/piper_phonemize";
+var piperStored = false, piperSession = null, piperConfig = null;
+var piperSessionLoading = null, piperAbort = null, piperDownloading = false;
+var piperMemory = null; /* reserva quando o navegador não tem OPFS */
+var currentSpeechProvider = "";
+
+function piperOpfsDir(create){
+  if(!navigator.storage || !navigator.storage.getDirectory)
+    return Promise.reject(new Error("sem OPFS"));
+  return navigator.storage.getDirectory().then(function(root){
+    return root.getDirectoryHandle("voz-feminina-dii", { create:!!create });
+  });
+}
+function piperReadStored(name){
+  return piperOpfsDir(false).then(function(dir){
+    return dir.getFileHandle(name);
+  }).then(function(handle){ return handle.getFile(); })
+  .catch(function(){ return null; });
+}
+function piperWriteStored(name, blob){
+  return piperOpfsDir(true).then(function(dir){
+    return dir.getFileHandle(name, { create:true });
+  }).then(function(handle){ return handle.createWritable(); })
+  .then(function(writable){
+    return writable.write(blob).then(function(){ return writable.close(); });
+  });
+}
+function updatePiperUI(message){
+  var status = $("piperStatus"); if(!status) return;
+  var ready = piperStored || !!piperMemory;
+  status.textContent = message || (ready
+    ? "Modelo Dii guardado neste aparelho e pronto para falar offline."
+    : "Modelo ainda não baixado neste aparelho. Sem ele, uso a voz feminina do Gemini ou do aparelho — nada é baixado sozinho.");
+  $("piperDownloadBtn").hidden = ready || piperDownloading;
+  $("piperDownloadBtn").textContent = ready ? "Baixar novamente" : "Baixar voz feminina Dii (cerca de 82 MB no total)";
+  $("piperCancelBtn").hidden = !piperDownloading;
+  $("piperPreviewBtn").hidden = !ready || piperDownloading;
+  $("piperRemoveBtn").hidden = !ready || piperDownloading;
+  $("piperProgressWrap").hidden = !piperDownloading;
+}
+function piperCheckStored(){
+  return Promise.all([piperReadStored("dii_pt-BR.onnx"),
+                      piperReadStored("dii_pt-BR.onnx.json")])
+  .then(function(files){
+    piperStored = !!(files[0] && files[0].size > 1000000 && files[1]);
+    if(piperStored && !settings.piperDownloaded){
+      settings.piperDownloaded = true; saveSettings();
+    }
+    if(!piperStored && settings.piperDownloaded && !piperMemory){
+      settings.piperDownloaded = false; saveSettings();
+    }
+    updatePiperUI();
+    refreshVoiceBadge();
+    return piperStored;
+  }).catch(function(){ updatePiperUI(); return false; });
+}
+function loadScriptOnce(src, globalName){
+  if(window[globalName]) return Promise.resolve(window[globalName]);
+  return new Promise(function(resolve, reject){
+    var script = document.createElement("script");
+    script.src = src; script.async = true;
+    script.onload = function(){
+      if(window[globalName]) resolve(window[globalName]);
+      else reject(new Error("biblioteca de voz não carregou"));
+    };
+    script.onerror = function(){ reject(new Error("sem conexão para carregar o motor da voz Dii")); };
+    document.head.appendChild(script);
+  });
+}
+function ensurePiperRuntime(){
+  return Promise.all([
+    loadScriptOnce(PIPER_ORT_JS, "ort"),
+    loadScriptOnce(PIPER_PHON_BASE + ".js", "createPiperPhonemize")
+  ]).then(function(libs){
+    var ort = libs[0];
+    if(ort.env && ort.env.wasm){
+      ort.env.wasm.wasmPaths = PIPER_ORT_WASM;
+      ort.env.wasm.numThreads = 1; /* sem COOP/COEP não há threads */
+    }
+    return ort;
+  });
+}
+function ensurePiperSession(){
+  if(piperSession && piperConfig) return Promise.resolve(piperSession);
+  if(piperSessionLoading) return piperSessionLoading;
+  piperSessionLoading = ensurePiperRuntime().then(function(ort){
+    var configP = piperMemory ? Promise.resolve(piperMemory.config)
+      : piperReadStored("dii_pt-BR.onnx.json");
+    var modelP = piperMemory ? Promise.resolve(piperMemory.model)
+      : piperReadStored("dii_pt-BR.onnx");
+    return Promise.all([configP, modelP]).then(function(files){
+      if(!files[0] || !files[1] || files[1].size < 1000000)
+        throw new Error("modelo Dii não está baixado neste aparelho");
+      return files[0].text().then(function(text){
+        piperConfig = JSON.parse(text);
+        return files[1].arrayBuffer();
+      }).then(function(buffer){
+        return ort.InferenceSession.create(buffer,
+          { executionProviders:["wasm"] });
+      });
+    });
+  }).then(function(session){
+    piperSession = session;
+    piperSessionLoading = null;
+    return session;
+  }).catch(function(err){
+    piperSessionLoading = null;
+    throw err;
+  });
+  return piperSessionLoading;
+}
+var piperPhonModule = null, piperPhonLoading = null;
+var piperPhonQueue = Promise.resolve(), piperPhonResolve = null;
+function ensurePiperPhonemizer(){
+  if(piperPhonModule) return Promise.resolve(piperPhonModule);
+  if(piperPhonLoading) return piperPhonLoading;
+  piperPhonLoading = loadScriptOnce(PIPER_PHON_BASE + ".js", "createPiperPhonemize")
+  .then(function(create){
+    return create({
+      print:function(data){
+        if(!piperPhonResolve) return;
+        try{
+          var ids = JSON.parse(data).phoneme_ids;
+          if(ids && ids.length){
+            var resolve = piperPhonResolve;
+            piperPhonResolve = null;
+            resolve(ids);
+          }
+        }catch(e){ /* linhas de log do espeak são ignoradas */ }
+      },
+      printErr:function(){},
+      locateFile:function(url){
+        if(/\.wasm$/i.test(url)) return PIPER_PHON_BASE + ".wasm";
+        if(/\.data$/i.test(url)) return PIPER_PHON_BASE + ".data";
+        return url;
+      }
+    });
+  }).then(function(module){
+    piperPhonModule = module;
+    piperPhonLoading = null;
+    return module;
+  }).catch(function(err){
+    piperPhonLoading = null;
+    throw err;
+  });
+  return piperPhonLoading;
+}
+function piperPhonemize(text){
+  /* Fila: o fonetizador é um módulo só, reaproveitado entre frases. */
+  var run = piperPhonQueue.then(function(){
+    return ensurePiperPhonemizer().then(function(module){
+      return new Promise(function(resolve, reject){
+        var timer = setTimeout(function(){
+          piperPhonResolve = null;
+          reject(new Error("fonetizador da Dii demorou demais"));
+        }, 60000);
+        piperPhonResolve = function(ids){
+          clearTimeout(timer);
+          resolve(ids);
+        };
+        try{
+          module.callMain(["-l",
+            (piperConfig && piperConfig.espeak && piperConfig.espeak.voice) || "pt-br",
+            "--input", JSON.stringify([{ text:text }]),
+            "--espeak_data", "/espeak-ng-data"]);
+        }catch(err){
+          clearTimeout(timer);
+          piperPhonResolve = null;
+          reject(err);
+        }
+      });
+    });
+  });
+  piperPhonQueue = run.catch(function(){});
+  return run;
+}
+function floatPcmToWavBlob(pcm, sampleRate){
+  var bytes = new Uint8Array(pcm.length * 2);
+  var view = new DataView(bytes.buffer);
+  for(var i=0;i<pcm.length;i++){
+    var v = Math.max(-1, Math.min(1, pcm[i] || 0));
+    view.setInt16(i * 2, Math.round(v * 32767), true);
+  }
+  return pcmToWavBlob(bytes, sampleRate || 22050);
+}
+/* Tom sem mudar a duração: reamostra (muda tom e duração) e depois
+   estica/encolhe o tempo com WSOLA de volta à duração original. */
+function wsolaStretch(input, factor){
+  if(Math.abs(factor - 1) < 0.01 || input.length < 4096) return input;
+  var win = 1024, hop = 256, tolerance = 384;
+  var outLen = Math.round(input.length * factor);
+  var out = new Float32Array(outLen + win);
+  var norm = new Float32Array(outLen + win);
+  var hann = new Float32Array(win);
+  for(var i=0;i<win;i++) hann[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / (win - 1));
+  var analysisHop = hop / factor;
+  var inPos = 0, outPos = 0, first = true;
+  while(outPos < outLen){
+    var center = Math.round(inPos);
+    if(center + win >= input.length) break;
+    var best = center;
+    if(!first){
+      var overlap = win - hop, compare = Math.min(256, overlap);
+      var bestScore = -Infinity;
+      var lo = Math.max(0, center - tolerance);
+      var hi = Math.min(input.length - win, center + tolerance);
+      for(var cand=lo; cand<=hi; cand++){
+        var score = 0;
+        for(var j=0;j<compare;j+=2)
+          score += out[outPos + j] * input[cand + j];
+        if(score > bestScore){ bestScore = score; best = cand; }
+      }
+    }
+    for(var k=0;k<win;k++){
+      out[outPos + k] += input[best + k] * hann[k];
+      norm[outPos + k] += hann[k];
+    }
+    first = false;
+    inPos += analysisHop;
+    outPos += hop;
+  }
+  var result = new Float32Array(outLen);
+  for(var n=0;n<outLen;n++)
+    result[n] = norm[n] > 0.001 ? out[n] / norm[n] : out[n];
+  return result;
+}
+function pitchShiftPcm(pcm, factor){
+  factor = Math.max(0.7, Math.min(1.5, factor || 1));
+  if(Math.abs(factor - 1) < 0.01 || pcm.length < 4096) return pcm;
+  var resampledLen = Math.floor(pcm.length / factor);
+  var resampled = new Float32Array(resampledLen);
+  for(var i=0;i<resampledLen;i++){
+    var pos = i * factor, idx = Math.floor(pos), frac = pos - idx;
+    var a = pcm[idx] || 0, b = pcm[Math.min(pcm.length - 1, idx + 1)] || 0;
+    resampled[i] = a + (b - a) * frac;
+  }
+  return wsolaStretch(resampled, factor);
+}
+var pitchAudioCache = {};
+function applyPitchToAudioUrl(url){
+  var pitch = settings.pitch || 1;
+  if(Math.abs(pitch - 1) < 0.01) return Promise.resolve(url);
+  var key = url + "|" + pitch.toFixed(2);
+  if(pitchAudioCache[key]) return Promise.resolve(pitchAudioCache[key]);
+  var Ctx = window.AudioContext || window.webkitAudioContext;
+  if(!Ctx) return Promise.resolve(url);
+  return fetch(url).then(function(res){ return res.arrayBuffer(); })
+  .then(function(buffer){
+    var ctx = new Ctx();
+    return ctx.decodeAudioData(buffer).then(function(audio){
+      var pcm = audio.getChannelData(0);
+      var shifted = pitchShiftPcm(pcm, pitch);
+      var out = URL.createObjectURL(floatPcmToWavBlob(shifted, audio.sampleRate));
+      pitchAudioCache[key] = out;
+      if(ctx.close) ctx.close().catch(function(){});
+      return out;
+    });
+  }).catch(function(){ return url; });
+}
+function fetchPiperTTS(text){
+  return ensurePiperSession().then(function(session){
+    return piperPhonemize(text).then(function(phonemeIds){
+      var ort = window.ort;
+      var cfg = piperConfig || {};
+      var inf = cfg.inference || {};
+      var rate = Math.max(0.7, Math.min(1.4, settings.rate || 1));
+      var feeds = {
+        input:new ort.Tensor("int64",
+          BigInt64Array.from(phonemeIds.map(function(id){ return BigInt(id); })),
+          [1, phonemeIds.length]),
+        input_lengths:new ort.Tensor("int64",
+          BigInt64Array.from([BigInt(phonemeIds.length)]), [1]),
+        scales:new ort.Tensor("float32", [
+          inf.noise_scale == null ? 0.667 : inf.noise_scale,
+          (inf.length_scale == null ? 1 : inf.length_scale) / rate,
+          inf.noise_w == null ? 0.8 : inf.noise_w
+        ], [3])
+      };
+      if(cfg.speaker_id_map && Object.keys(cfg.speaker_id_map).length)
+        feeds.sid = new ort.Tensor("int64", BigInt64Array.from([0n]), [1]);
+      return session.run(feeds).then(function(results){
+        var pcm = results.output.data;
+        var shifted = pitchShiftPcm(pcm, settings.pitch || 1);
+        var sampleRate = (cfg.audio && cfg.audio.sample_rate) || 22050;
+        return URL.createObjectURL(floatPcmToWavBlob(shifted, sampleRate));
+      });
+    });
+  });
+}
+function fetchWithProgress(url, signal, onProgress){
+  return fetch(url, { signal:signal }).then(function(res){
+    if(!res.ok) throw new Error("download respondeu HTTP " + res.status);
+    var total = Number(res.headers.get("content-length")) || 0;
+    if(!res.body || !res.body.getReader) return res.blob();
+    var reader = res.body.getReader(), chunks = [], loaded = 0;
+    function pump(){
+      return reader.read().then(function(step){
+        if(step.done) return new Blob(chunks);
+        chunks.push(step.value);
+        loaded += step.value.length;
+        if(onProgress) onProgress(loaded, total);
+        return pump();
+      });
+    }
+    return pump();
+  });
+}
+function downloadPiperModel(){
+  if(piperDownloading) return Promise.resolve(false);
+  piperDownloading = true;
+  piperAbort = ("AbortController" in window) ? new AbortController() : null;
+  var signal = piperAbort ? piperAbort.signal : undefined;
+  var bar = $("piperProgressBar"), label = $("piperProgressText");
+  updatePiperUI("Baixando a voz feminina Dii…");
+  function progress(phase, loaded, total){
+    var pct = total ? Math.round(loaded * 100 / total) : 0;
+    if(bar) bar.value = pct;
+    if(label) label.textContent = phase + ": " +
+      (loaded / 1048576).toFixed(1).replace(".", ",") + " MB" +
+      (total ? " de " + (total / 1048576).toFixed(1).replace(".", ",") +
+        " MB (" + pct + "%)" : "");
+  }
+  return fetchWithProgress(PIPER_CONFIG_URL, signal, null)
+  .then(function(configBlob){
+    return fetchWithProgress(PIPER_MODEL_URL, signal, function(loaded, total){
+      progress("Modelo Dii", loaded, total);
+    }).then(function(modelBlob){
+      if(modelBlob.size < 1000000)
+        throw new Error("o modelo baixado veio incompleto");
+      if(label) label.textContent = "Guardando o modelo neste aparelho…";
+      return piperWriteStored("dii_pt-BR.onnx.json", configBlob)
+      .then(function(){ return piperWriteStored("dii_pt-BR.onnx", modelBlob); })
+      .then(function(){ piperStored = true; piperMemory = null; })
+      .catch(function(){
+        /* Sem OPFS: vale só nesta sessão, avisado na tela. */
+        piperMemory = { config:configBlob, model:modelBlob };
+        piperStored = false;
+      });
+    });
+  }).then(function(){
+    if(label) label.textContent = "Baixando o motor de voz (fonetizador e ONNX)…";
+    var warm = [PIPER_ORT_JS, PIPER_PHON_BASE + ".js",
+                PIPER_PHON_BASE + ".wasm", PIPER_PHON_BASE + ".data"];
+    return warm.reduce(function(chain, url){
+      return chain.then(function(){
+        return fetch(url, { signal:signal }).then(function(r){ return r.blob(); })
+          .catch(function(){});
+      });
+    }, Promise.resolve());
+  }).then(function(){
+    piperDownloading = false; piperAbort = null;
+    piperSession = null; piperConfig = null;
+    settings.piperDownloaded = true;
+    settings.voiceMode = "piper";
+    saveSettings();
+    var sel = $("voiceModeSelect"); if(sel) sel.value = "piper";
+    updatePiperUI(piperMemory
+      ? "Modelo Dii pronto nesta sessão (este navegador não deixou guardar no aparelho; ao fechar, baixe de novo)."
+      : "Modelo Dii baixado e guardado neste aparelho. Ela já é a voz padrão e fala offline.");
+    refreshVoiceBadge();
+    speak("Olá" + userSuffix() + ". Eu sou a Dii, sua voz feminina. Ajuste velocidade e tom nas configurações, do seu gosto.", true);
+    return true;
+  }).catch(function(err){
+    piperDownloading = false; piperAbort = null;
+    var cancelled = err && err.name === "AbortError";
+    updatePiperUI(cancelled
+      ? "Download cancelado. Nada foi guardado; a voz feminina do aparelho continua valendo."
+      : "Não consegui baixar a Dii agora (" + (err && err.message || err) +
+        "). Confira a internet e tente de novo; enquanto isso uso a voz feminina do Gemini ou do aparelho.");
+    refreshVoiceBadge();
+    return false;
+  });
+}
+function removePiperModel(){
+  piperSession = null; piperConfig = null; piperMemory = null;
+  piperStored = false;
+  settings.piperDownloaded = false;
+  if(settings.voiceMode === "piper") settings.voiceMode = "auto";
+  saveSettings();
+  var sel = $("voiceModeSelect"); if(sel) sel.value = settings.voiceMode;
+  return piperOpfsDir(false).then(function(dir){
+    return Promise.all(["dii_pt-BR.onnx", "dii_pt-BR.onnx.json"].map(function(name){
+      return dir.removeEntry(name).catch(function(){});
+    }));
+  }).catch(function(){}).then(function(){
+    updatePiperUI("Modelo Dii apagado deste aparelho. Voltei para a voz feminina automática.");
+    refreshVoiceBadge();
+  });
+}
+
+function piperAvailable(){ return piperStored || !!piperMemory || !!settings.piperDownloaded; }
 function chosenVoiceProvider(){
   var mode = settings.voiceMode || "auto";
   if(mode === "device") return "device";
+  if(mode === "piper") return piperAvailable() ? "piper" : "device";
   if(mode === "gemini") return hasGeminiKey() && navigator.onLine !== false ? "gemini" : "device";
   if(mode === "kokoro") return "kokoro";
   if(navigator.onLine !== false && hasGeminiKey()) return "gemini";
+  if(piperAvailable()) return "piper";
   if(settings.kokoroConfigured && Date.now() >= kokoroUnavailableUntil) return "kokoro";
   return "device";
 }
@@ -1604,7 +2089,9 @@ function speak(text, force){
   speechBusy = true;
   setState("speaking");
   var provider = chosenVoiceProvider();
-  if(provider === "gemini" || provider === "kokoro") speakGenerated(clean, gen, provider);
+  currentSpeechProvider = provider;
+  if(provider === "gemini" || provider === "kokoro" || provider === "piper")
+    speakGenerated(clean, gen, provider);
   else speakDevice(clean, gen);
 }
 function stopSpeaking(){
@@ -1867,6 +2354,7 @@ function ensureMediaStream(){
         if(mediaStream === stream) mediaStream = null;
         addMsg("sys", "O microfone selecionado foi desconectado. Escolha outro nas Configurações ou use o padrão do sistema.", null, { record:false });
         refreshAudioDevices(false);
+piperCheckStored();
         if(continuous) setContinuous(false);
       });
     });
@@ -4246,6 +4734,7 @@ function applySettingsToUI(){
     });
   }
   if(aiSel) aiSel.value = aiVoiceName();
+  updatePiperUI();
   document.title = assistantName() ? assistantName() + " — Assistente Pessoal" : "Assistente Pessoal";
   updateVoiceModeUI();
   refreshVoiceBadge();
@@ -4346,18 +4835,31 @@ $("volumeRange").addEventListener("input", function(){
   if(speechAudio) speechAudio.volume = settings.volume;
 });
 $("volumeRange").addEventListener("change", saveSettings);
+var voicePreviewTimer = null;
+function scheduleVoicePreview(){
+  /* Prévia ao vivo: ao soltar velocidade/tom, ouve o ajuste novo. */
+  if(voicePreviewTimer) clearTimeout(voicePreviewTimer);
+  voicePreviewTimer = setTimeout(function(){
+    speak("Velocidade " + formatRate(settings.rate || 1) +
+      ", tom " + formatRate(settings.pitch || 1) + ". Assim está a minha voz.", true);
+  }, 350);
+}
 $("rateRange").addEventListener("input", function(){
   settings.rate = parseFloat(this.value) || 1;
   $("rateLabel").textContent = formatRate(settings.rate);
-  if(speechAudio && !speechAudio.paused && settings.voiceMode !== "kokoro")
+  if(speechAudio && !speechAudio.paused && currentSpeechProvider === "gemini")
     speechAudio.playbackRate = settings.rate;
 });
-$("rateRange").addEventListener("change", saveSettings);
+$("rateRange").addEventListener("change", function(){
+  saveSettings(); scheduleVoicePreview();
+});
 $("pitchRange").addEventListener("input", function(){
   settings.pitch = parseFloat(this.value) || 1;
   $("pitchLabel").textContent = formatRate(settings.pitch);
 });
-$("pitchRange").addEventListener("change", saveSettings);
+$("pitchRange").addEventListener("change", function(){
+  saveSettings(); scheduleVoicePreview();
+});
 function voicePreview(){
   try{ readSettingsFromUI(); saveSettings(); }catch(err){
     addMsg("sys", err.message, null, { record:false });
@@ -4367,6 +4869,35 @@ function voicePreview(){
   speak("Olá" + userSuffix() + ". Esta é a voz selecionada para as respostas.", true);
 }
 $("testVoiceBtn").addEventListener("click", voicePreview);
+$("piperDownloadBtn").addEventListener("click", function(){
+  downloadPiperModel();
+});
+$("piperCancelBtn").addEventListener("click", function(){
+  if(piperAbort) piperAbort.abort();
+});
+$("piperPreviewBtn").addEventListener("click", function(){
+  settings.voiceMode = "piper";
+  $("voiceModeSelect").value = "piper";
+  saveSettings(); refreshVoiceBadge();
+  speak("Olá" + userSuffix() + ". Eu sou a Dii, sua voz feminina em português brasileiro.", true);
+});
+var piperRemoveArmed = false, piperRemoveTimer = null;
+$("piperRemoveBtn").addEventListener("click", function(){
+  if(!piperRemoveArmed){
+    piperRemoveArmed = true;
+    this.textContent = "Clique de novo para apagar o modelo";
+    var btn = this;
+    piperRemoveTimer = setTimeout(function(){
+      piperRemoveArmed = false;
+      btn.textContent = "Apagar modelo do aparelho";
+    }, 4000);
+    return;
+  }
+  clearTimeout(piperRemoveTimer);
+  piperRemoveArmed = false;
+  this.textContent = "Apagar modelo do aparelho";
+  removePiperModel();
+});
 $("stopVoiceSettingsBtn").addEventListener("click", stopSpeaking);
 $("testKokoroBtn").addEventListener("click", function(){
   try{
@@ -4645,7 +5176,15 @@ $("runDiagnosticsBtn").addEventListener("click", function(){
   add("Canvas do núcleo", !!(canvas && canvas.getContext && canvas.width > 0),
       canvas ? canvas.width + "×" + canvas.height + " pixels internos" : "canvas ausente");
   add("Síntese de voz do aparelho", "speechSynthesis" in window,
-      "speechSynthesis" in window ? "disponível" : "indisponível neste navegador", true);
+      "speechSynthesis" in window ? "disponível; automática prefere voz feminina em português" : "indisponível neste navegador", true);
+  var devicePick = (typeof pickVoice === "function") ? pickVoice() : null;
+  add("Voz feminina do aparelho", !!(devicePick && isFemaleVoice(devicePick)),
+      devicePick ? devicePick.name + " (" + devicePick.lang + ")" +
+        (isFemaleVoice(devicePick) ? " · feminina" : " · gênero não identificado pelo nome")
+        : "nenhuma voz em português listada ainda", true);
+  add("Modelo feminino Dii baixado", piperAvailable(),
+      piperAvailable() ? "guardado neste aparelho; fala offline no navegador"
+        : "não baixado; download opcional em Configurações, Voz e microfone", true);
   add("Reconhecimento do navegador", !!Recognition,
       Recognition ? "disponível; usa microfone padrão" : "indisponível; Gemini/local podem transcrever gravações", true);
   add("Captura de microfone", !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder),

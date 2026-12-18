@@ -10,7 +10,7 @@ definido pelo usuário nas configurações.
 
 - `index.html` — aplicativo web/PWA completo
 - `manifest.json` — manifesto PWA
-- `sw.js` — service worker, cache `assistente-pessoal-v26`
+- `sw.js` — service worker, cache `assistente-pessoal-v27`
 - `icon-192.png` e `icon-512.png` — ícones
 - `assistente-windows.zip` — pacote Windows portátil (janela completa
   e núcleo flutuante), também baixável dentro do site
@@ -26,13 +26,18 @@ definido pelo usuário nas configurações.
    parte do projeto: `luna.vrm` e `luna3d.min.js` (o avatar foi
    removido; subir por cima não apaga arquivo antigo).
 3. Aguarde a aba Actions ficar verde e recarregue com Ctrl+Shift+R.
-   O service worker novo (cache `assistente-pessoal-v26`) apaga o
-   cache antigo `luna-v25` sozinho na primeira visita.
+   O service worker novo (cache `assistente-pessoal-v27`) apaga o
+   cache antigo (`luna-v25`/`assistente-pessoal-v26`) sozinho na primeira visita.
 
 ## Limites honestos
 
 - Gemini exige a chave do próprio usuário e internet.
 - Ollama, Kokoro e transcrição local exigem os servidores locais
   instalados e rodando no computador do usuário.
+- A voz feminina Dii (Piper pt-BR) é baixada só com clique em
+  Configurações → Voz e microfone (cerca de 82 MB no total), fica
+  guardada no aparelho e fala offline; velocidade e tom são
+  ajustáveis nos controles de voz. Sem baixar, a voz feminina vem
+  do Gemini ou da voz feminina do aparelho.
 - O pacote Windows é portátil (scripts abertos + janela do
   navegador), não um instalador assinado.

@@ -77,12 +77,15 @@ Sem um servidor local de transcrição, não há reconhecimento de voz totalment
 
 ### Saída de voz
 
-- **Automático:** Gemini online, depois Kokoro local, depois voz do aparelho.
-- **Gemini:** voz gerada online com a chave do usuário.
-- **Kokoro local:** servidor compatível com `/v1/audio/speech`, normalmente em `http://localhost:8880`.
-- **Aparelho:** `speechSynthesis` do navegador/sistema.
+A voz padrão é **feminina** em todos os motores:
 
-Configurações disponíveis: microfone, teste com nível, sensibilidade de detecção para gravações, dispositivo de saída quando o navegador suporta `setSinkId`, volume, velocidade, tom da voz do aparelho, voz do Gemini/Kokoro/aparelho, ligar/desligar respostas faladas e interrupção manual da fala.
+- **Automático:** Gemini online (voz feminina), depois a Dii baixada, depois Kokoro local configurado, depois a voz feminina do aparelho.
+- **Dii baixada:** modelo Piper de voz feminina em português brasileiro que roda no próprio navegador e fala offline. O download (cerca de 63,5 MB do modelo + 19 MB do fonetizador) só acontece ao clicar em **Baixar voz feminina Dii** em Configurações → Voz e microfone, com progresso e cancelamento; o modelo fica guardado neste aparelho (OPFS) e pode ser apagado no mesmo lugar. Voz de TigreGotico Lda / OpenVoiceOS, licença CC BY-NC-ND 4.0 (uso pessoal).
+- **Gemini:** voz feminina gerada online com a chave do usuário (padrão Kore).
+- **Kokoro local:** servidor compatível com `/v1/audio/speech`, normalmente em `http://localhost:8880`; voz padrão `pf_dora` (feminina).
+- **Aparelho:** `speechSynthesis` do navegador/sistema; a escolha automática prefere voz feminina em português — uma voz masculina só entra se for escolhida manualmente na lista.
+
+Configurações disponíveis: microfone, teste com nível, sensibilidade de detecção para gravações, dispositivo de saída quando o navegador suporta `setSinkId`, volume, **velocidade da fala (0,7–1,4×)** e **tom grave↔agudo (0,8–1,4×)** valendo para Dii, Gemini, Kokoro e aparelho, com prévia ao soltar o controle, voz do Gemini/Kokoro/aparelho, ligar/desligar respostas faladas e interrupção manual da fala.
 
 A voz do aparelho segue a saída padrão do sistema; navegadores não oferecem seleção de saída para `speechSynthesis`.
 

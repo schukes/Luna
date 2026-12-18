@@ -114,3 +114,37 @@ A página também inclui **Configurações → Diagnóstico → Executar testes 
 
 - Entrega parcial de voz offline: transcrição local e Kokoro são integrados por endpoints locais compatíveis, mas os servidores/modelos não são empacotados nem gerenciados pela página.
 - PWA: manifesto, ícones e instalação são fornecidos; o service worker de cache offline está no pacote baixável/hospedado na raiz. Dentro do ambiente incorporado do Muse, o escopo permitido não comprova abertura offline da página.
+
+## Correção de voz feminina (2026-12-18)
+
+Problema relatado: a voz saiu masculina. Causa: a escolha automática da
+voz do aparelho pontuava idioma e "natural", mas não o gênero — uma voz
+masculina natural (ex.: Microsoft Antonio) ganhava de uma feminina comum.
+
+Correções:
+
+- Escolha automática do aparelho prefere voz feminina em português
+  (nome feminino ganha de qualquer masculina, mesmo natural); voz
+  masculina guardada por versão antiga é limpa uma vez.
+- Lista de vozes do Gemini só tem vozes femininas (padrão Kore) e o
+  estilo enviado pede voz feminina explicitamente.
+- Kokoro local padrão `pf_dora` (feminina); `pm_*` guardado é corrigido.
+- Novo modelo baixável **Dii** (Piper pt-BR, voz feminina,
+  OpenVoiceOS/Phoonnx, CC BY-NC-ND 4.0): download só por clique em
+  Configurações → Voz e microfone, com progresso, cancelamento e
+  armazenamento no aparelho (OPFS). Roda no navegador (ONNX Runtime
+  Web + espeak-ng WASM) e fala offline depois de baixado. Sem o
+  modelo, nada é baixado sozinho e a reserva é a voz feminina do
+  Gemini ou do aparelho.
+- Velocidade (0,7–1,4×) e tom grave↔agudo (0,8–1,4×) valem para Dii,
+  Gemini, Kokoro e aparelho, com prévia ao soltar o controle e
+  persistência. Na Dii a velocidade é nativa do modelo
+  (`length_scale`); o tom é aplicado sem mudar a duração (WSOLA).
+
+Testes executados: pontuação de vozes (feminina comum vence masculina
+natural), tom em senoide (duração preservada, frequência escala),
+fonetizador pt-BR gerando `phoneme_ids`, inferência ONNX real do
+modelo Dii gerando áudio não silencioso com duração menor em
+velocidade maior. Pendente do aparelho real: baixar os ~82 MB no
+navegador do usuário e ouvir a Dii; qualidade percebida e tempo de
+geração dependem do computador.

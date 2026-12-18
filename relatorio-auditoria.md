@@ -148,3 +148,108 @@ modelo Dii gerando áudio não silencioso com duração menor em
 velocidade maior. Pendente do aparelho real: baixar os ~82 MB no
 navegador do usuário e ouvir a Dii; qualidade percebida e tempo de
 geração dependem do computador.
+
+## Auditoria completa de código (2026-12-18, versão 2.3.0)
+
+Reavaliação integral do `index.html` (6.131 linhas, ~309 KB, 257
+funções nomeadas) como tester e programador: leitura da arquitetura,
+busca de código morto, IDs duplicados, botões sem ação, pontos de
+`innerHTML`, persistência, rede, voz, ferramentas e segurança, mais
+testes unitários executados em Node extraindo as funções reais.
+
+### O que estava bom (verificado, sem mexer)
+
+- Sintaxe JavaScript válida (`node --check`), nenhum ID duplicado,
+  nenhum botão sem função, nenhum TODO/FIXME, nenhum `eval`.
+- Chave do Gemini vai no cabeçalho `x-goog-api-key`, nunca na URL;
+  exportação de dados não inclui a chave; importação mantém a chave
+  atual e pede confirmação.
+- Ferramentas da IA respeitam permissões; abrir endereço desconhecido,
+  guardar/apagar memória exigem confirmação; endpoints locais são
+  validados (sem usuário/senha, só HTTP/HTTPS).
+- Voz padrão feminina nas quatro rotas (Dii, Gemini, Kokoro, aparelho)
+  com teste de pontuação; a fala limpa a formatação antes de ler.
+- Lembretes distantes reagendam em fatias (sem estouro de
+  `setTimeout`); núcleo pausa com a aba oculta e respeita
+  `prefers-reduced-motion`; calculadora rejeita injeção e divisão
+  por zero (testado).
+
+### Problemas encontrados e corrigidos nesta versão
+
+1. **Formatação crua no chat** — a resposta da IA aparecia com
+   `**negrito**` literal (visível no print do usuário). Agora há
+   renderização segura de markdown (negrito, itálico, listas,
+   títulos, código, links https), escapando todo o HTML antes —
+   testado contra injeção de `<script>`, `<img onerror>` e link
+   `javascript:`.
+2. **Offline com Gemini confundia** — sem internet e sem Ollama, o
+   pedido caía num Ollama não configurado e o erro não explicava.
+   Agora a limitação é dita com clareza e os comandos locais são
+   oferecidos.
+3. **Comando composto duplicava ação** — em "cria lembrete X e depois
+   …", a parte local executava e o pedido inteiro ia de novo para a
+   IA. Agora só a parte não resolvida vai para a IA; se a IA estiver
+   ocupada, avisa em vez de sumir com o pedido.
+4. **Pontuação quebrada sem nome** — 16 frases montavam `", " + nome`
+   e saíam como "Minha memória está vazia,  — …" para quem não
+   definiu nome (o padrão novo); 3 frases tinham vírgula dupla com
+   nome ("Pronto, , Tiago."). Todas corrigidas.
+5. **Sem retorno visual nem cancelamento** — enquanto a IA pensava,
+   nada no chat indicava espera e não dava para cancelar. Agora há
+   bolha "Pensando…" com botão **Parar** que cancela a requisição de
+   verdade (AbortController até o `fetch`, Gemini e Ollama).
+6. **Configuração se perdia** — nome, chave do Gemini e modelo só
+   salvavam achando o botão Salvar. Agora salvam sozinhos ao digitar
+   (com pequena espera), como já acontecia com o resto.
+7. **Dados importados/guardados sem conferência** — arquivo de dados
+   adulterado ou antigo podia quebrar Memória/Histórico. Ideias,
+   lembretes, planos e sessões agora são saneados item a item na
+   abertura e na importação (com limites de tamanho), e lembretes
+   importados são reagendados.
+8. **Pacote Windows desatualizado** — o ZIP de download trazia o
+   código de antes do menu ☰ e da voz Dii. Regenerado com o código
+   atual, cache do service worker em `assistente-pessoal-v30`.
+9. **Limpeza e desempenho** — função morta removida, chamada solta no
+   evento de desconexão do microfone removida, vigia da fila de
+   respostas saiu de `requestAnimationFrame` a 60 fps para intervalo
+   de 500 ms, mensagens de ferramenta em português ("pesquisando na
+   internet" em vez de `search_web`), versão visível no rodapé do
+   menu ☰ para conferir se o site atualizou.
+
+### Testes executados nesta auditoria
+
+- 42 testes unitários em Node sobre as funções reais extraídas do
+  arquivo (calculadora, escape/XSS, limpeza de fala, pontuação de
+  vozes, validação de endpoint, markdown, saneamento de dados):
+  42 passaram.
+- Sintaxe do JavaScript principal e do cabeçalho: aprovada.
+- Auditoria do artefato em desktop e celular e interações reais no
+  navegador (enviar mensagem, comando local, menu, configurações):
+  ver resultado da publicação desta versão.
+
+### Limitações e dificuldades (honestas)
+
+- Microfone real, qualidade da voz Dii no aparelho, cota do Gemini,
+  Ollama/Kokoro no PC do usuário e o pacote Windows só se provam no
+  aparelho dele; nada disso foi simulado.
+- A página é um arquivo único de ~320 KB: funciona e facilita subir
+  no GitHub Pages, mas qualquer mudança exige reenviar o arquivo
+  inteiro e conferir a versão no rodapé do menu.
+- Reconhecimento de voz do navegador depende do Chrome/Edge e usa o
+  microfone padrão; transcrição offline de verdade exige servidor
+  local (Whisper) que a página não empacota.
+- O pacote Windows continua portátil baseado em navegador/PowerShell
+  inspecionável, não um instalador compilado; o executável v2.2.0 é
+  frente separada.
+
+### Ideias para as próximas versões (não implementadas)
+
+1. Resposta da IA em streaming (texto aparecendo enquanto gera),
+   reduzindo a sensação de espera — exige mudar as duas rotas.
+2. Botão "copiar" e "ouvir de novo" em cada resposta da assistente.
+3. Atalho de teclado para falar (ex.: segurar Espaço fora do campo).
+4. Exportar conversa em texto/PDF pelo histórico.
+5. Wake word local ("ei, assistente") — só com modelo pequeno no
+   navegador; avaliar peso/bateria antes.
+6. Separar o arquivo único em módulos quando houver build no
+   repositório; hoje o arquivo único é o que torna o upload simples.

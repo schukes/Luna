@@ -89,6 +89,26 @@
   .msg.user .who{color:#dff2ff}
   .msg.sys{align-self:center;background:transparent;border:1px dashed var(--line);color:var(--muted);font-size:.85rem;text-align:center}
   .msg a{font-weight:600}
+  .msg .md{white-space:normal}
+  .msg .md p{margin:0 0 8px}
+  .msg .md p:last-child{margin-bottom:0}
+  .msg .md ul,.msg .md ol{margin:4px 0 8px;padding-left:22px}
+  .msg .md li{margin:2px 0}
+  .msg .md h4{margin:10px 0 4px;font-size:.98rem}
+  .msg .md h4:first-child{margin-top:0}
+  .msg .md code{font-family:var(--mono);font-size:.86em;background:rgba(90,160,230,.14);border-radius:5px;padding:1px 5px}
+  .msg .md pre{background:rgba(4,10,20,.55);border:1px solid var(--line-soft);border-radius:10px;padding:10px 12px;overflow-x:auto;margin:6px 0}
+  html[data-theme="light"] .msg .md pre{background:rgba(19,38,62,.06)}
+  .msg .md pre code{background:transparent;padding:0}
+  .msg .md blockquote{margin:6px 0;padding:2px 0 2px 12px;border-left:3px solid var(--line);color:var(--muted)}
+  .msg.thinking{display:flex;align-items:center;gap:10px;color:var(--muted)}
+  .msg.thinking .dots{display:inline-flex;gap:4px}
+  .msg.thinking .dots i{width:7px;height:7px;border-radius:50%;background:var(--blue);animation:thinkDot 1.1s infinite}
+  .msg.thinking .dots i:nth-child(2){animation-delay:.18s}
+  .msg.thinking .dots i:nth-child(3){animation-delay:.36s}
+  @keyframes thinkDot{0%,60%,100%{opacity:.25;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
+  @media (prefers-reduced-motion:reduce){.msg.thinking .dots i{animation:none;opacity:.7}}
+  .menu-version{margin:20px 6px 4px;color:var(--faint);font-size:.78rem}
   .confirm-row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;justify-content:center}
   .plan-steps{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:7px}
   .plan-steps li{display:flex;gap:9px;align-items:flex-start}
@@ -766,6 +786,7 @@
       <button class="menu-item" type="button" data-open-view="help"><span class="mi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></svg></span><span class="mi-text"><b>Como usar</b><small>O que pedir e o que funciona online e offline</small></span><span class="mi-chev" aria-hidden="true">›</span></button>
       <button class="menu-item" type="button" data-open-section="secDiagnostico"><span class="mi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13h4l2-6 4 12 2-6h4"/></svg></span><span class="mi-text"><b>Diagnóstico</b><small>Testar o núcleo e as funções</small></span><span class="mi-chev" aria-hidden="true">›</span></button>
     </div>
+    <p class="menu-version" id="appVersion"></p>
   </div>
 </aside>
 
@@ -819,6 +840,7 @@
 (function(){
 "use strict";
 var $ = function(id){ return document.getElementById(id); };
+var APP_VERSION = "2.3.0 · 18/12/2026";
 
 /* ================= storage ================= */
 var LS = { settings:"koji.settings.v1", ideas:"koji.ideas.v1", ai:"koji.ai.v1",
@@ -938,6 +960,8 @@ var historyData = load(LS.history, null);
 var sessions = [], activeSessionId = "";
 if(historyData && typeof historyData === "object" && Array.isArray(historyData.sessions)){
   sessions = historyData.sessions.filter(function(s){ return s && Array.isArray(s.messages); });
+  /* sanitização completa roda depois que sanitizeSessions existe;
+     aqui só o formato básico, para a inicialização não travar */
   activeSessionId = historyData.activeId || "";
 } else if(Array.isArray(historyData) && historyData.length){
   sessions = [{ id:newSessionId(), title:"Conversa anterior", created:Date.now(), updated:Date.now(),
@@ -984,10 +1008,60 @@ ideas = ideas.filter(function(it){
   return true;
 });
 if(seededRemoved) save(LS.ideas, ideas);
-var reminders = load(LS.reminders, []);
-if(!Array.isArray(reminders)) reminders = [];
-var plans = load(LS.plans, []);
-if(!Array.isArray(plans)) plans = [];
+/* Formato dos dados guardados/importados é conferido item a item:
+   um arquivo adulterado ou antigo não pode quebrar a tela. */
+function sanitizeIdeas(list){
+  if(!Array.isArray(list)) return [];
+  return list.filter(function(it){ return it && typeof it.title === "string" && it.title.trim(); })
+    .slice(0, 500).map(function(it){
+      return { id:String(it.id || ("i" + Math.random().toString(36).slice(2, 9))),
+        title:String(it.title).slice(0, 200), body:String(it.body || "").slice(0, 4000),
+        example:it.example === true, created:Number(it.created) || Date.now() };
+    });
+}
+function sanitizeReminders(list){
+  if(!Array.isArray(list)) return [];
+  return list.filter(function(r){
+      return r && typeof r.text === "string" && isFinite(Number(r.at));
+    }).slice(0, 200).map(function(r){
+      return { id:String(r.id || ("r" + Math.random().toString(36).slice(2, 9))),
+        text:String(r.text).slice(0, 300), at:Number(r.at) };
+    }).sort(function(a, b){ return a.at - b.at; });
+}
+function sanitizePlans(list){
+  if(!Array.isArray(list)) return [];
+  return list.filter(function(p){ return p && typeof p.goal === "string" && Array.isArray(p.steps); })
+    .slice(0, 100).map(function(p){
+      return { id:String(p.id || ("p" + Math.random().toString(36).slice(2, 9))),
+        goal:String(p.goal).slice(0, 200),
+        steps:p.steps.filter(function(st){ return st && typeof st.text === "string"; })
+          .slice(0, 50).map(function(st){
+            return { text:String(st.text).slice(0, 300), done:st.done === true };
+          }),
+        created:Number(p.created) || Date.now() };
+    }).filter(function(p){ return p.steps.length; });
+}
+function sanitizeSessions(list){
+  if(!Array.isArray(list)) return [];
+  return list.filter(function(s2){ return s2 && Array.isArray(s2.messages); })
+    .slice(0, 30).map(function(s2){
+      return { id:String(s2.id || newSessionId()),
+        title:String(s2.title || "Conversa").slice(0, 120),
+        created:Number(s2.created) || Date.now(),
+        updated:Number(s2.updated) || Date.now(),
+        messages:s2.messages.filter(function(m){
+            return m && (m.role === "user" || m.role === "bot") && typeof m.text === "string";
+          }).slice(-200).map(function(m){
+            return { role:m.role, text:m.text.slice(0, 20000), at:Number(m.at) || Date.now() };
+          }),
+        aiContext:(Array.isArray(s2.aiContext) ? s2.aiContext : [])
+          .filter(function(h){
+            return h && (h.role === "user" || h.role === "model") && typeof h.text === "string";
+          }).slice(-60).map(function(h){ return { role:h.role, text:h.text.slice(0, 20000) }; }) };
+    });
+}
+var reminders = sanitizeReminders(load(LS.reminders, []));
+var plans = sanitizePlans(load(LS.plans, []));
 
 
 /* ================= linguagem neutra e comportamento opcional =================
@@ -1000,7 +1074,6 @@ function persona(){
     brain:"claro, útil e direto, sem inventar nome, gênero, personagem ou história pessoal" +
       (behaviorText() ? "; instruções do usuário: " + behaviorText() : "") };
 }
-function personaLabel(){ return persona().label; }
 function personaLine(kind, x){
   var u = userSuffix(), name = assistantName();
   var lines = {
@@ -1189,12 +1262,61 @@ function recordMessage(role, text){
   persistHistory();
   renderHistoryDrawer();
 }
+/* Markdown mínimo e seguro para as respostas da IA: escapa tudo
+   primeiro e só então transforma **negrito**, listas, código etc.
+   Sem isso o chat mostrava os asteriscos crus (print do usuário). */
+function mdInline(t){
+  return t
+    .replace(/`([^`]+)`/g, "<code>$1</code>")
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,
+             '<a href="$2" target="_blank" rel="noopener">$1</a>')
+    .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+    .replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<em>$2</em>");
+}
+function renderMd(text){
+  var lines = esc(String(text == null ? "" : text)).split("\n");
+  var html = "", list = null, para = [], code = null;
+  function flushPara(){
+    if(para.length){ html += "<p>" + para.map(mdInline).join("<br>") + "</p>"; para = []; }
+  }
+  function flushList(){
+    if(list){ html += "</" + list + ">"; list = null; }
+  }
+  lines.forEach(function(line){
+    var fence = line.match(/^\s*```/);
+    if(code !== null){
+      if(fence){ html += "<pre><code>" + code.join("\n") + "</code></pre>"; code = null; }
+      else code.push(line);
+      return;
+    }
+    if(fence){ flushPara(); flushList(); code = []; return; }
+    var h = line.match(/^\s*#{1,4}\s+(.+)$/);
+    var ul = line.match(/^\s*[-•*]\s+(.+)$/);
+    var ol = line.match(/^\s*\d+[.)]\s+(.+)$/);
+    var quote = line.match(/^\s*&gt;\s?(.+)$/);
+    if(h){ flushPara(); flushList(); html += "<h4>" + mdInline(h[1]) + "</h4>"; }
+    else if(ul || ol){
+      flushPara();
+      var kind = ul ? "ul" : "ol";
+      if(list !== kind){ flushList(); html += "<" + kind + ">"; list = kind; }
+      html += "<li>" + mdInline((ul || ol)[1]) + "</li>";
+    }
+    else if(quote){ flushPara(); flushList(); html += "<blockquote>" + mdInline(quote[1]) + "</blockquote>"; }
+    else if(/^\s*(-{3,}|\*{3,})\s*$/.test(line)){ flushPara(); flushList(); }
+    else if(!line.trim()){ flushPara(); flushList(); }
+    else { flushList(); para.push(line.trim()); }
+  });
+  if(code !== null) html += "<pre><code>" + code.join("\n") + "</code></pre>";
+  flushPara(); flushList();
+  return html || "<p></p>";
+}
 function addMsg(role, text, link, opts){
   opts = opts || {};
   var div = document.createElement("div");
   div.className = "msg " + role;
   var who = role === "bot" ? assistantLabel() : role === "user" ? userLabel() : "sistema";
-  var html = '<span class="who">' + esc(who) + "</span>" + esc(text);
+  var html = '<span class="who">' + esc(who) + "</span>" +
+    (role === "user" ? esc(text) : '<div class="md">' + renderMd(text) + "</div>");
   var links = Array.isArray(link) ? link : (link ? [link] : []);
   links.forEach(function(l){
     if(l && l.url && /^https?:\/\//i.test(l.url))
@@ -2232,15 +2354,17 @@ function pumpReplies(){
     if(!replyTimer) replyTimer = setTimeout(function(){ replyTimer = null; pumpReplies(); }, gap);
   } else replyNextAt = 0;
 }
-(function replyWatch(){
-  requestAnimationFrame(replyWatch);
+/* Vigia de segurança da fila de respostas: intervalo leve em vez de
+   requestAnimationFrame a 60fps o tempo todo (bateria/CPU). */
+setInterval(function(){
+  if(document.hidden) return;
   if(replyQueue.length && performance.now() >= replyNextAt) pumpReplies();
   else if(workCount > 0 && !aiBusy && workMinUntil && performance.now() - workMinUntil > 9000){
     clearWork();
     if(currentState === "thinking" || currentState === "researching" || currentState === "executing")
       setState(restingState());
   }
-})();
+}, 500);
 
 /* ================= entrada de voz =================
    Dois modos de interação e três rotas de transcrição. O reconhecimento
@@ -2443,7 +2567,6 @@ function ensureMediaStream(){
         if(mediaStream === stream) mediaStream = null;
         addMsg("sys", "O microfone selecionado foi desconectado. Escolha outro nas Configurações ou use o padrão do sistema.", null, { record:false });
         refreshAudioDevices(false);
-piperCheckStored();
         if(continuous) setContinuous(false);
       });
     });
@@ -2951,7 +3074,7 @@ $("ideaSearch").addEventListener("input", renderIdeas);
 
 function addIdeaFromChat(text){
   var clean = text.trim().replace(/[.!]+$/,"");
-  if(!clean){ reply("Guardar o quê, "+settings.userName+"? Fala assim: “anota isso: …” e completa."); return; }
+  if(!clean){ reply("Guardar o quê" + userSuffix() + "? Fala assim: “anota isso: …” e completa."); return; }
   var title = clean.length > 60 ? clean.slice(0,57)+"…" : clean;
   ideas.unshift({ id:"i"+Date.now()+"-"+Math.random().toString(36).slice(2,7), title:title, body:clean.length>60?clean:"", example:false, created:Date.now() });
   persistIdeas(); renderIdeas();
@@ -2961,7 +3084,7 @@ function addIdeaFromChat(text){
 
 /* ================= local commands ================= */
 function helpText(){
-  return "Posso resolver bastante coisa, "+settings.userName+":\n" +
+  return "Posso resolver bastante coisa" + userSuffix() + ":\n" +
   "• Pesquisar e resumir com fontes — “pesquisa e resume…” (com IA) ou abrir a busca — “pesquisa…”\n" +
   "• Abrir sites — “abre o YouTube”, “abre o site exemplo.com”\n" +
   "• Memória sua — “anota isso: …”, “o que você lembra de mim?”, “esquece o item do…” (só guardo o que você mandar)\n" +
@@ -3033,14 +3156,14 @@ function tryLocalCommand(raw){
 
   /* memória: consultar / esquecer / apagar tudo (antes do "lembra que") */
   if(/(o que voce lembra|o que vc lembra|quais sao suas memorias|mostra sua memoria|lista sua memoria)/.test(t)){
-    if(!ideas.length){ reply("Minha memória está vazia, "+settings.userName+" — só guardo o que você mandar. Fala “anota isso: …” que eu guardo."); return true; }
+    if(!ideas.length){ reply("Minha memória está vazia" + userSuffix() + " — só guardo o que você mandar. Fala “anota isso: …” que eu guardo."); return true; }
     reply("O que você mandou eu guardar:\n" +
       ideas.slice(0,15).map(function(it,i){ return (i+1)+". "+it.title; }).join("\n") +
       "\nDá pra editar ou apagar na aba Memória.");
     return true;
   }
   if(/(apaga|apague|limpa|limpe|esquece|esqueca)\s+(toda\s+)?(a\s+)?memoria/.test(t)){
-    confirmAction("Apagar TODA a memória, "+settings.userName+"? Não tem volta.").then(function(ok){
+    confirmAction("Apagar TODA a memória" + userSuffix() + "? Não tem volta.").then(function(ok){
       if(ok){ ideas = []; persistIdeas(); renderIdeas();
         reply("Memória apagada por completo. Começamos do zero."); }
       else reply("Beleza, não apaguei nada.");
@@ -3056,8 +3179,8 @@ function tryLocalCommand(raw){
     if(fnd){
       ideas = ideas.filter(function(x){ return x.id !== fnd.id; });
       persistIdeas(); renderIdeas();
-      reply("Esquecido: “"+fnd.title+"”, "+settings.userName+".");
-    } else reply("Não achei nada na memória com “"+ndl+"”, "+settings.userName+".");
+      reply("Esquecido: “"+fnd.title+"”" + userSuffix() + ".");
+    } else reply("Não achei nada na memória com “"+ndl+"”" + userSuffix() + ".");
     return true;
   }
 
@@ -3065,13 +3188,13 @@ function tryLocalCommand(raw){
   if(/(quais|lista|listar|mostra|mostrar).*(lembretes)/.test(t)){
     reply(reminders.length
       ? "Seus lembretes ativos:\n" + reminders.map(function(r){ return "• "+fmtWhen(r.at)+" — "+r.text; }).join("\n")
-      : "Nenhum lembrete ativo, "+settings.userName+". Fala “me lembra de… em 30 minutos”.");
+      : "Nenhum lembrete ativo" + userSuffix() + ". Fala “me lembra de… em 30 minutos”.");
     return true;
   }
   if(/(cancela|apaga|remove).*(lembretes|todos os lembretes)/.test(t)){
     reminders.forEach(function(r){ if(reminderTimers[r.id]) clearTimeout(reminderTimers[r.id]); });
     reminders = []; persistReminders(); renderMemoryExtras();
-    reply("Todos os lembretes cancelados, "+settings.userName+".");
+    reply("Todos os lembretes cancelados" + userSuffix() + ".");
     return true;
   }
   m = raw.match(/^\s*(?:me\s+lembra|me\s+lembre|cria(?:r)?\s+(?:um\s+)?lembrete|lembrete)\s+(?:de\s+|para\s+)?(.+?)\s+(?:em\s+(\d+(?:[.,]\d+)?|um|uma|dois|duas|tr[eê]s|quatro|cinco|seis|sete|oito|nove|dez|quinze|vinte|trinta|quarenta|cinquenta|sessenta|noventa)\s*(segundos?|minutos?|horas?|seg|min|h)|(amanh[ãa]\s+)?(?:[àa]s?\s*)(\d{1,2})(?:[:h](\d{2})?)?h?)\s*[.!?]*$/i) ||
@@ -3119,7 +3242,7 @@ function tryLocalCommand(raw){
     var steps = m[1].split(/\s*;\s*/).filter(function(x){ return x.trim(); });
     if(steps.length){
       createPlan("Meu plano", steps);
-      reply("Plano criado com "+steps.length+" passos, "+settings.userName+". Toca num passo pra marcar como feito.");
+      reply("Plano criado com "+steps.length+" passos" + userSuffix() + ". Toca num passo pra marcar como feito.");
       return true;
     }
   }
@@ -3132,7 +3255,7 @@ function tryLocalCommand(raw){
     addIdeaFromChat(m[1]); return true;
   }
   if(/(quais|lista|listar|mostra|mostrar).*(ideias|anotacoes|notas)/.test(t) || t==="minhas ideias"){
-    if(!ideas.length){ reply("Minha memória está vazia, "+settings.userName+" — só guardo o que você mandar. Fala “anota isso: …” que eu guardo."); return true; }
+    if(!ideas.length){ reply("Minha memória está vazia" + userSuffix() + " — só guardo o que você mandar. Fala “anota isso: …” que eu guardo."); return true; }
     var lines = ideas.slice(0,12).map(function(it,i){ return (i+1)+". "+it.title; });
     reply("O que você mandou eu guardar:\n" + lines.join("\n") +
           (ideas.length>12 ? "\n…e mais "+(ideas.length-12)+" na área de ideias." : ""));
@@ -3148,9 +3271,9 @@ function tryLocalCommand(raw){
     if(found){
       ideas = ideas.filter(function(x){ return x.id !== found.id; });
       persistIdeas(); renderIdeas();
-      reply("Apagado da memória: “"+found.title+"”, "+settings.userName+".");
+      reply("Apagado da memória: “"+found.title+"”" + userSuffix() + ".");
     } else {
-      reply("Não achei nada na memória com “"+needle+"”, "+settings.userName+". Pede “o que você lembra de mim?” pra ver a lista.");
+      reply("Não achei nada na memória com “"+needle+"”" + userSuffix() + ". Pede “o que você lembra de mim?” pra ver a lista.");
     }
     return true;
   }
@@ -3227,7 +3350,7 @@ function tryLocalCommand(raw){
       reply(personaLine("calc", fmtNum(val)));
       return true;
     }catch(e){
-      reply("Não consegui montar essa conta, "+settings.userName+". Tenta assim: “quanto é 15% de 240” ou “calcula (12+8)*3”.");
+      reply("Não consegui montar essa conta" + userSuffix() + ". Tenta assim: “quanto é 15% de 240” ou “calcula (12+8)*3”.");
       return true;
     }
   }
@@ -3334,7 +3457,7 @@ function renderPlanCard(plan, container){
       var fresh = renderPlanCard(plan, null);
       box.replaceWith(fresh);
       if(plan.steps.every(function(x){ return x.done; }))
-        reply("Plano concluído, " + userSuffix() + ": “" + plan.goal + "”. Mandou bem!");
+        reply("Plano concluído" + userSuffix() + ": “" + plan.goal + "”. Mandou bem!");
     });
     var span = document.createElement("span");
     span.textContent = st.text;
@@ -3351,7 +3474,7 @@ function createPlan(goal, steps){
       .filter(function(st){ return st.text; }),
     created:Date.now() };
   plans.unshift(plan); persistPlans(); renderMemoryExtras();
-  var div = addMsg("bot", "Montei o plano, " + userSuffix() + ". Toca num passo pra marcar como feito:");
+  var div = addMsg("bot", "Montei o plano" + userSuffix() + ". Toca num passo pra marcar como feito:");
   renderPlanCard(plan, div);
   chatEl.scrollTop = chatEl.scrollHeight;
   return plan;
@@ -3391,7 +3514,7 @@ function renderMemoryExtras(){
     '<div class="empty">Nenhuma conversa com a IA ainda.</div>';
   chatHistory.forEach(function(h, idx){
     var div = document.createElement("div"); div.className = "mem-item";
-    div.innerHTML = '<span class="who">' + (h.role === "user" ? esc(settings.userName) : esc(assistantLabel())) +
+    div.innerHTML = '<span class="who">' + (h.role === "user" ? esc(userLabel()) : esc(assistantLabel())) +
       '</span><p>' + esc(h.text) + '</p><div class="ops">' +
       '<button type="button" class="btn small" data-op="edit">Editar</button>' +
       '<button type="button" class="btn small danger" data-op="del">Apagar</button></div>';
@@ -3537,7 +3660,7 @@ function finishMonitorSearch(data){
 }
 function monitorSearchText(data){
   if(!data.results.length)
-    return "Pesquisei “" + data.query + "”, " + settings.userName +
+    return "Pesquisei “" + data.query + "”" + userSuffix() +
       ", mas a fonte não retornou resultados diretos. Não inventei preço nem resultado. " +
       "Tenta detalhar mais o pedido ou pede pra abrir a busca em nova aba.";
   var lines = [];
@@ -3747,12 +3870,12 @@ function resolveSite(target){
 }
 function executeTool(name, args){
   args = args || {};
-  addMsg("sys", "Ferramenta: " + name, null, { record:false });
   var TOOL_LABEL = { search_web:"pesquisando na internet", open_site:"abrindo site",
     remember:"anotando na memória", forget:"mexendo na memória", list_memory:"consultando a memória",
     set_timer:"ligando o temporizador", set_reminder:"criando lembrete", list_reminders:"consultando lembretes",
     calculate:"fazendo a conta", play_music:"colocando música", current_datetime:"conferindo a hora",
     create_plan:"montando o plano" };
+  addMsg("sys", "Ferramenta: " + (TOOL_LABEL[name] || name), null, { record:false });
   beginWork(TOOL_LABEL[name] || "trabalhando", 700, name === "search_web" ? "researching" : "executing");
   var job;
   try{ job = executeToolInner(name, args); }
@@ -3980,12 +4103,21 @@ function systemPrompt(){
 }
 function fetchWithTimeout(url, opts, ms){
   opts = opts || {};
+  var external = opts.externalSignal || null;
+  delete opts.externalSignal;
   if(!window.AbortController) return fetch(url, opts);
   var ctrl = new AbortController();
   var timer = setTimeout(function(){ ctrl.abort(); }, ms || 60000);
+  function onExternalAbort(){ ctrl.abort(); }
+  if(external){
+    if(external.aborted) ctrl.abort();
+    else external.addEventListener("abort", onExternalAbort, { once:true });
+  }
   opts.signal = ctrl.signal;
-  return fetch(url, opts).then(function(res){ clearTimeout(timer); return res; },
-                               function(err){ clearTimeout(timer); throw err; });
+  function done(){ clearTimeout(timer);
+    if(external) external.removeEventListener("abort", onExternalAbort); }
+  return fetch(url, opts).then(function(res){ done(); return res; },
+                               function(err){ done(); throw err; });
 }
 function friendlyAIError(err){
   var msg = String(err && err.message || err || "");
@@ -4006,7 +4138,7 @@ function friendlyAIError(err){
       : "parece que este aparelho está sem internet ou a conexão caiu no meio";
   return msg;
 }
-function geminiRequest(model, contents){
+function geminiRequest(model, contents, signal){
   return fetchWithTimeout("https://generativelanguage.googleapis.com/v1beta/models/" +
                encodeURIComponent(model) + ":generateContent", {
     method:"POST",
@@ -4015,7 +4147,8 @@ function geminiRequest(model, contents){
       systemInstruction:{ parts:[{ text:systemPrompt() }] },
       contents:contents,
       tools:geminiTools()
-    })
+    }),
+    externalSignal:signal || null
   }, 60000).then(function(res){
     return res.json().catch(function(){ return null; }).then(function(data){
       if(!res.ok){
@@ -4057,7 +4190,7 @@ function adoptGeminiModel(model, previous){
   addMsg("sys", "O Google aposentou o modelo " + previous + " — troquei automaticamente para " +
          model + " e já salvei. Sua chave continua a mesma.");
 }
-function askGemini(userText){
+function askGemini(userText, signal){
   var model = (ai.geminiModel || GEMINI_DEFAULT_MODEL).trim().replace(/^models\//, "");
   if(GEMINI_RETIRED_MODELS[model]) model = GEMINI_DEFAULT_MODEL;
   var contents = chatHistory.slice(-12).map(function(h){
@@ -4065,7 +4198,7 @@ function askGemini(userText){
   });
   contents.push({ role:"user", parts:[{ text:userText }] });
   function requestWithFallback(){
-    return geminiRequest(model, contents).catch(function(err){
+    return geminiRequest(model, contents, signal).catch(function(err){
       if(!isModelUnavailable(err)) throw err;
       var candidates = [];
       [suggestedModel(err), GEMINI_DEFAULT_MODEL].forEach(function(c){
@@ -4075,7 +4208,7 @@ function askGemini(userText){
       var lastErr = err;
       function tryNext(i){
         if(i >= candidates.length) throw lastErr;
-        return geminiRequest(candidates[i], contents).then(function(out){
+        return geminiRequest(candidates[i], contents, signal).then(function(out){
           adoptGeminiModel(candidates[i], model);
           model = candidates[i];
           return out;
@@ -4091,7 +4224,7 @@ function askGemini(userText){
   function step(round){
     return requestWithFallback().then(function(out){
       if(!out.calls.length || round >= 6)
-        return out.text || "Pronto, " + userSuffix() + ".";
+        return out.text || "Pronto" + userSuffix() + ".";
       contents.push(out.content);
       var chain = Promise.resolve([]);
       out.calls.forEach(function(call){
@@ -4116,7 +4249,7 @@ function ollamaBase(){
   if(raw && !/^https?:\/\//i.test(raw)) raw = "http://" + raw;
   return validateEndpoint(raw, "Endereço do Ollama").replace(/\/api\/chat$/i, "");
 }
-function askOllama(userText){
+function askOllama(userText, signal){
   var base = ollamaBase();
   var messages = [{ role:"system", content:systemPrompt() }];
   chatHistory.slice(-12).forEach(function(h){
@@ -4129,7 +4262,8 @@ function askOllama(userText){
     return fetchWithTimeout(base + "/api/chat", ollamaFetchOpts({
       method:"POST",
       headers:{ "Content-Type":"application/json" },
-      body:JSON.stringify(body)
+      body:JSON.stringify(body),
+      externalSignal:signal || null
     }, base), 120000).then(function(res){
       if(res.status === 404)
         throw new Error("o modelo “" + ai.ollamaModel.trim() + "” não está instalado nesse Ollama. Baixa com: ollama pull " + ai.ollamaModel.trim());
@@ -4169,40 +4303,89 @@ function askOllama(userText){
   return step(0, true);
 }
 var aiBusy = false;
+var aiAbort = null;
+function showThinkingBubble(onCancel){
+  var div = document.createElement("div");
+  div.className = "msg bot thinking";
+  div.setAttribute("role", "status");
+  var label = document.createElement("span");
+  label.textContent = "Pensando";
+  var dots = document.createElement("span");
+  dots.className = "dots"; dots.setAttribute("aria-hidden", "true");
+  dots.innerHTML = "<i></i><i></i><i></i>";
+  var stop = document.createElement("button");
+  stop.type = "button"; stop.className = "text-btn"; stop.textContent = "Parar";
+  stop.setAttribute("aria-label", "Cancelar esta resposta");
+  stop.addEventListener("click", onCancel);
+  div.appendChild(label); div.appendChild(dots); div.appendChild(stop);
+  chatEl.appendChild(div);
+  chatEl.scrollTop = chatEl.scrollHeight;
+  return div;
+}
 function askAI(userText){
+  var order = decideBrainOrder();
+  if(!order.length){
+    /* Antes: ordem vazia caía no Ollama sem configurar e o erro
+       confundia. Agora a limitação é dita com clareza. */
+    clearWork();
+    reply(navigator.onLine === false
+      ? "Estou sem internet e sem um motor local pronto" + userSuffix() +
+        ". Comandos locais (conta, hora, lembrete, memória) continuam funcionando; " +
+        "para conversa offline, configura o Ollama nas Configurações."
+      : "Nenhum motor de IA está pronto agora" + userSuffix() +
+        ". Confere a chave do Gemini ou o Ollama nas Configurações.");
+    return;
+  }
   aiBusy = true;
   beginWork("processando", 900, "thinking");
   setState("thinking");
   setAssistantScene("thinking");
-  var order = decideBrainOrder();
+  var ctrl = window.AbortController ? new AbortController() : null;
+  aiAbort = ctrl;
+  var cancelled = false;
+  var bubble = showThinkingBubble(function(){
+    cancelled = true;
+    if(ctrl) ctrl.abort();
+  });
+  function finish(){
+    if(bubble && bubble.parentNode) bubble.parentNode.removeChild(bubble);
+    bubble = null;
+    if(aiAbort === ctrl) aiAbort = null;
+    aiBusy = false;
+    endWork();
+    if(currentState === "thinking") setState(restingState());
+    if(assistantScene === "thinking") setAssistantScene("idle");
+  }
   function attempt(i){
     var brain = order[i];
-    var job = brain==="gemini" ? askGemini(userText) : askOllama(userText);
-    return job.then(function(text){ return { text:text, brain:brain, fellBack:i>0 }; })
+    var job = brain === "gemini"
+      ? askGemini(userText, ctrl && ctrl.signal)
+      : askOllama(userText, ctrl && ctrl.signal);
+    return job.then(function(text){ return { text:text, brain:brain, fellBack:i > 0 }; })
       .catch(function(err){
-        if(i+1 < order.length) return attempt(i+1);
+        if(cancelled) throw err;
+        if(i + 1 < order.length) return attempt(i + 1);
         throw err;
       });
   }
   attempt(0).then(function(res){
     lastBrainUsed = res.brain;
-    aiBusy = false;
-    endWork();
+    finish();
     chatHistory.push({ role:"user", text:userText });
     chatHistory.push({ role:"model", text:res.text });
     persistHistory(); renderMemoryExtras();
-    if(currentState==="thinking") setState(restingState());
-    if(assistantScene==="thinking") setAssistantScene("idle");
     if(res.fellBack)
       addMsg("sys", res.brain === "ollama"
         ? "O motor online falhou; respondi com o Ollama local."
         : "O motor local falhou; respondi com o Gemini online.", null, { record:false });
     reply(res.text);
   }).catch(function(err){
-    aiBusy = false;
-    endWork();
-    if(currentState==="thinking") setState(restingState());
-    if(assistantScene==="thinking") setAssistantScene("idle");
+    finish();
+    if(cancelled){
+      addMsg("sys", "Pedido cancelado. Pode pedir de novo quando quiser.", null, { record:false });
+      scheduleListen(600);
+      return;
+    }
     reply(personaLine("error", friendlyAIError(err)));
   });
 }
@@ -4226,17 +4409,24 @@ function handleUser(text){
   var wantsWork = workLikeCommand(clean) || aiActive();
   if(wantsWork) beginWork("executando", parts.length > 1 ? 1500 : 1150, aiActive() ? "thinking" : "executing");
   if(parts.length > 1){
-    var allLocal = true;
-    parts.forEach(function(part){ if(!tryLocalCommand(part)) allLocal = false; });
-    if(allLocal) return;
-    if(aiActive() && !aiBusy){ askAI(clean); return; }
-    if(!aiActive()) reply(toneSay("unknown"));
+    /* Só a parte que o comando local não resolveu vai para a IA:
+       antes o pedido inteiro ia de novo e a ação local duplicava
+       (ex.: lembrete criado duas vezes). */
+    var pending = parts.filter(function(part){ return !tryLocalCommand(part); });
+    if(!pending.length) return;
+    if(aiActive() && aiBusy){
+      clearWork();
+      addMsg("sys", "Só um instante" + userSuffix() + " — ainda estou trabalhando no pedido anterior.");
+      return;
+    }
+    if(aiActive()){ askAI(pending.join(" e depois ")); return; }
+    reply(toneSay("unknown"));
     return;
   }
   if(tryLocalCommand(clean)) return;
   if(aiActive() && aiBusy){
     clearWork();
-    addMsg("sys","Só um instante, "+settings.userName+" — ainda estou trabalhando no pedido anterior.");
+    addMsg("sys", "Só um instante" + userSuffix() + " — ainda estou trabalhando no pedido anterior.");
     return;
   }
   if(aiActive()){ askAI(clean); return; }
@@ -4994,6 +5184,29 @@ $("saveSettingsBtn").addEventListener("click", function(){
   reply(ok ? "Ajustes salvos" + userSuffix() + "." :
              "Ajustes aplicados nesta sessão, mas o navegador não deixou salvar.");
 });
+/* Salvamento automático: nome, chave e modelo não se perdem se a
+   pessoa fechar a página sem caçar o botão Salvar. */
+(function autoSaveFields(){
+  var timer = null;
+  function later(fn){
+    if(timer) clearTimeout(timer);
+    timer = setTimeout(fn, 600);
+  }
+  [["setBotName","botName"],["setUserName","userName"],
+   ["setBehavior","behavior"],["setWelcome","welcome"]].forEach(function(pair){
+    $(pair[0]).addEventListener("input", function(){
+      var value = this.value.trim();
+      later(function(){
+        settings[pair[1]] = value;
+        saveSettings();
+        document.title = assistantName() ? assistantName() + " — Assistente Pessoal" : "Assistente Pessoal";
+      });
+    });
+  });
+  ["geminiKey","geminiModel","ollamaUrl","ollamaModel"].forEach(function(id){
+    $(id).addEventListener("input", function(){ later(function(){ persistAI(false); }); });
+  });
+})();
 $("voiceInputModeSelect").addEventListener("change", function(){ setVoiceInputMode(this.value); });
 $("transcriptionModeSelect").addEventListener("change", function(){
   settings.transcriptionMode = this.value;
@@ -5171,16 +5384,19 @@ $("importDataFile").addEventListener("change", function(){
           var key = ai.geminiKey;
           ai = Object.assign({}, ai, data.ai, { geminiKey:key });
         }
-        ideas = Array.isArray(data.ideas) ? data.ideas : [];
-        reminders = Array.isArray(data.reminders) ? data.reminders : [];
-        plans = Array.isArray(data.plans) ? data.plans : [];
+        ideas = sanitizeIdeas(data.ideas);
+        reminders = sanitizeReminders(data.reminders);
+        plans = sanitizePlans(data.plans);
         if(data.history && Array.isArray(data.history.sessions) && data.history.sessions.length){
-          sessions = data.history.sessions;
+          sessions = sanitizeSessions(data.history.sessions);
           activeSessionId = data.history.activeId || sessions[0].id;
           if(!sessions.some(function(s){ return s.id === activeSessionId; })) activeSessionId = sessions[0].id;
           chatHistory = activeSession().aiContext || [];
           activeSession().aiContext = chatHistory;
         }
+        Object.keys(reminderTimers).forEach(function(k){ clearTimeout(reminderTimers[k]); });
+        reminderTimers = {};
+        reminders.forEach(scheduleReminder);
         saveSettings();
         persistAI(true);
         persistIdeas(); persistReminders(); persistPlans(); persistHistory();
@@ -6098,6 +6314,15 @@ updatePullCmdHint();
 applySettingsToUI();
 applyTheme();
 refreshBrainUI();
+$("appVersion").textContent = "Assistente Pessoal · versão " + APP_VERSION;
+sessions = sanitizeSessions(sessions);
+if(!sessions.length){
+  sessions = [{ id:newSessionId(), title:"Nova conversa", created:Date.now(),
+                updated:Date.now(), messages:[], aiContext:[] }];
+}
+if(!sessions.some(function(s2){ return s2.id === activeSessionId; }))
+  activeSessionId = sessions[0].id;
+chatHistory = activeSession().aiContext;
 renderIdeas();
 renderMemoryExtras();
 renderHistoryDrawer();

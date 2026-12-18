@@ -16,6 +16,17 @@ Estados do núcleo:
 - offline;
 - aguardando confirmação e erro quando aplicável.
 
+## Menu único (☰)
+
+A tela principal mostra só a conversa, o núcleo, o campo de texto, o
+microfone e o botão de barrinhas (☰) no canto superior direito. Tudo
+o resto mora nesse menu, agrupado por assunto: nova conversa,
+histórico, tema claro/escuro, configurações (Assistente; Voz e
+microfone; Inteligência e modelos; Aparência; Memória, permissões e
+dados), memória, aplicativo (download para computador, núcleo
+flutuante, instalação) e ajuda/diagnóstico. Nas configurações, cada
+seção abre e fecha ao tocar no título.
+
 ## Primeira execução
 
 A configuração inicial é opcional e pode ser pulada. Ela reúne somente:

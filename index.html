@@ -48,8 +48,7 @@
       radial-gradient(900px 560px at 78% 28%,rgba(38,140,230,.14),transparent 62%),
       radial-gradient(700px 480px at 8% 4%,rgba(99,230,216,.06),transparent 58%),
       linear-gradient(180deg,var(--bg2),var(--bg) 420px);
-    --nav-reserve:92px;
-    padding-bottom:calc(var(--nav-reserve) + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
   }
   html[data-theme="light"] body{background:
     radial-gradient(900px 560px at 78% 24%,rgba(90,175,245,.22),transparent 62%),
@@ -60,7 +59,7 @@
   button,input,select{min-height:40px}
   a{color:var(--blue)}
   :focus-visible{outline:3px solid rgba(99,230,216,.85);outline-offset:2px;border-radius:8px}
-  .wrap{height:calc(100dvh - var(--nav-reserve) - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));max-width:1440px;margin:0 auto;padding:12px 16px 0;display:flex;flex-direction:column}
+  .wrap{height:calc(100dvh - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));max-width:1440px;margin:0 auto;padding:12px 16px;display:flex;flex-direction:column}
   .panel{background:var(--panel);border:1px solid var(--line-soft);border-radius:var(--radius);backdrop-filter:blur(14px)}
   .topbar{display:flex;align-items:center;justify-content:flex-end;gap:9px;margin-bottom:10px;flex:none}
   .icon-btn{width:44px;height:44px;border-radius:50%;border:1px solid var(--line-soft);background:transparent;color:var(--muted);display:grid;place-items:center;flex:none;text-decoration:none}
@@ -78,9 +77,6 @@
   .hero{flex:1;min-height:0;display:grid;gap:14px;grid-template-columns:minmax(400px,.95fr) minmax(480px,1.05fr);grid-template-areas:"chat core"}
   .chat-panel{grid-area:chat;min-width:0;display:flex;flex-direction:column;overflow:hidden;position:relative}
   .stage{grid-area:core;position:relative;min-width:0;min-height:0;overflow:visible}
-  .chat-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line-soft);flex:none}
-  .chat-head h2{margin:0;font-weight:550;letter-spacing:.16em;text-transform:uppercase;font-size:.82rem;color:var(--muted)}
-  .head-actions{display:flex;gap:7px}
   .text-btn{border:1px solid var(--line-soft);background:transparent;color:var(--muted);border-radius:999px;padding:7px 12px;font-size:.84rem;font-weight:550}
   .text-btn:hover{color:var(--ink);border-color:var(--line)}
   #chat{flex:1;min-height:0;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;scrollbar-width:thin}
@@ -98,7 +94,8 @@
   .plan-steps li{display:flex;gap:9px;align-items:flex-start}
   .plan-steps li.done span{text-decoration:line-through;opacity:.65}
   .plan-steps button{width:28px;height:28px;min-height:28px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--blue);flex:none}
-  .voice-mode-row{display:flex;align-items:center;gap:8px;padding:8px 14px 0;flex:none}
+  .voice-mode-row{display:flex;align-items:center;justify-content:flex-end;padding:0 14px;flex:none}
+  .voice-mode-row .voice-stop{margin:8px 0 2px}
   .segmented{display:inline-flex;border:1px solid var(--line-soft);border-radius:999px;padding:3px;background:rgba(90,160,230,.05)}
   .segmented button{border:0;background:transparent;color:var(--muted);border-radius:999px;padding:7px 12px;font-size:.84rem;font-weight:600;min-height:38px}
   .segmented button.active{background:rgba(79,195,255,.18);color:var(--ink);box-shadow:inset 0 0 0 1px rgba(79,195,255,.35)}
@@ -235,10 +232,39 @@
   .download-item h3{margin:0 0 2px;font-size:.96rem}
   .download-item p{margin:0;color:var(--muted);font-size:.84rem}
 
-  .bottom-nav{position:fixed;left:50%;transform:translateX(-50%);z-index:50;bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));display:flex;gap:4px;padding:6px;border-radius:999px;background:var(--panel2);border:1px solid var(--line-soft);box-shadow:0 14px 36px rgba(0,0,0,.28);backdrop-filter:blur(12px);width:min(620px,calc(100vw - 16px))}
-  .bottom-nav button{flex:1 1 0;min-width:0;border:0;background:transparent;color:var(--muted);border-radius:999px;padding:9px 8px;font-weight:600;font-size:.88rem;min-height:46px;display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap}
-  .bottom-nav button svg{width:18px;height:18px;flex:none}
-  .bottom-nav button.active{background:rgba(79,195,255,.16);color:var(--ink);box-shadow:inset 0 0 0 1px rgba(79,195,255,.35)}
+
+  /* menu único (☰): tudo mora aqui */
+  .menu-backdrop{position:fixed;inset:0;z-index:90;background:rgba(2,6,14,.55);backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .25s}
+  .menu-backdrop.show{opacity:1;pointer-events:auto}
+  .menu-drawer{position:fixed;top:0;right:0;z-index:95;height:100dvh;width:min(400px,92vw);background:var(--panel-solid);border-left:1px solid var(--line-soft);box-shadow:-24px 0 60px rgba(0,0,0,.4);transform:translateX(105%);visibility:hidden;transition:transform .28s ease,visibility 0s .28s;display:flex;flex-direction:column;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+  .menu-drawer.show{transform:translateX(0);visibility:visible;transition:transform .28s ease}
+  .menu-head{display:flex;align-items:center;justify-content:space-between;padding:16px 18px 8px;flex:none}
+  .menu-head h2{margin:0;font-size:1.15rem;font-weight:600}
+  .menu-scroll{overflow-y:auto;overscroll-behavior:contain;padding:4px 14px 22px;scrollbar-width:thin}
+  .menu-group{margin-top:16px}
+  .menu-group>h3{margin:0 6px 7px;font-size:.74rem;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--faint)}
+  .menu-item{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;background:transparent;border-radius:14px;padding:11px 10px;color:var(--ink);text-decoration:none;min-height:52px}
+  .menu-item:hover{background:rgba(90,160,230,.09)}
+  .menu-item .mi-icon{width:38px;height:38px;flex:none;border-radius:11px;display:grid;place-items:center;background:rgba(79,195,255,.1);color:var(--blue)}
+  .menu-item .mi-icon svg{width:20px;height:20px}
+  .menu-item .mi-text{flex:1;min-width:0}
+  .menu-item .mi-text b{display:block;font-size:.97rem;font-weight:600;line-height:1.25}
+  .menu-item .mi-text small{display:block;color:var(--muted);font-size:.82rem;line-height:1.35;margin-top:1px}
+  .menu-item .mi-chev{color:var(--faint);font-size:1.15rem;flex:none}
+  /* configurações em seções que abrem e fecham */
+  .settings-wrap{width:min(860px,100%);margin:0 auto;display:grid;gap:12px}
+  details.settings-sec{padding:0;overflow:hidden}
+  details.settings-sec>summary{list-style:none;cursor:pointer;padding:17px 20px;display:flex;align-items:center;gap:14px;min-height:56px}
+  details.settings-sec>summary::-webkit-details-marker{display:none}
+  details.settings-sec>summary .sec-text{flex:1;min-width:0}
+  details.settings-sec>summary h2{margin:0;font-size:1.06rem;font-weight:600}
+  details.settings-sec>summary p{margin:2px 0 0;color:var(--muted);font-size:.88rem;line-height:1.4}
+  details.settings-sec>summary .sec-chev{flex:none;width:30px;height:30px;border-radius:50%;border:1px solid var(--line-soft);display:grid;place-items:center;color:var(--muted);transition:transform .2s}
+  details.settings-sec>summary .sec-chev svg{width:16px;height:16px}
+  details.settings-sec[open]>summary .sec-chev{transform:rotate(180deg)}
+  details.settings-sec>.sec-body{padding:2px 20px 20px;border-top:1px solid var(--line-soft)}
+  details.settings-sec>.sec-body>:first-child{margin-top:14px}
+  @media (prefers-reduced-motion:reduce){.menu-drawer,.menu-backdrop,details.settings-sec>summary .sec-chev{transition:none}}
 
   .modal-backdrop{position:fixed;inset:0;z-index:100;background:rgba(2,6,14,.68);backdrop-filter:blur(8px);display:grid;place-items:center;padding:16px}
   .modal-backdrop[hidden]{display:none!important}
@@ -256,7 +282,6 @@
     .wrap{padding:10px 10px 0}
     .hero{grid-template-columns:1fr;grid-template-rows:minmax(210px,34%) minmax(0,1fr);grid-template-areas:"core" "chat";gap:10px}
     .grid{grid-template-columns:1fr}
-    .chat-head{padding:10px 14px}
     #chat{padding:12px}
     .msg{max-width:94%;font-size:.93rem}
     .voice-mode-row{padding:7px 10px 0}
@@ -274,10 +299,6 @@
     .capability-table th,.capability-table td{padding:8px 5px}
   }
   @media (max-width:560px){
-    body{--nav-reserve:86px}
-    .bottom-nav{padding:5px 4px;gap:2px}
-    .bottom-nav button{font-size:.72rem;padding:8px 2px;gap:4px}
-    .bottom-nav button svg{width:16px;height:16px}
     .hero{grid-template-rows:minmax(196px,32%) minmax(0,1fr)}
     .head-actions .text-btn{padding:7px 9px;font-size:.8rem}
     .segmented{max-width:100%}
@@ -295,34 +316,16 @@
 <body data-state="idle" data-scene="idle" data-view="chat">
 <div class="wrap">
   <div class="topbar">
-    <a class="icon-btn" href="assistente-windows.zip" download aria-label="Baixar aplicativo para computador" title="Baixar aplicativo para computador">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>
-    </a>
-    <button class="icon-btn" id="themeBtn" type="button" aria-label="Alternar tema claro e escuro" title="Tema claro/escuro">
-      <svg id="themeIconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
-      <svg id="themeIconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
-    </button>
-    <button class="icon-btn" id="gearBtn" type="button" aria-label="Abrir configurações" title="Configurações">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.51 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.23.6.86 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg>
+    <button class="icon-btn" id="menuBtn" type="button" aria-label="Abrir menu" aria-haspopup="true" aria-expanded="false" aria-controls="menuDrawer" title="Menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
     </button>
   </div>
 
   <section class="view" id="viewChat" aria-label="Conversar">
     <div class="hero">
       <section class="panel chat-panel" aria-label="Conversa">
-        <div class="chat-head">
-          <h2>Conversa</h2>
-          <div class="head-actions">
-            <button class="text-btn" id="historyBtn" type="button">Histórico</button>
-            <button class="text-btn" id="newChatBtn" type="button">Nova</button>
-          </div>
-        </div>
         <div id="chat" aria-live="polite"></div>
         <div class="voice-mode-row">
-          <div class="segmented" role="group" aria-label="Modo de microfone">
-            <button type="button" data-voice-input-mode="continuous">Contínuo</button>
-            <button type="button" data-voice-input-mode="push">Pressionar para falar</button>
-          </div>
           <button class="text-btn voice-stop" id="voiceStopBtn" type="button">Parar de escutar</button>
         </div>
         <form class="composer" id="composer">
@@ -354,7 +357,6 @@
         </div>
         <div class="stage-tools">
           <button class="text-btn" id="stopSpeechBtn" type="button">Parar fala</button>
-          <button class="text-btn" id="floatingCoreBtn" type="button" title="Abrir um núcleo pequeno sempre visível, quando o navegador permite">Núcleo flutuante</button>
         </div>
       </section>
     </div>
@@ -363,7 +365,7 @@
   <section class="view" id="viewIdeas" aria-label="Memória" hidden>
     <div class="view-head">
       <div><h2>Memória</h2><p>Somente o que você pediu para guardar: <b id="ideasPill">0</b> item(ns) neste aparelho.</p></div>
-      <button class="btn" type="button" data-goto="chat">Voltar</button>
+      <button class="btn" type="button" data-goto="chat">Voltar à conversa</button>
     </div>
     <div class="scroll-view">
       <div class="ideas-wrap">
@@ -390,7 +392,7 @@
         </section>
         <section class="panel card" aria-label="Contexto da conversa atual">
           <h2>Contexto da conversa atual</h2>
-          <p class="sub">Trechos usados para continuar o assunto com a IA. O histórico completo fica no botão Histórico da tela de conversa.</p>
+          <p class="sub">Trechos usados para continuar o assunto com a IA. O histórico completo fica no menu ☰, em Histórico.</p>
           <label class="check"><input type="checkbox" id="rememberChatToggle" /><span>Guardar histórico neste aparelho<small>Desligado, as conversas somem ao fechar a página.</small></span></label>
           <div id="historyList"></div>
           <div class="row" style="margin-top:10px"><button class="btn danger" type="button" id="wipeChatBtn">Apagar histórico</button></div>
@@ -401,90 +403,33 @@
 
   <section class="view" id="viewSettings" aria-label="Configurações" hidden>
     <div class="view-head">
-      <div><h2>Configurações</h2><p>Motor de IA, áudio, permissões, aplicativo e diagnóstico.</p></div>
-      <button class="btn" type="button" data-goto="chat">Fechar</button>
+      <div><h2>Configurações</h2><p>Tudo num lugar só, por assunto. Toque numa seção para abrir — o resto fica fechado.</p></div>
+      <button class="btn" type="button" data-goto="chat">Voltar à conversa</button>
     </div>
     <div class="scroll-view">
-      <div class="grid">
-        <section class="panel card" id="cerebro" aria-label="Cérebro de IA e modelos">
-          <h2>Cérebro de IA e modelos</h2>
-          <p class="sub">Comandos locais funcionam sem IA. O modo automático usa Gemini online e Ollama local conforme a conexão e a sua preferência.</p>
-          <div class="status-box" id="aiStatus">Verificando configuração…</div>
-          <p class="hint">Motor atual: <b id="brainPill">local</b></p>
-          <div class="mode-switch" role="group" aria-label="Modo de funcionamento">
-            <button type="button" data-mode="none">Só local</button>
-            <button type="button" data-mode="auto">Automático</button>
-            <button type="button" data-mode="gemini">Gemini online</button>
-            <button type="button" data-mode="ollama">Ollama local</button>
+      <div class="settings-wrap">
+        <details class="panel settings-sec" id="secAssistente" open>
+          <summary><span class="sec-text"><h2>Assistente</h2><p>Nome dela, como chamar você e o jeito de responder. Tudo opcional — sem nome, ela não inventa um.</p></span><span class="sec-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></summary>
+          <div class="sec-body">
+          <label class="f"><span>Nome do assistente (opcional)</span><input id="setBotName" type="text" maxlength="32" placeholder="Deixe vazio para não usar nome" /></label>
+          <label class="f"><span>Como chamar você (opcional)</span><input id="setUserName" type="text" maxlength="32" placeholder="Deixe vazio para não usar nome" /></label>
+          <label class="f"><span>Instruções de comportamento (opcional)</span><textarea id="setBehavior" maxlength="600" placeholder="Ex.: respostas curtas, diretas e com humor leve."></textarea></label>
+          <label class="f"><span>Mensagem inicial (opcional)</span><input id="setWelcome" type="text" maxlength="180" placeholder="Vazia usa uma saudação simples" /></label>
+          <div class="row">
+            <button class="btn primary" type="button" id="saveSettingsBtn">Salvar ajustes</button>
+            <button class="btn" type="button" id="rerunSetupBtn">Reabrir configuração inicial</button>
           </div>
-          <label class="check"><input type="checkbox" id="autoReturnOnlineToggle" /><span>Voltar ao Gemini quando a internet retornar<small>No modo automático. Desligado, continua no Ollama depois de uma queda e só usa Gemini se o local falhar.</small></span></label>
+        </div>
+        </details>
 
-          <div id="geminiBox" hidden>
-            <h3>Gemini</h3>
-            <label class="f"><span>Sua chave do Google Gemini</span><input id="geminiKey" type="password" autocomplete="off" placeholder="Cole a chave aqui" /></label>
-            <label class="check"><input type="checkbox" id="storeApiKeyToggle" /><span>Guardar a chave neste aparelho<small>Desligado, ela fica só na memória desta sessão e some ao fechar. Nunca existe chave embutida na página.</small></span></label>
-            <label class="f"><span>Modelo</span><input id="geminiModel" type="text" value="gemini-3.5-flash-lite" /></label>
-            <label class="f"><span>Modelos disponíveis para a chave</span><select id="geminiModelSelect"><option value="">Teste a conexão para listar</option></select></label>
-            <div class="row">
-              <button class="btn" type="button" id="toggleKeyBtn">Mostrar chave</button>
-              <button class="btn" type="button" id="clearKeyBtn">Apagar chave</button>
-              <button class="btn primary" type="button" id="testGeminiBtn">Testar e listar modelos</button>
-            </div>
-            <ol class="steps">
-              <li>Abra o <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>.</li>
-              <li>Crie uma chave de API e copie o valor completo.</li>
-              <li>Cole acima e teste. A chave é enviada somente ao Google, nas chamadas que você iniciar.</li>
-            </ol>
+        <details class="panel settings-sec" id="secVoz">
+          <summary><span class="sec-text"><h2>Voz e microfone</h2><p>Como ela escuta e como ela fala — inclusive a voz feminina baixável e os ajustes de velocidade e tom.</p></span><span class="sec-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></summary>
+          <div class="sec-body">
+          <p class="hint" style="margin:0 0 12px">Reconhecimento de fala: <b id="voicePill">verificando…</b></p>
+          <div class="segmented" role="group" aria-label="Modo de microfone" style="margin-bottom:14px">
+            <button type="button" data-voice-input-mode="continuous">Contínuo</button>
+            <button type="button" data-voice-input-mode="push">Pressionar para falar</button>
           </div>
-
-          <div id="ollamaBox" hidden>
-            <h3>Ollama local</h3>
-            <p class="hint">Atenção: o botão “Baixar modelo” mais abaixo <b>não instala o Ollama</b>. Ele só pede o download do modelo para um Ollama <b>já instalado e aberto</b> neste computador. Se o Ollama ainda não está instalado, baixe primeiro o programa:</p>
-            <div class="row" style="margin-top:10px">
-              <a class="btn primary" href="https://ollama.com/download/OllamaSetup.exe" target="_blank" rel="noopener">Baixar o Ollama para Windows (site oficial)</a>
-            </div>
-            <ol class="steps">
-              <li>Execute o instalador baixado e abra o Ollama (ele fica no ícone perto do relógio do Windows).</li>
-              <li>Volte aqui e clique em “Verificar Ollama e modelos”.</li>
-              <li>Se aparecer “não alcancei o Ollama” mesmo com ele aberto, o navegador está bloqueando a conversa com ele: no Windows, crie a variável de ambiente <span style="font-family:var(--mono)">OLLAMA_ORIGINS</span> com o valor <span style="font-family:var(--mono)" id="ollamaOriginHint">a origem desta página</span>, feche o Ollama pelo ícone e abra de novo (esse valor é o do seu site no GitHub; se abrir a página de outro endereço, use a origem dele). Não use <span style="font-family:var(--mono)">*</span> nem abra a porta no roteador.</li>
-              <li>Com a verificação respondendo, baixe o modelo abaixo — ou copie o comando e cole no PowerShell, que funciona mesmo com o bloqueio do navegador.</li>
-            </ol>
-            <label class="f"><span>Endereço do Ollama</span><input id="ollamaUrl" type="url" value="http://localhost:11434" /></label>
-            <label class="f"><span>Modelo padrão</span><input id="ollamaModel" type="text" value="qwen3:4b" placeholder="ex.: qwen3:4b" /></label>
-            <div class="row">
-              <button class="btn primary" type="button" id="testOllamaBtn">Verificar Ollama e modelos</button>
-              <button class="btn" type="button" id="refreshOllamaBtn">Atualizar lista</button>
-            </div>
-            <div class="status-box" id="ollamaStatus" style="margin-top:12px">Modelos ainda não consultados nesta sessão.</div>
-            <div class="model-list" id="ollamaModelList"></div>
-            <h3>Baixar modelo (com o Ollama já aberto)</h3>
-            <label class="f"><span>Sugestões</span>
-              <select id="ollamaPullSelect">
-                <option value="">Escolher uma sugestão…</option>
-                <option value="qwen3:4b">qwen3:4b — equilíbrio para conversa e ferramentas</option>
-                <option value="llama3.2:3b">llama3.2:3b — leve</option>
-                <option value="gemma3:4b">gemma3:4b — multimodal, conforme suporte local</option>
-                <option value="qwen3:8b">qwen3:8b — mais capaz, exige mais memória</option>
-              </select>
-            </label>
-            <label class="f"><span>Nome exato no Ollama</span><input id="ollamaPullName" type="text" value="qwen3:4b" placeholder="ex.: qwen3:4b" /></label>
-            <div class="row" id="ollamaPullRow">
-              <button class="btn primary" type="button" id="pullOllamaBtn">Baixar modelo com minha autorização</button>
-              <button class="btn" type="button" id="copyPullCmdBtn">Copiar comando p/ PowerShell</button>
-              <button class="btn danger" type="button" id="cancelPullBtn" hidden>Cancelar download</button>
-            </div>
-            <p class="hint">Comando equivalente no PowerShell: <span style="font-family:var(--mono)" id="ollamaPullCmd">ollama pull qwen3:4b</span></p>
-            <div id="ollamaPullProgress" hidden>
-              <progress id="ollamaPullBar" max="100" value="0"></progress>
-              <p class="hint" id="ollamaPullText">Preparando…</p>
-            </div>
-            <p class="hint">Nenhum modelo é baixado automaticamente: o download só começa depois da sua confirmação aqui mesmo, nesta tela.</p>
-          </div>
-        </section>
-
-        <section class="panel card" id="audioSettings" aria-label="Voz e microfone">
-          <h2>Voz e microfone</h2>
-          <p class="sub">Reconhecimento: <b id="voicePill">verificando…</b></p>
           <label class="f"><span>Modo de entrada</span>
             <select id="voiceInputModeSelect">
               <option value="continuous">Contínuo — escuta, responde e volta a escutar</option>
@@ -561,15 +506,94 @@
             <button class="btn" type="button" id="testOutputBtn">Testar saída de áudio</button>
             <button class="btn" type="button" id="stopVoiceSettingsBtn">Parar fala</button>
           </div>
-        </section>
+        </div>
+        </details>
 
-        <section class="panel card" aria-label="Identidade e comportamento">
-          <h2>Identidade e comportamento</h2>
-          <p class="sub">Tudo opcional. Sem nome definido, o assistente não inventa um.</p>
-          <label class="f"><span>Nome do assistente (opcional)</span><input id="setBotName" type="text" maxlength="32" placeholder="Deixe vazio para não usar nome" /></label>
-          <label class="f"><span>Como chamar você (opcional)</span><input id="setUserName" type="text" maxlength="32" placeholder="Deixe vazio para não usar nome" /></label>
-          <label class="f"><span>Instruções de comportamento (opcional)</span><textarea id="setBehavior" maxlength="600" placeholder="Ex.: respostas curtas, diretas e com humor leve."></textarea></label>
-          <label class="f"><span>Mensagem inicial (opcional)</span><input id="setWelcome" type="text" maxlength="180" placeholder="Vazia usa uma saudação simples" /></label>
+        <details class="panel settings-sec" id="secInteligencia">
+          <summary><span class="sec-text"><h2>Inteligência e modelos</h2><p>Como ela pensa: online pelo Gemini, no seu computador pelo Ollama, ou só comandos locais sem IA.</p></span><span class="sec-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></summary>
+          <div class="sec-body">
+          <div class="status-box" id="aiStatus">Verificando configuração…</div>
+          <p class="hint">Motor atual: <b id="brainPill">local</b></p>
+          <div class="mode-switch" role="group" aria-label="Modo de funcionamento">
+            <button type="button" data-mode="none">Só local</button>
+            <button type="button" data-mode="auto">Automático</button>
+            <button type="button" data-mode="gemini">Gemini online</button>
+            <button type="button" data-mode="ollama">Ollama local</button>
+          </div>
+          <label class="check"><input type="checkbox" id="autoReturnOnlineToggle" /><span>Voltar ao Gemini quando a internet retornar<small>No modo automático. Desligado, continua no Ollama depois de uma queda e só usa Gemini se o local falhar.</small></span></label>
+
+          <div id="geminiBox" hidden>
+            <h3>Gemini</h3>
+            <label class="f"><span>Sua chave do Google Gemini</span><input id="geminiKey" type="password" autocomplete="off" placeholder="Cole a chave aqui" /></label>
+            <label class="check"><input type="checkbox" id="storeApiKeyToggle" /><span>Guardar a chave neste aparelho<small>Desligado, ela fica só na memória desta sessão e some ao fechar. Nunca existe chave embutida na página.</small></span></label>
+            <label class="f"><span>Modelo</span><input id="geminiModel" type="text" value="gemini-3.5-flash-lite" /></label>
+            <label class="f"><span>Modelos disponíveis para a chave</span><select id="geminiModelSelect"><option value="">Teste a conexão para listar</option></select></label>
+            <div class="row">
+              <button class="btn" type="button" id="toggleKeyBtn">Mostrar chave</button>
+              <button class="btn" type="button" id="clearKeyBtn">Apagar chave</button>
+              <button class="btn primary" type="button" id="testGeminiBtn">Testar e listar modelos</button>
+            </div>
+            <ol class="steps">
+              <li>Abra o <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>.</li>
+              <li>Crie uma chave de API e copie o valor completo.</li>
+              <li>Cole acima e teste. A chave é enviada somente ao Google, nas chamadas que você iniciar.</li>
+            </ol>
+          </div>
+
+          <div id="ollamaBox" hidden>
+            <h3>Ollama local</h3>
+            <p class="hint">Atenção: o botão “Baixar modelo” mais abaixo <b>não instala o Ollama</b>. Ele só pede o download do modelo para um Ollama <b>já instalado e aberto</b> neste computador. Se o Ollama ainda não está instalado, baixe primeiro o programa:</p>
+            <div class="row" style="margin-top:10px">
+              <a class="btn primary" href="https://ollama.com/download/OllamaSetup.exe" target="_blank" rel="noopener">Baixar o Ollama para Windows (site oficial)</a>
+            </div>
+            <ol class="steps">
+              <li>Execute o instalador baixado e abra o Ollama (ele fica no ícone perto do relógio do Windows).</li>
+              <li>Volte aqui e clique em “Verificar Ollama e modelos”.</li>
+              <li>Se aparecer “não alcancei o Ollama” mesmo com ele aberto, o navegador está bloqueando a conversa com ele: no Windows, crie a variável de ambiente <span style="font-family:var(--mono)">OLLAMA_ORIGINS</span> com o valor <span style="font-family:var(--mono)" id="ollamaOriginHint">a origem desta página</span>, feche o Ollama pelo ícone e abra de novo (esse valor é o do seu site no GitHub; se abrir a página de outro endereço, use a origem dele). Não use <span style="font-family:var(--mono)">*</span> nem abra a porta no roteador.</li>
+              <li>Com a verificação respondendo, baixe o modelo abaixo — ou copie o comando e cole no PowerShell, que funciona mesmo com o bloqueio do navegador.</li>
+            </ol>
+            <label class="f"><span>Endereço do Ollama</span><input id="ollamaUrl" type="url" value="http://localhost:11434" /></label>
+            <label class="f"><span>Modelo padrão</span><input id="ollamaModel" type="text" value="qwen3:4b" placeholder="ex.: qwen3:4b" /></label>
+            <div class="row">
+              <button class="btn primary" type="button" id="testOllamaBtn">Verificar Ollama e modelos</button>
+              <button class="btn" type="button" id="refreshOllamaBtn">Atualizar lista</button>
+            </div>
+            <div class="status-box" id="ollamaStatus" style="margin-top:12px">Modelos ainda não consultados nesta sessão.</div>
+            <div class="model-list" id="ollamaModelList"></div>
+            <h3>Baixar modelo (com o Ollama já aberto)</h3>
+            <label class="f"><span>Sugestões</span>
+              <select id="ollamaPullSelect">
+                <option value="">Escolher uma sugestão…</option>
+                <option value="qwen3:4b">qwen3:4b — equilíbrio para conversa e ferramentas</option>
+                <option value="llama3.2:3b">llama3.2:3b — leve</option>
+                <option value="gemma3:4b">gemma3:4b — multimodal, conforme suporte local</option>
+                <option value="qwen3:8b">qwen3:8b — mais capaz, exige mais memória</option>
+              </select>
+            </label>
+            <label class="f"><span>Nome exato no Ollama</span><input id="ollamaPullName" type="text" value="qwen3:4b" placeholder="ex.: qwen3:4b" /></label>
+            <div class="row" id="ollamaPullRow">
+              <button class="btn primary" type="button" id="pullOllamaBtn">Baixar modelo com minha autorização</button>
+              <button class="btn" type="button" id="copyPullCmdBtn">Copiar comando p/ PowerShell</button>
+              <button class="btn danger" type="button" id="cancelPullBtn" hidden>Cancelar download</button>
+            </div>
+            <p class="hint">Comando equivalente no PowerShell: <span style="font-family:var(--mono)" id="ollamaPullCmd">ollama pull qwen3:4b</span></p>
+            <div id="ollamaPullProgress" hidden>
+              <progress id="ollamaPullBar" max="100" value="0"></progress>
+              <p class="hint" id="ollamaPullText">Preparando…</p>
+            </div>
+            <p class="hint">Nenhum modelo é baixado automaticamente: o download só começa depois da sua confirmação aqui mesmo, nesta tela.</p>
+          </div>
+        </div>
+        </details>
+
+        <details class="panel settings-sec" id="secAparencia">
+          <summary><span class="sec-text"><h2>Aparência</h2><p>Tema claro ou escuro da tela inteira.</p></span><span class="sec-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></summary>
+          <div class="sec-body">
+          <div class="segmented" role="group" aria-label="Tema" style="margin-bottom:14px">
+            <button type="button" data-theme-choice="auto">Automático</button>
+            <button type="button" data-theme-choice="light">Claro</button>
+            <button type="button" data-theme-choice="dark">Escuro</button>
+          </div>
           <label class="f"><span>Tema</span>
             <select id="themeSelect">
               <option value="auto">Automático</option>
@@ -577,15 +601,13 @@
               <option value="dark">Escuro</option>
             </select>
           </label>
-          <div class="row">
-            <button class="btn primary" type="button" id="saveSettingsBtn">Salvar ajustes</button>
-            <button class="btn" type="button" id="rerunSetupBtn">Reabrir configuração inicial</button>
+          <p class="hint">Automático segue o tema do aparelho. O menu ☰ também tem um atalho para trocar entre claro e escuro.</p>
           </div>
-        </section>
+        </details>
 
-        <section class="panel card" aria-label="Permissões e privacidade">
-          <h2>Permissões e privacidade</h2>
-          <p class="sub">Ferramentas da IA respeitam estas escolhas. Guardar ou apagar memória sempre pede confirmação.</p>
+        <details class="panel settings-sec" id="secMemoriaDados">
+          <summary><span class="sec-text"><h2>Memória, permissões e dados</h2><p>O que ela pode fazer por você e os dados guardados neste aparelho (exportar, importar, apagar).</p></span><span class="sec-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></summary>
+          <div class="sec-body">
           <label class="check"><input type="checkbox" id="permSearchToggle" /><span>Pesquisar na internet<small>Envia o termo pesquisado ao Gemini ou às fontes públicas escolhidas pela página.</small></span></label>
           <label class="check"><input type="checkbox" id="permOpenSitesToggle" /><span>Abrir sites<small>Endereços desconhecidos pedidos pela IA ainda pedem confirmação.</small></span></label>
           <label class="check"><input type="checkbox" id="permTasksToggle" /><span>Criar lembretes, temporizadores e planos<small>Ficam salvos somente neste aparelho.</small></span></label>
@@ -598,10 +620,12 @@
           </div>
           <p class="hint">A exportação inclui ajustes sem chave, memória, lembretes, planos e histórico. Importar substitui os dados locais após confirmação.</p>
           <div class="row" style="margin-top:12px"><button class="btn danger" type="button" id="clearAllDataBtn">Apagar todos os dados locais</button></div>
-        </section>
+        </div>
+        </details>
 
-        <section class="panel card" aria-label="Aplicativo e downloads">
-          <h2>Aplicativo e downloads</h2>
+        <details class="panel settings-sec" id="secAplicativo">
+          <summary><span class="sec-text"><h2>Aplicativo e downloads</h2><p>Versão para computador, núcleo flutuante, instalação e arquivos do projeto.</p></span><span class="sec-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></summary>
+          <div class="sec-body">
           <div class="download-grid">
             <div class="download-item">
               <div><h3>Windows portátil</h3><p>Janela completa, núcleo flutuante sempre visível, atalhos opcionais e início com o Windows sob autorização.</p></div>
@@ -629,11 +653,12 @@
             </div>
           </div>
           <p class="hint" id="downloadStatus"></p>
-        </section>
+        </div>
+        </details>
 
-        <section class="panel card" aria-label="Diagnóstico e testes de estado">
-          <h2>Diagnóstico</h2>
-          <p class="sub">Testes locais não enviam dados e não baixam modelos. Conexões externas são testadas somente nos botões próprios.</p>
+        <details class="panel settings-sec" id="secDiagnostico">
+          <summary><span class="sec-text"><h2>Diagnóstico</h2><p>Testes do núcleo e das funções. Não envia nada e não baixa modelos.</p></span><span class="sec-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></summary>
+          <div class="sec-body">
           <div class="state-test-grid" role="group" aria-label="Testar estados do núcleo">
             <button class="btn small" type="button" data-state-test="idle">Espera</button>
             <button class="btn small" type="button" data-state-test="listening">Ouvindo</button>
@@ -649,7 +674,8 @@
             <button class="btn" type="button" id="stopStateTestBtn">Parar teste de estado</button>
           </div>
           <div class="diagnostic-list" id="diagnosticList"></div>
-        </section>
+        </div>
+        </details>
       </div>
     </div>
   </section>
@@ -657,7 +683,7 @@
   <section class="view" id="viewHelp" aria-label="Ajuda" hidden>
     <div class="view-head">
       <div><h2>Ajuda</h2><p>Comandos, capacidades e limites de cada ambiente.</p></div>
-      <button class="btn" type="button" data-goto="chat">Voltar</button>
+      <button class="btn" type="button" data-goto="chat">Voltar à conversa</button>
     </div>
     <div class="scroll-view">
       <div class="help-wrap">
@@ -693,16 +719,55 @@
   </section>
 </div>
 
-<nav class="bottom-nav" aria-label="Áreas do assistente">
-  <button type="button" data-view="chat" class="active" aria-current="page">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5z"/></svg>Conversar</button>
-  <button type="button" data-view="ideas">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.4 1 2.3h6c0-.9.4-1.8 1-2.3A7 7 0 0 0 12 2z"/></svg>Memória</button>
-  <button type="button" data-view="help">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></svg>Ajuda</button>
-  <button type="button" data-view="settings">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.51 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.23.6.86 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg>Config.</button>
-</nav>
+<div class="menu-backdrop" id="menuBackdrop"></div>
+<aside class="menu-drawer" id="menuDrawer" aria-label="Menu" aria-hidden="true">
+  <div class="menu-head">
+    <h2>Menu</h2>
+    <button class="icon-btn" id="menuCloseBtn" type="button" aria-label="Fechar menu" title="Fechar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
+    </button>
+  </div>
+  <div class="menu-scroll">
+    <div class="menu-group">
+      <h3>Conversa</h3>
+      <button class="menu-item" type="button" id="newChatBtn"><span class="mi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span class="mi-text"><b>Nova conversa</b><small>Começar do zero, sem apagar o histórico</small></span><span class="mi-chev" aria-hidden="true">›</span></button>
+      <button class="menu-item" type="button" id="historyBtn"><span class="mi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg></span><span class="mi-text"><b>Histórico</b><small>Conversas anteriores guardadas neste aparelho</small></span><span class="mi-chev" aria-hidden="true">›</span></button>
+      <button class="menu-item" type="button" id="themeBtn" aria-label="Alternar tema claro e escuro">
+        <span class="mi-icon">
+          <svg id="themeIconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+          <svg id="themeIconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        </span>
+        <span class="mi-text"><b id="themeBtnLabel">Tema</b><small>Toque para trocar entre claro e escuro</small></span>
+      </button>
+    </div>
+    <div class="menu-group">
+      <h3>Configurações</h3>
+      <button class="menu-item" type="button" data-open-section="secAssistente"><span class="mi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg></span><span class="mi-text"><b>Assistente</b><small>Nome dela, como chamar você, jeito de responder</small></span><span class="mi-chev" aria-hidden="true">›</span></button>
+      <button class="menu-item" type="button" data-open-section="secVoz"><span class="mi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 19v3"/></svg></span><span class="mi-text"><b>Voz e microfone</b><small>Modo contínuo ou pressionar, voz feminina, velocidade e tom</small></span><span class="mi-chev" aria-hidden="true">›</span></button>
+      <button class="menu-item" type="button" data-open-section="secInteligencia"><span class="mi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z"/><path d="M19 15l.8 2 2 .8-2 .8L19 20.6l-.8-2-2-.8 2-.8z"/></svg></span><span class="mi-text"><b>Inteligência e modelos</b><small>Gemini online, Ollama no seu PC ou só comandos locais</small></span><span class="mi-chev" aria-hidden="true">›</span></button>
+      <button class="menu-item" type="button" data-open-section="secAparencia"><span class="mi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/></svg></span><span class="mi-text"><b>Aparência</b><small>Tema claro, escuro ou automático</small></span><span class="mi-chev" aria-hidden="true">›</span></button>
+      <button class="menu-item" type="button" data-open-section="secMemoriaDados"><span class="mi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></span><span class="mi-text"><b>Memória, permissões e dados</b><small>O que ela pode fazer; exportar ou apagar dados</small></span><span class="mi-chev" aria-hidden="true">›</span></button>
+    </div>
+    <div class="menu-group">
+      <h3>Memória</h3>
+      <button class="menu-item" type="button" data-open-view="ideas"><span class="mi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.4 1 2.3h6c0-.9.4-1.8 1-2.3A7 7 0 0 0 12 2z"/></svg></span><span class="mi-text"><b>O que ela lembra</b><small>Itens guardados, lembretes e planos</small></span><span class="mi-chev" aria-hidden="true">›</span></button>
+    </div>
+    <div class="menu-group">
+      <h3>Aplicativo</h3>
+      <a class="menu-item" href="assistente-windows.zip" download>
+        <span class="mi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg></span>
+        <span class="mi-text"><b>Baixar para computador</b><small>Versão Windows com janela completa e núcleo flutuante</small></span>
+      </a>
+      <button class="menu-item" type="button" id="floatingCoreBtn"><span class="mi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="8.5" stroke-dasharray="3 4"/></svg></span><span class="mi-text"><b>Núcleo flutuante</b><small>Núcleo pequeno sempre visível, quando o navegador permite</small></span><span class="mi-chev" aria-hidden="true">›</span></button>
+      <button class="menu-item" type="button" data-open-section="secAplicativo"><span class="mi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span><span class="mi-text"><b>Instalar e outros downloads</b><small>Instalar como aplicativo, documentação e backup</small></span><span class="mi-chev" aria-hidden="true">›</span></button>
+    </div>
+    <div class="menu-group">
+      <h3>Ajuda</h3>
+      <button class="menu-item" type="button" data-open-view="help"><span class="mi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></svg></span><span class="mi-text"><b>Como usar</b><small>O que pedir e o que funciona online e offline</small></span><span class="mi-chev" aria-hidden="true">›</span></button>
+      <button class="menu-item" type="button" data-open-section="secDiagnostico"><span class="mi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13h4l2-6 4 12 2-6h4"/></svg></span><span class="mi-text"><b>Diagnóstico</b><small>Testar o núcleo e as funções</small></span><span class="mi-chev" aria-hidden="true">›</span></button>
+    </div>
+  </div>
+</aside>
 
 <div class="modal-backdrop" id="setupBackdrop" hidden>
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="setupTitle">
@@ -1246,11 +1311,17 @@ function welcomeText(){
     : "Olá" + userSuffix() + ". Como posso ajudar?";
 }
 $("historyBtn").addEventListener("click", function(){
+  closeMenu();
+  showView("chat");
   renderHistoryDrawer();
   $("historyDrawer").hidden = false;
 });
 $("historyCloseBtn").addEventListener("click", function(){ $("historyDrawer").hidden = true; });
-$("newChatBtn").addEventListener("click", newConversation);
+$("newChatBtn").addEventListener("click", function(){
+  closeMenu();
+  showView("chat");
+  newConversation();
+});
 
 /* ================= speech synthesis ================= */
 var voices = [];
@@ -5213,7 +5284,7 @@ function openFloatingCore(){
     addMsg("sys", "Não consegui abrir o núcleo flutuante: " + friendlyAIError(err), null, { record:false });
   });
 }
-$("floatingCoreBtn").addEventListener("click", openFloatingCore);
+$("floatingCoreBtn").addEventListener("click", function(){ closeMenu(); openFloatingCore(); });
 $("floatingCoreSettingsBtn").addEventListener("click", openFloatingCore);
 
 /* Configuração inicial */
@@ -5918,6 +5989,12 @@ function applyTheme(){
   $("themeIconSun").hidden = t !== "dark";
   $("themeIconMoon").hidden = t !== "light";
   $("themeBtn").title = t === "dark" ? "Mudar para tema claro" : "Mudar para tema escuro";
+  $("themeBtnLabel").textContent = t === "dark" ? "Tema escuro" : "Tema claro";
+  document.querySelectorAll("[data-theme-choice]").forEach(function(b){
+    var active = b.dataset.themeChoice === (settings.theme || "auto");
+    b.classList.toggle("active", active);
+    b.setAttribute("aria-pressed", active ? "true" : "false");
+  });
   var sel = $("themeSelect"); if(sel) sel.value = settings.theme || "auto";
   var meta = document.querySelector('meta[name="theme-color"]');
   if(meta) meta.setAttribute("content", t === "light" ? "#eaf2fd" : "#070b14");
@@ -5933,35 +6010,75 @@ $("themeSelect").addEventListener("change", function(){
   saveSettings();
   applyTheme();
 });
+document.querySelectorAll("[data-theme-choice]").forEach(function(b){
+  b.addEventListener("click", function(){
+    settings.theme = b.dataset.themeChoice;
+    saveSettings();
+    applyTheme();
+  });
+});
 if(window.matchMedia){
   var schemeMq = window.matchMedia("(prefers-color-scheme: light)");
   var onScheme = function(){ if(settings.theme === "auto" || !settings.theme) applyTheme(); };
   if(schemeMq.addEventListener) schemeMq.addEventListener("change", onScheme);
 }
 
-/* ================= navegação ================= */
+/* ================= navegação: menu único (☰) ================= */
 var VIEWS = { chat:"viewChat", ideas:"viewIdeas", help:"viewHelp", settings:"viewSettings" };
 function showView(name){
   if(!VIEWS[name]) name = "chat";
   Object.keys(VIEWS).forEach(function(k){ $(VIEWS[k]).hidden = k !== name; });
   document.body.setAttribute("data-view", name);
-  document.querySelectorAll(".bottom-nav button").forEach(function(b){
-    var active = b.dataset.view === name;
-    b.classList.toggle("active", active);
-    if(active) b.setAttribute("aria-current", "page");
-    else b.removeAttribute("aria-current");
-  });
   var view = $(VIEWS[name]);
   if(view) view.scrollTop = 0;
   if(window.__assistantCore) window.__assistantCore.refresh();
 }
-document.querySelectorAll(".bottom-nav button").forEach(function(b){
-  b.addEventListener("click", function(){ showView(b.dataset.view); });
+function openMenu(){
+  $("menuDrawer").classList.add("show");
+  $("menuBackdrop").classList.add("show");
+  $("menuDrawer").setAttribute("aria-hidden", "false");
+  $("menuBtn").setAttribute("aria-expanded", "true");
+  $("menuCloseBtn").focus();
+}
+function closeMenu(){
+  if(!$("menuDrawer").classList.contains("show")) return;
+  $("menuDrawer").classList.remove("show");
+  $("menuBackdrop").classList.remove("show");
+  $("menuDrawer").setAttribute("aria-hidden", "true");
+  $("menuBtn").setAttribute("aria-expanded", "false");
+}
+$("menuBtn").addEventListener("click", openMenu);
+$("menuCloseBtn").addEventListener("click", function(){ closeMenu(); $("menuBtn").focus(); });
+$("menuBackdrop").addEventListener("click", closeMenu);
+document.addEventListener("keydown", function(e){
+  if(e.key === "Escape") closeMenu();
+});
+document.querySelectorAll("[data-open-view]").forEach(function(b){
+  b.addEventListener("click", function(){ closeMenu(); showView(b.dataset.openView); });
+});
+document.querySelectorAll("[data-open-section]").forEach(function(b){
+  b.addEventListener("click", function(){
+    closeMenu();
+    showView("settings");
+    var sec = $(b.dataset.openSection);
+    if(sec){
+      sec.open = true;
+      setTimeout(function(){ sec.scrollIntoView({ behavior:"smooth", block:"start" }); }, 60);
+    }
+  });
 });
 document.querySelectorAll("[data-goto]").forEach(function(b){
   b.addEventListener("click", function(){ showView(b.dataset.goto); });
 });
-$("gearBtn").addEventListener("click", function(){ showView("settings"); });
+/* configurações: uma seção aberta por vez, para não poluir */
+document.querySelectorAll("details.settings-sec").forEach(function(sec){
+  sec.addEventListener("toggle", function(){
+    if(!sec.open) return;
+    document.querySelectorAll("details.settings-sec").forEach(function(other){
+      if(other !== sec) other.open = false;
+    });
+  });
+});
 
 document.querySelectorAll("label.check input[type=checkbox]").forEach(function(input){
   if(input.getAttribute("aria-label")) return;

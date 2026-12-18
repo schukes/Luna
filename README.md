@@ -10,7 +10,7 @@ definido pelo usuário nas configurações.
 
 - `index.html` — aplicativo web/PWA completo
 - `manifest.json` — manifesto PWA
-- `sw.js` — service worker, cache `assistente-pessoal-v28`
+- `sw.js` — service worker, cache `assistente-pessoal-v29`
 - `icon-192.png` e `icon-512.png` — ícones
 - `assistente-windows.zip` — pacote Windows portátil (janela completa
   e núcleo flutuante), também baixável dentro do site
@@ -27,12 +27,12 @@ definido pelo usuário nas configurações.
    parte do projeto: `luna.vrm` e `luna3d.min.js` (o avatar foi
    removido; subir por cima não apaga arquivo antigo).
 3. Aguarde a aba Actions ficar verde e recarregue com Ctrl+Shift+R.
-   O service worker novo (cache `assistente-pessoal-v28`) apaga o
-   cache antigo (`luna-v25`/`assistente-pessoal-v26`/`assistente-pessoal-v27`) sozinho na primeira visita.
+   O service worker novo (cache `assistente-pessoal-v29`) apaga o
+   cache antigo (`luna-v25`/`assistente-pessoal-v26`/`assistente-pessoal-v27`/`assistente-pessoal-v28`) sozinho na primeira visita.
 
 ## Ollama (corrigido nesta versão)
 
-Em Configurações → Motor de IA → Ollama local há o botão
+No menu ☰ → Inteligência e modelos → Ollama local há o botão
 **“Baixar o Ollama para Windows (site oficial)”**, que baixa o
 instalador de ollama.com. O botão “Baixar modelo” só funciona com o
 Ollama já instalado e aberto; a confirmação aparece na própria tela
@@ -51,3 +51,13 @@ para o PowerShell.
   do Gemini ou da voz feminina do aparelho.
 - O pacote Windows é portátil (scripts abertos + janela do
   navegador), não um instalador assinado.
+
+## Menu único (☰) nesta versão
+
+A tela principal ficou só com conversa, núcleo, campo de texto,
+microfone e o botão ☰ no canto superior direito. Download, tema,
+núcleo flutuante, memória, ajuda e todas as configurações moram
+nesse menu, organizados por assunto: Assistente, Voz e microfone,
+Inteligência e modelos, Aparência, Memória/permissões/dados,
+Aplicativo e downloads e Diagnóstico. Nas configurações, cada
+seção abre e fecha ao tocar, para não poluir a tela.

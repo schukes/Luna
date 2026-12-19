@@ -1,12 +1,13 @@
 # Assistente Pessoal
 
 Assistente pessoal com núcleo luminoso, em português brasileiro:
-chat à esquerda, núcleo à direita, conversa por voz e texto,
-ferramentas, Gemini online com a chave do usuário e Ollama local.
+chat à esquerda, núcleo à direita, só texto ou com voz,
+foto, código, pesquisa, API Gemini com a chave do usuário e
+Ollama baixado oficialmente rodando no PC.
 Sem personagem/avatar e sem nome imposto — o nome é opcional e
 definido pelo usuário nas configurações.
 
-**Versão 2.3.0 · 18/12/2026** (cache `assistente-pessoal-v30`).
+**Versão 2.4.0 · 18/12/2026** (cache `assistente-pessoal-v31`).
 Confira esse marcador no rodapé do menu ☰ depois de publicar:
 é ele que prova que o site novo entrou no ar.
 
@@ -14,7 +15,7 @@ Confira esse marcador no rodapé do menu ☰ depois de publicar:
 
 - `index.html` — aplicativo web/PWA completo
 - `manifest.json` — manifesto PWA
-- `sw.js` — service worker, cache `assistente-pessoal-v30`
+- `sw.js` — service worker, cache `assistente-pessoal-v31`
 - `icon-192.png` e `icon-512.png` — ícones
 - `assistente-windows.zip` — pacote Windows portátil (janela completa
   e núcleo flutuante), também baixável dentro do site
@@ -32,20 +33,32 @@ Confira esse marcador no rodapé do menu ☰ depois de publicar:
    parte do projeto, se ainda estiverem lá: `luna.vrm` e
    `luna3d.min.js` (subir por cima não apaga arquivo antigo).
 3. Aguarde a aba Actions ficar verde e recarregue com Ctrl+Shift+R.
-   O service worker novo (cache `assistente-pessoal-v30`) apaga os
+   O service worker novo (cache `assistente-pessoal-v31`) apaga os
    caches antigos sozinho na primeira visita.
-4. Abra o menu ☰ e confira o rodapé: **versão 2.3.0 · 18/12/2026**.
+4. Abra o menu ☰ e confira o rodapé: **versão 2.4.0 · 18/12/2026**.
 
-## O que mudou na 2.3.0 (auditoria completa)
+## O que mudou na 2.4.0 (simplificação: texto, voz e motores)
 
-- Respostas da IA com formatação de verdade (negrito, listas, código),
-  sem `**` cru na tela e sem brecha de HTML injetado.
-- Bolha "Pensando…" com botão Parar que cancela a requisição.
-- Nome, chave do Gemini e modelo salvam sozinhos ao digitar.
-- Frases sem nome definido corrigidas; dados importados conferidos
-  item a item; comando composto não duplica mais a ação.
-- Sem internet e sem Ollama, a limitação é explicada em vez de erro
-  confuso. Detalhes e testes em `relatorio-auditoria.md`.
+- **Texto ou voz em três escolhas** (menu ☰ → Texto ou voz):
+  **Só texto** (microfone e fala somem da tela; IA completa por
+  escrito), **Voz robotizada** do aparelho (leve, sem baixar nada)
+  ou **Voz boa Dii** baixável (feminina, offline depois de baixar;
+  com chave Gemini, a voz feminina online cobre enquanto não baixa).
+  Velocidade e tom visíveis no modo voz; microfone, transcrição,
+  Kokoro e motores extras recolhidos no avançado.
+- **Motores claros:** API Gemini (online, sua chave, limite é a cota
+  do Google), Ollama no PC (baixar oficialmente em ollama.com, sem
+  cota de uso, conversa offline), Automático alternando os dois, ou
+  Sem IA (só comandos locais).
+- **Foto:** "cria uma imagem de…" gera pela API Gemini (modelo de
+  imagem configurável); anexar foto permite analisar ou editar.
+  A imagem gerada tem botão de download.
+- **Programação:** código formatado com botão Copiar em cada bloco.
+  **Pesquisa:** com fontes, como antes.
+- **Vídeo:** não é gerado nesta página (exige serviço/modelo pesado,
+  sem simulação); a assistente monta roteiro, storyboard e prompt
+  para um gerador externo.
+- Pacote Windows regenerado junto, na mesma versão.
 
 ## Ollama
 
@@ -62,8 +75,8 @@ publicado — nunca use `*` — e não abra a porta 11434 no roteador.
 - Gemini exige a chave do próprio usuário e internet.
 - Ollama, Kokoro e transcrição local exigem os servidores locais
   instalados e rodando no computador do usuário.
-- A voz feminina Dii (Piper pt-BR) é baixada só com clique em
-  Configurações → Voz e microfone (cerca de 82 MB no total), fica
+- A voz boa Dii (Piper pt-BR) é baixada só com clique em
+  Configurações → Texto ou voz (cerca de 82 MB no total), fica
   guardada no aparelho e fala offline; velocidade e tom são
   ajustáveis nos controles de voz. Sem baixar, a voz feminina vem
   do Gemini ou da voz feminina do aparelho.
@@ -75,9 +88,10 @@ publicado — nunca use `*` — e não abra a porta 11434 no roteador.
 ## Menu único (☰)
 
 A tela principal ficou só com conversa, núcleo, campo de texto,
-microfone e o botão ☰ no canto superior direito. Download, tema,
+botão de anexar imagem e o botão ☰ no canto superior direito
+(o microfone some no modo só texto). Download, tema,
 núcleo flutuante, memória, ajuda e todas as configurações moram
-nesse menu, organizados por assunto: Assistente, Voz e microfone,
+nesse menu, organizados por assunto: Assistente, Texto ou voz,
 Inteligência e modelos, Aparência, Memória/permissões/dados,
 Aplicativo e downloads e Diagnóstico. Nas configurações, cada
 seção abre e fecha ao tocar, para não poluir a tela.

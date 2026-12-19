@@ -19,10 +19,11 @@ Estados do núcleo:
 ## Menu único (☰)
 
 A tela principal mostra só a conversa, o núcleo, o campo de texto, o
-microfone e o botão de barrinhas (☰) no canto superior direito. Tudo
+o botão de anexar imagem e o botão de barrinhas (☰) no canto superior
+direito (o microfone some no modo só texto). Tudo
 o resto mora nesse menu, agrupado por assunto: nova conversa,
-histórico, tema claro/escuro, configurações (Assistente; Voz e
-microfone; Inteligência e modelos; Aparência; Memória, permissões e
+histórico, tema claro/escuro, configurações (Assistente; Texto ou voz;
+Inteligência e modelos; Aparência; Memória, permissões e
 dados), memória, aplicativo (download para computador, núcleo
 flutuante, instalação) e ajuda/diagnóstico. Nas configurações, cada
 seção abre e fecha ao tocar no título.
@@ -32,11 +33,11 @@ seção abre e fecha ao tocar no título.
 A configuração inicial é opcional e pode ser pulada. Ela reúne somente:
 
 - nome opcional do assistente e do usuário;
-- modo local, automático, Gemini ou Ollama;
-- chave do Gemini, se o modo online for usado;
-- motor de voz;
-- microfone e modo contínuo ou pressionar para falar;
-- teste de microfone e saída de áudio;
+- motor: automático, API Gemini, Ollama no PC ou sem IA;
+- chave do Gemini, se a API for usada;
+- como usar: só texto, voz robotizada do aparelho ou voz boa (Dii/Gemini);
+- microfone e modo contínuo ou pressionar para falar (só no modo voz);
+- teste de microfone e saída de áudio (só no modo voz);
 - opção de guardar o histórico neste aparelho.
 
 As preferências ficam no armazenamento local do navegador. A chave do Gemini pode ficar somente na memória da sessão, se essa opção for desligada nas Configurações.
@@ -47,13 +48,13 @@ As preferências ficam no armazenamento local do navegador. A chave do Gemini po
 
 Sem IA, funcionam comandos de hora, data, cálculo, memória, lembretes, temporizador, planos simples, abertura de sites conhecidos e pesquisa pública quando houver internet e permissão.
 
-### Gemini online
+### API — Gemini online
 
-Use uma chave criada pelo próprio usuário no Google AI Studio. Não existe chave embutida. A página envia a chave somente ao Google nas chamadas iniciadas pelo usuário. O botão de teste lista os modelos de conversa disponíveis para a chave e permite selecionar um.
+Use uma chave criada pelo próprio usuário no Google AI Studio. Não existe chave embutida. A página envia a chave somente ao Google nas chamadas iniciadas pelo usuário. O botão de teste lista os modelos de conversa disponíveis para a chave e permite selecionar um. O limite de uso é a cota do Google na chave. É pela API que a foto é gerada/editada (modelo de imagem configurável, padrão `gemini-2.5-flash-image`); se a chave/plano não tiver o modelo, o erro é mostrado.
 
-### Ollama local
+### Ollama no PC (baixar oficialmente)
 
-Informe o endereço do Ollama, normalmente `http://localhost:11434`. A interface:
+Baixe o programa pelo botão oficial (ollama.com) em Inteligência e modelos e abra o Ollama; depois baixe o modelo pela interface ou pelo PowerShell (`ollama pull …`). Rodando no PC, não há cota de uso — o limite é o hardware — e a conversa funciona offline. Informe o endereço do Ollama, normalmente `http://localhost:11434`. A interface:
 
 - verifica disponibilidade e versão;
 - lista modelos instalados, tamanho, parâmetros e quantização retornados pelo Ollama;
@@ -71,7 +72,24 @@ Para o navegador alcançar o Ollama, libere somente a origem da página em `OLLA
 - Pesquisa online fica indisponível offline; a interface informa isso em vez de simular resultados.
 - Se a opção de retorno automático estiver desligada, depois de uma queda o Ollama continua preferido quando a internet voltar, com Gemini como reserva.
 
-## Voz e microfone
+## Texto ou voz (simplificado)
+
+Três escolhas em Configurações → Texto ou voz:
+
+- **Só texto:** sem microfone e sem fala; os controles de áudio somem da tela e a IA segue completa por escrito (foto, código, pesquisa).
+- **Voz robotizada:** a voz do próprio aparelho, leve, sem baixar nada, offline.
+- **Voz boa (Dii):** voz feminina baixável que fala offline; com chave Gemini, a voz feminina online cobre enquanto não baixa.
+
+Velocidade e tom ficam visíveis no modo voz, com prévia ao soltar. Microfone, transcrição, Kokoro e demais motores extras ficam recolhidos em "Ajustes avançados de áudio".
+
+## Foto, código, pesquisa e vídeo
+
+- **Foto:** "cria uma imagem de…" gera pela API Gemini; anexar uma foto permite analisar (API ou modelo de visão do Ollama) ou editar pela API. A imagem gerada tem botão de download; o histórico guarda só o pedido, não a foto.
+- **Código:** respostas de programação vêm em bloco formatado com botão **Copiar**.
+- **Pesquisa:** com fontes, nos painéis ao redor do núcleo (online).
+- **Vídeo:** não é gerado nesta página — exige serviço/modelo pesado. A assistente monta roteiro, storyboard e prompt para um gerador externo, sem simular o vídeo.
+
+## Voz e microfone (avançado)
 
 ### Modos de entrada
 
@@ -91,7 +109,7 @@ Sem um servidor local de transcrição, não há reconhecimento de voz totalment
 A voz padrão é **feminina** em todos os motores:
 
 - **Automático:** Gemini online (voz feminina), depois a Dii baixada, depois Kokoro local configurado, depois a voz feminina do aparelho.
-- **Dii baixada:** modelo Piper de voz feminina em português brasileiro que roda no próprio navegador e fala offline. O download (cerca de 63,5 MB do modelo + 19 MB do fonetizador) só acontece ao clicar em **Baixar voz feminina Dii** em Configurações → Voz e microfone, com progresso e cancelamento; o modelo fica guardado neste aparelho (OPFS) e pode ser apagado no mesmo lugar. Voz de TigreGotico Lda / OpenVoiceOS, licença CC BY-NC-ND 4.0 (uso pessoal).
+- **Dii baixada:** modelo Piper de voz feminina em português brasileiro que roda no próprio navegador e fala offline. O download (cerca de 63,5 MB do modelo + 19 MB do fonetizador) só acontece ao clicar em **Baixar voz boa Dii** em Configurações → Texto ou voz, com progresso e cancelamento; o modelo fica guardado neste aparelho (OPFS) e pode ser apagado no mesmo lugar. Voz de TigreGotico Lda / OpenVoiceOS, licença CC BY-NC-ND 4.0 (uso pessoal).
 - **Gemini:** voz feminina gerada online com a chave do usuário (padrão Kore).
 - **Kokoro local:** servidor compatível com `/v1/audio/speech`, normalmente em `http://localhost:8880`; voz padrão `pf_dora` (feminina).
 - **Aparelho:** `speechSynthesis` do navegador/sistema; a escolha automática prefere voz feminina em português — uma voz masculina só entra se for escolhida manualmente na lista.
@@ -104,7 +122,10 @@ A voz do aparelho segue a saída padrão do sistema; navegadores não oferecem s
 
 Ferramentas preservadas:
 
-- conversa;
+- conversa (só texto ou com voz);
+- foto gerada/editada pela API e análise de imagem anexada;
+- programação com código copiável;
+- roteiro/storyboard/prompt de vídeo (sem gerar o vídeo);
 - pesquisa com fontes e painéis de resultados;
 - abertura de sites;
 - cálculos;

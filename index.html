@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#070b14" />
-<meta name="description" content="Assistente pessoal com núcleo luminoso, conversa por voz e texto, ferramentas, Gemini online e Ollama local." />
+<meta name="description" content="Assistente pessoal com núcleo luminoso: só texto ou voz, foto, código, pesquisa, API Gemini e Ollama local." />
 <meta name="referrer" content="no-referrer" />
 <link rel="manifest" href="manifest.json" />
 <link rel="icon" href="icon-192.png" />
@@ -331,6 +331,30 @@
     #micBtn.listening,.holo-scan i{animation:none}
     .holo-card{transition:none}
   }
+
+  /* simplificação 2.4: só texto / voz robotizada / voz boa */
+  body[data-interaction="text"] #micBtn,body[data-interaction="text"] .voice-mode-row,
+  body[data-interaction="text"] #voiceNote,body[data-interaction="text"] #stopSpeechBtn{display:none!important}
+  .choice-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+  .choice-card{border:1px solid var(--line-soft);background:var(--field);border-radius:16px;padding:14px;text-align:left;color:var(--muted);min-height:96px}
+  .choice-card b{display:block;color:var(--ink);font-size:1rem;margin-bottom:4px}
+  .choice-card small{display:block;font-size:.84rem;line-height:1.4}
+  .choice-card.active{border-color:var(--blue);background:rgba(79,195,255,.13);color:var(--ink);box-shadow:inset 0 0 0 1px rgba(79,195,255,.35)}
+  details.advanced-audio{border:1px solid var(--line-soft);border-radius:14px;padding:4px 14px;margin-top:16px;background:rgba(90,160,230,.04)}
+  details.advanced-audio>summary{cursor:pointer;padding:12px 2px;font-weight:600;color:var(--muted);min-height:44px}
+  details.advanced-audio[open]>summary{color:var(--ink)}
+  #attachBtn{flex:none;width:46px;height:46px;border-radius:50%;border:1px solid var(--line-soft);background:transparent;color:var(--muted);display:grid;place-items:center}
+  #attachBtn:hover{color:var(--blue);border-color:var(--line)}
+  #attachBtn svg{width:21px;height:21px;pointer-events:none}
+  .attach-preview{display:flex;align-items:center;gap:10px;margin:8px 14px 0;padding:8px 10px;border:1px solid var(--line-soft);border-radius:14px;background:rgba(90,160,230,.06);font-size:.85rem;color:var(--muted)}
+  .attach-preview img{width:44px;height:44px;object-fit:cover;border-radius:9px;flex:none}
+  .attach-preview span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .msg-img{display:block;max-width:min(100%,520px);max-height:520px;border-radius:14px;margin-top:8px;border:1px solid var(--line-soft)}
+  .msg-img-actions{margin-top:8px;display:flex;gap:8px;flex-wrap:wrap}
+  .code-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 0;padding:6px 10px;border:1px solid var(--line-soft);border-bottom:0;border-radius:10px 10px 0 0;background:rgba(90,160,230,.09);font-family:var(--mono);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .code-head+.md pre,.msg .md .code-head+pre{margin-top:0;border-radius:0 0 10px 10px}
+  .code-copy{border:1px solid var(--line-soft);background:transparent;color:var(--ink);border-radius:999px;padding:4px 11px;font-size:.78rem;font-weight:600;min-height:32px;text-transform:none;letter-spacing:0;font-family:var(--font)}
+  @media (max-width:720px){.choice-grid{grid-template-columns:1fr}.choice-card{min-height:0}}
 </style>
 </head>
 <body data-state="idle" data-scene="idle" data-view="chat">
@@ -348,11 +372,20 @@
         <div class="voice-mode-row">
           <button class="text-btn voice-stop" id="voiceStopBtn" type="button">Parar de escutar</button>
         </div>
+        <div class="attach-preview" id="attachPreview" hidden>
+          <img id="attachThumb" alt="Imagem anexada" />
+          <span id="attachName"></span>
+          <button class="text-btn" id="attachRemoveBtn" type="button">Remover</button>
+        </div>
         <form class="composer" id="composer">
           <button id="micBtn" type="button" aria-label="Usar microfone" title="Microfone">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
           </button>
-          <input id="textInput" type="text" autocomplete="off" enterkeyhint="send" placeholder="Escreva uma mensagem…" aria-label="Mensagem para o assistente" />
+          <button id="attachBtn" type="button" aria-label="Anexar imagem para analisar ou editar" title="Anexar imagem">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M4 18l5-5 3 3 3.5-3.5L20 17"/></svg>
+          </button>
+          <input id="attachFile" type="file" accept="image/*" hidden />
+          <input id="textInput" type="text" autocomplete="off" enterkeyhint="send" placeholder="Escreva… peça foto, código ou pesquisa" aria-label="Mensagem para o assistente" />
           <button class="btn primary" type="submit">Enviar</button>
         </form>
         <p class="voice-note" id="voiceNote" role="status"></p>
@@ -443,111 +476,130 @@
         </details>
 
         <details class="panel settings-sec" id="secVoz">
-          <summary><span class="sec-text"><h2>Voz e microfone</h2><p>Como ela escuta e como ela fala — inclusive a voz feminina baixável e os ajustes de velocidade e tom.</p></span><span class="sec-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></summary>
+          <summary><span class="sec-text"><h2>Texto ou voz</h2><p>Três jeitos simples: só texto, voz robotizada do aparelho ou voz boa baixável. O resto fica recolhido no avançado.</p></span><span class="sec-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></summary>
           <div class="sec-body">
-          <p class="hint" style="margin:0 0 12px">Reconhecimento de fala: <b id="voicePill">verificando…</b></p>
-          <div class="segmented" role="group" aria-label="Modo de microfone" style="margin-bottom:14px">
-            <button type="button" data-voice-input-mode="continuous">Contínuo</button>
-            <button type="button" data-voice-input-mode="push">Pressionar para falar</button>
+          <div class="choice-grid" role="group" aria-label="Como usar: texto ou voz">
+            <button type="button" class="choice-card" data-voice-choice="text"><b>Só texto</b><small>Sem microfone e sem fala. A IA completa por escrito: foto, código e pesquisa. Nada de áudio na tela.</small></button>
+            <button type="button" class="choice-card" data-voice-choice="robot"><b>Voz robotizada</b><small>A voz do próprio aparelho. Leve, não baixa nada e funciona offline. Qualidade simples, de robô.</small></button>
+            <button type="button" class="choice-card" data-voice-choice="good"><b>Voz boa (Dii)</b><small>Voz feminina em português para baixar uma vez e falar offline. Com chave Gemini, a voz feminina online cobre enquanto não baixa.</small></button>
           </div>
-          <label class="f"><span>Modo de entrada</span>
-            <select id="voiceInputModeSelect">
-              <option value="continuous">Contínuo — escuta, responde e volta a escutar</option>
-              <option value="push">Pressionar para falar — só captura enquanto segura</option>
-            </select>
-          </label>
-          <label class="f"><span>Transcrição da fala</span>
-            <select id="transcriptionModeSelect">
-              <option value="browser">Navegador — usa o microfone padrão do sistema</option>
-              <option value="gemini">Gemini — grava do microfone escolhido e transcreve online</option>
-              <option value="local">Servidor local compatível — grava do microfone escolhido</option>
-            </select>
-          </label>
-          <div id="localSttBox" hidden>
-            <label class="f"><span>Endereço do servidor de transcrição local</span><input id="sttUrl" type="url" value="http://localhost:8000" /></label>
-            <label class="f"><span>Modelo de transcrição</span><input id="sttModel" type="text" value="whisper-1" /></label>
-            <p class="hint">Esperado: endpoint compatível com <span style="font-family:var(--mono)">/v1/audio/transcriptions</span>. Sem esse servidor, não há reconhecimento local real nesta versão web.</p>
-          </div>
-          <label class="f"><span>Microfone</span><select id="micDeviceSelect"><option value="">Padrão do sistema</option></select></label>
-          <div class="row">
-            <button class="btn" type="button" id="refreshDevicesBtn">Atualizar dispositivos</button>
-            <button class="btn primary" type="button" id="testMicBtn">Testar microfone</button>
-          </div>
-          <div class="level-meter" aria-label="Nível do microfone"><i id="micLevelBar"></i></div>
-          <p class="hint" id="micTestStatus">O teste pede permissão e mostra o nível por alguns segundos.</p>
-          <label class="f"><span>Sensibilidade de detecção: <b id="sensitivityLabel">50%</b></span><input id="sensitivityRange" type="range" min="0" max="100" step="1" value="50" /></label>
-          <p class="hint">A sensibilidade controla a detecção de voz nas gravações Gemini/local. O reconhecimento do navegador usa o detector e o microfone padrão do próprio navegador.</p>
+          <p class="hint" id="voiceChoiceNote" role="status"></p>
 
-          <h3>Saída de voz</h3>
-          <label class="check"><input type="checkbox" id="speakToggle" checked /><span>Falar as respostas</span></label>
-          <label class="check"><input type="checkbox" id="interruptToggle" checked /><span>Permitir interromper a fala<small>Toque no núcleo ou no microfone para parar e falar. No modo contínuo, a escuta só reabre depois da fala para não capturar a própria voz.</small></span></label>
-          <label class="f"><span>Motor de voz</span>
-            <select id="voiceModeSelect">
-              <option value="auto">Automático — voz feminina: Gemini online, Dii baixada, aparelho</option>
-              <option value="piper">Voz feminina Dii baixada (roda no navegador, offline)</option>
-              <option value="gemini">Gemini online (voz feminina)</option>
-              <option value="kokoro">Kokoro local (servidor próprio)</option>
-              <option value="device">Voz feminina do aparelho</option>
-            </select>
-          </label>
-          <div id="piperBox" style="border:1px solid var(--line-soft);border-radius:14px;padding:13px;margin-bottom:12px;background:rgba(90,160,230,.05)">
-            <b>Voz feminina baixável — Dii (português brasileiro)</b>
-            <p class="hint" style="margin-top:4px">Modelo Piper de voz feminina que roda no próprio navegador, sem servidor e sem internet depois de baixado. O download (cerca de 63,5 MB do modelo + 19 MB do fonetizador) só começa quando você clicar; fica guardado neste aparelho e pode ser apagado aqui. Velocidade e tom abaixo valem para ela.</p>
-            <p class="hint" id="piperStatus" role="status">Verificando se o modelo já está neste aparelho…</p>
-            <div id="piperProgressWrap" hidden>
-              <progress id="piperProgressBar" max="100" value="0"></progress>
-              <p class="hint" id="piperProgressText">Preparando…</p>
+          <div id="robotVoiceBox" hidden>
+            <label class="f"><span>Voz do aparelho</span><select id="voiceSelect"><option value="">Automática feminina em português</option></select></label>
+          </div>
+
+          <div id="goodVoiceBox" hidden>
+            <div id="piperBox" style="border:1px solid var(--line-soft);border-radius:14px;padding:13px;margin-bottom:12px;background:rgba(90,160,230,.05)">
+              <b>Voz boa baixável — Dii (feminina, português brasileiro)</b>
+              <p class="hint" style="margin-top:4px">Roda no próprio navegador, sem servidor e sem internet depois de baixada. O download (cerca de 63,5 MB do modelo + 19 MB do fonetizador) só começa quando você clicar; fica guardado neste aparelho e pode ser apagado aqui.</p>
+              <p class="hint" id="piperStatus" role="status">Verificando se o modelo já está neste aparelho…</p>
+              <div id="piperProgressWrap" hidden>
+                <progress id="piperProgressBar" max="100" value="0"></progress>
+                <p class="hint" id="piperProgressText">Preparando…</p>
+              </div>
+              <div class="row" style="margin-top:8px">
+                <button class="btn primary" type="button" id="piperDownloadBtn">Baixar voz boa Dii</button>
+                <button class="btn danger" type="button" id="piperCancelBtn" hidden>Cancelar download</button>
+                <button class="btn" type="button" id="piperPreviewBtn" hidden>Ouvir a Dii</button>
+                <button class="btn danger" type="button" id="piperRemoveBtn" hidden>Apagar modelo do aparelho</button>
+              </div>
+              <p class="hint">Voz Dii de TigreGotico Lda / OpenVoiceOS, licença CC BY-NC-ND 4.0 (uso pessoal, sem uso comercial): <a href="https://huggingface.co/OpenVoiceOS/pipertts_pt-BR_dii" target="_blank" rel="noopener">página do modelo</a>.</p>
             </div>
-            <div class="row" style="margin-top:8px">
-              <button class="btn primary" type="button" id="piperDownloadBtn">Baixar voz feminina Dii</button>
-              <button class="btn danger" type="button" id="piperCancelBtn" hidden>Cancelar download</button>
-              <button class="btn" type="button" id="piperPreviewBtn" hidden>Ouvir a Dii</button>
-              <button class="btn danger" type="button" id="piperRemoveBtn" hidden>Apagar modelo do aparelho</button>
+          </div>
+
+          <div id="voiceTuning">
+            <label class="f"><span>Velocidade da fala: <b id="rateLabel">1,0×</b></span><input id="rateRange" type="range" min="0.7" max="1.4" step="0.05" value="1" /></label>
+            <label class="f"><span>Tom da voz (grave ↔ agudo): <b id="pitchLabel">1,0×</b></span><input id="pitchRange" type="range" min="0.8" max="1.4" step="0.02" value="1" /></label>
+            <p class="hint">Ao soltar velocidade ou tom, você ouve uma prévia curta com o ajuste novo, do seu gosto.</p>
+            <p class="hint" id="voiceStatus"></p>
+            <div class="row">
+              <button class="btn primary" type="button" id="testVoiceBtn">Ouvir prévia</button>
+              <button class="btn" type="button" id="stopVoiceSettingsBtn">Parar fala</button>
             </div>
-            <p class="hint">Voz Dii de TigreGotico Lda / OpenVoiceOS, licença CC BY-NC-ND 4.0 (uso pessoal, sem uso comercial): <a href="https://huggingface.co/OpenVoiceOS/pipertts_pt-BR_dii" target="_blank" rel="noopener">página do modelo</a>.</p>
           </div>
-          <label class="f"><span>Voz feminina do Gemini</span><select id="aiVoiceSelect"></select></label>
-          <div id="kokoroBox">
-            <label class="f"><span>Endereço do Kokoro local</span><input id="kokoroUrl" type="url" value="http://localhost:8880" /></label>
-            <label class="f"><span>Voz do Kokoro</span><input id="kokoroVoice" type="text" value="pf_dora" /></label>
-            <button class="btn" type="button" id="testKokoroBtn">Testar Kokoro</button>
-            <p class="hint">Esperado: servidor Kokoro compatível com <span style="font-family:var(--mono)">/v1/audio/speech</span>. Se ele não estiver rodando, a voz do aparelho assume.</p>
-          </div>
-          <label class="f"><span>Voz do aparelho</span><select id="voiceSelect"><option value="">Automática feminina em português</option></select></label>
-          <label class="f"><span>Dispositivo de saída</span><select id="speakerDeviceSelect"><option value="">Padrão do sistema</option></select></label>
-          <p class="hint" id="speakerHint">A escolha de saída vale para áudios gerados quando o navegador suporta; a voz do aparelho segue a saída padrão do sistema.</p>
-          <label class="f"><span>Volume: <b id="volumeLabel">90%</b></span><input id="volumeRange" type="range" min="0" max="100" step="1" value="90" /></label>
-          <label class="f"><span>Velocidade da fala: <b id="rateLabel">1,0×</b></span><input id="rateRange" type="range" min="0.7" max="1.4" step="0.05" value="1" /></label>
-          <label class="f"><span>Tom da voz (grave ↔ agudo): <b id="pitchLabel">1,0×</b></span><input id="pitchRange" type="range" min="0.8" max="1.4" step="0.02" value="1" /></label>
-          <p class="hint">Velocidade e tom valem para a Dii baixada, Gemini, Kokoro e voz do aparelho. Ao soltar o controle, você ouve uma prévia curta com o ajuste novo.</p>
-          <p class="hint" id="voiceStatus"></p>
-          <div class="row">
-            <button class="btn primary" type="button" id="testVoiceBtn">Ouvir prévia</button>
-            <button class="btn" type="button" id="testOutputBtn">Testar saída de áudio</button>
-            <button class="btn" type="button" id="stopVoiceSettingsBtn">Parar fala</button>
-          </div>
+
+          <details class="advanced-audio" id="advancedAudio">
+            <summary>Ajustes avançados de áudio (microfone, transcrição e motores extras)</summary>
+            <p class="hint">Reconhecimento de fala: <b id="voicePill">verificando…</b></p>
+            <div class="segmented" role="group" aria-label="Modo de microfone" style="margin-bottom:14px">
+              <button type="button" data-voice-input-mode="continuous">Contínuo</button>
+              <button type="button" data-voice-input-mode="push">Pressionar para falar</button>
+            </div>
+            <label class="f"><span>Modo de entrada</span>
+              <select id="voiceInputModeSelect">
+                <option value="continuous">Contínuo — escuta, responde e volta a escutar</option>
+                <option value="push">Pressionar para falar — só captura enquanto segura</option>
+              </select>
+            </label>
+            <label class="f"><span>Transcrição da fala</span>
+              <select id="transcriptionModeSelect">
+                <option value="browser">Navegador — usa o microfone padrão do sistema</option>
+                <option value="gemini">Gemini — grava do microfone escolhido e transcreve online</option>
+                <option value="local">Servidor local compatível — grava do microfone escolhido</option>
+              </select>
+            </label>
+            <div id="localSttBox" hidden>
+              <label class="f"><span>Endereço do servidor de transcrição local</span><input id="sttUrl" type="url" value="http://localhost:8000" /></label>
+              <label class="f"><span>Modelo de transcrição</span><input id="sttModel" type="text" value="whisper-1" /></label>
+              <p class="hint">Esperado: endpoint compatível com <span style="font-family:var(--mono)">/v1/audio/transcriptions</span>. Sem esse servidor, não há reconhecimento local real nesta versão web.</p>
+            </div>
+            <label class="f"><span>Microfone</span><select id="micDeviceSelect"><option value="">Padrão do sistema</option></select></label>
+            <div class="row">
+              <button class="btn" type="button" id="refreshDevicesBtn">Atualizar dispositivos</button>
+              <button class="btn" type="button" id="testMicBtn">Testar microfone</button>
+            </div>
+            <div class="level-meter" aria-label="Nível do microfone"><i id="micLevelBar"></i></div>
+            <p class="hint" id="micTestStatus">O teste pede permissão e mostra o nível por alguns segundos.</p>
+            <label class="f"><span>Sensibilidade de detecção: <b id="sensitivityLabel">50%</b></span><input id="sensitivityRange" type="range" min="0" max="100" step="1" value="50" /></label>
+            <label class="check"><input type="checkbox" id="speakToggle" checked /><span>Falar as respostas (no modo voz)</span></label>
+            <label class="check"><input type="checkbox" id="interruptToggle" checked /><span>Permitir interromper a fala<small>Toque no núcleo ou no microfone para parar e falar. No modo contínuo, a escuta só reabre depois da fala para não capturar a própria voz.</small></span></label>
+            <label class="f"><span>Motor de voz avançado</span>
+              <select id="voiceModeSelect">
+                <option value="auto">Automático — voz boa: Gemini online, Dii baixada, aparelho</option>
+                <option value="piper">Só a Dii baixada (offline)</option>
+                <option value="gemini">Só Gemini online (voz feminina)</option>
+                <option value="kokoro">Kokoro local (servidor próprio)</option>
+                <option value="device">Só a voz do aparelho (robotizada)</option>
+              </select>
+            </label>
+            <label class="f"><span>Voz feminina do Gemini</span><select id="aiVoiceSelect"></select></label>
+            <div id="kokoroBox">
+              <label class="f"><span>Endereço do Kokoro local</span><input id="kokoroUrl" type="url" value="http://localhost:8880" /></label>
+              <label class="f"><span>Voz do Kokoro</span><input id="kokoroVoice" type="text" value="pf_dora" /></label>
+              <button class="btn" type="button" id="testKokoroBtn">Testar Kokoro</button>
+              <p class="hint">Esperado: servidor Kokoro compatível com <span style="font-family:var(--mono)">/v1/audio/speech</span>. Se ele não estiver rodando, a voz do aparelho assume.</p>
+            </div>
+            <label class="f"><span>Dispositivo de saída</span><select id="speakerDeviceSelect"><option value="">Padrão do sistema</option></select></label>
+            <p class="hint" id="speakerHint">A escolha de saída vale para áudios gerados quando o navegador suporta; a voz do aparelho segue a saída padrão do sistema.</p>
+            <label class="f"><span>Volume: <b id="volumeLabel">90%</b></span><input id="volumeRange" type="range" min="0" max="100" step="1" value="90" /></label>
+            <div class="row"><button class="btn" type="button" id="testOutputBtn">Testar saída de áudio</button></div>
+          </details>
         </div>
         </details>
 
         <details class="panel settings-sec" id="secInteligencia">
-          <summary><span class="sec-text"><h2>Inteligência e modelos</h2><p>Como ela pensa: online pelo Gemini, no seu computador pelo Ollama, ou só comandos locais sem IA.</p></span><span class="sec-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></summary>
+          <summary><span class="sec-text"><h2>Inteligência e modelos</h2><p>Dois motores, escolha clara: API online com sua chave, ou Ollama baixado oficialmente rodando no seu PC. Automático alterna entre eles.</p></span><span class="sec-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></summary>
           <div class="sec-body">
           <div class="status-box" id="aiStatus">Verificando configuração…</div>
           <p class="hint">Motor atual: <b id="brainPill">local</b></p>
-          <div class="mode-switch" role="group" aria-label="Modo de funcionamento">
-            <button type="button" data-mode="none">Só local</button>
+          <div class="mode-switch" role="group" aria-label="Motor de IA">
             <button type="button" data-mode="auto">Automático</button>
-            <button type="button" data-mode="gemini">Gemini online</button>
-            <button type="button" data-mode="ollama">Ollama local</button>
+            <button type="button" data-mode="gemini">API · Gemini</button>
+            <button type="button" data-mode="ollama">Ollama no PC</button>
+            <button type="button" data-mode="none">Sem IA</button>
           </div>
+          <p class="hint"><b>API (Gemini):</b> online, com a sua chave — foto, código e pesquisa; o limite é a cota do Google na sua chave. <b>Ollama no PC:</b> baixar oficialmente, roda no seu computador, sem cota de uso (o limite é o hardware) e conversa offline. <b>Automático:</b> API online e Ollama quando a internet cai. <b>Sem IA:</b> só comandos locais.</p>
           <label class="check"><input type="checkbox" id="autoReturnOnlineToggle" /><span>Voltar ao Gemini quando a internet retornar<small>No modo automático. Desligado, continua no Ollama depois de uma queda e só usa Gemini se o local falhar.</small></span></label>
 
           <div id="geminiBox" hidden>
-            <h3>Gemini</h3>
+            <h3>API — Gemini (online, com sua chave)</h3>
             <label class="f"><span>Sua chave do Google Gemini</span><input id="geminiKey" type="password" autocomplete="off" placeholder="Cole a chave aqui" /></label>
             <label class="check"><input type="checkbox" id="storeApiKeyToggle" /><span>Guardar a chave neste aparelho<small>Desligado, ela fica só na memória desta sessão e some ao fechar. Nunca existe chave embutida na página.</small></span></label>
             <label class="f"><span>Modelo</span><input id="geminiModel" type="text" value="gemini-3.5-flash-lite" /></label>
             <label class="f"><span>Modelos disponíveis para a chave</span><select id="geminiModelSelect"><option value="">Teste a conexão para listar</option></select></label>
+            <label class="f"><span>Modelo de imagem (gerar e editar foto)</span><input id="geminiImageModel" type="text" value="gemini-2.5-flash-image" /></label>
+            <p class="hint">Peça no chat: “cria uma imagem de…” ou anexe uma foto e peça a edição. Se a sua chave/plano não tiver esse modelo, troque pelo modelo de imagem que aparecer na lista acima; o erro é mostrado sem fingir que gerou.</p>
             <div class="row">
               <button class="btn" type="button" id="toggleKeyBtn">Mostrar chave</button>
               <button class="btn" type="button" id="clearKeyBtn">Apagar chave</button>
@@ -561,7 +613,7 @@
           </div>
 
           <div id="ollamaBox" hidden>
-            <h3>Ollama local</h3>
+            <h3>Ollama — no seu PC (baixar oficialmente)</h3>
             <p class="hint">Atenção: o botão “Baixar modelo” mais abaixo <b>não instala o Ollama</b>. Ele só pede o download do modelo para um Ollama <b>já instalado e aberto</b> neste computador. Se o Ollama ainda não está instalado, baixe primeiro o programa:</p>
             <div class="row" style="margin-top:10px">
               <a class="btn primary" href="https://ollama.com/download/OllamaSetup.exe" target="_blank" rel="noopener">Baixar o Ollama para Windows (site oficial)</a>
@@ -710,7 +762,10 @@
         <section class="panel card">
           <h2>O que pedir</h2>
           <ul class="help-list">
-            <li><b>Conversar</b> — com Gemini ou Ollama ativado, peça em linguagem natural.</li>
+            <li><b>Conversar</b> — com a API Gemini ou o Ollama ativado, peça em linguagem natural. Sem voz? Menu ☰ → Texto ou voz → <b>Só texto</b>: some microfone e fala, fica a IA completa por escrito.</li>
+            <li><b>Foto</b> — <span class="say">“cria uma imagem de um núcleo luminoso azul”</span> gera pela API Gemini (precisa da chave e de modelo de imagem na conta). Anexe uma foto no botão de imagem para analisar ou pedir edição: <span class="say">“edita esta foto e deixa o fundo escuro”</span>.</li>
+            <li><b>Programação</b> — <span class="say">“escreve um código em Python que…”</span>. O código vem formatado, com botão <b>Copiar</b> em cada bloco.</li>
+            <li><b>Vídeo</b> — gerar vídeo de verdade não roda nesta página (exige serviço/modelo pesado, e não vou simular). Posso montar roteiro, storyboard e o prompt pronto para um gerador de vídeo.</li>
             <li><b>Pesquisar com fontes</b> — <span class="say">“pesquisa e resume…”</span> ou <span class="say">“pesquisa preço de…”</span>. Os resultados abrem nos painéis ao redor do núcleo.</li>
             <li><b>Abrir sites</b> — <span class="say">“abre o YouTube”</span> ou <span class="say">“abre o site exemplo.com”</span>.</li>
             <li><b>Memória</b> — <span class="say">“anota isso: …”</span>, <span class="say">“o que você lembra?”</span>, <span class="say">“esquece o item…”</span>.</li>
@@ -724,8 +779,11 @@
           <table class="capability-table">
             <thead><tr><th>Função</th><th>Online</th><th>Offline</th></tr></thead>
             <tbody>
-              <tr><td>Conversa</td><td>Gemini ou Ollama</td><td>Ollama local</td></tr>
-              <tr><td>Voz feminina</td><td>Gemini, Dii baixada ou aparelho</td><td>Dii baixada, Kokoro local ou aparelho</td></tr>
+              <tr><td>Conversa</td><td>API Gemini ou Ollama</td><td>Ollama no PC</td></tr>
+              <tr><td>Foto (gerar/editar)</td><td>API Gemini com modelo de imagem</td><td>Não — exige a API online</td></tr>
+              <tr><td>Código</td><td>API ou Ollama, com botão Copiar</td><td>Ollama no PC</td></tr>
+              <tr><td>Vídeo</td><td colspan="2">Não gera vídeo aqui; monta roteiro, storyboard e prompt para gerador externo.</td></tr>
+              <tr><td>Voz</td><td>Só texto, robotizada do aparelho ou voz boa (Gemini/Dii)</td><td>Só texto, robotizada ou Dii baixada</td></tr>
               <tr><td>Transcrição</td><td>Navegador ou Gemini</td><td>Servidor local compatível</td></tr>
               <tr><td>Memória, contas, notas e lembretes</td><td>Sim</td><td>Sim</td></tr>
               <tr><td>Pesquisa na internet</td><td>Sim</td><td>Não</td></tr>
@@ -763,8 +821,8 @@
     <div class="menu-group">
       <h3>Configurações</h3>
       <button class="menu-item" type="button" data-open-section="secAssistente"><span class="mi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg></span><span class="mi-text"><b>Assistente</b><small>Nome dela, como chamar você, jeito de responder</small></span><span class="mi-chev" aria-hidden="true">›</span></button>
-      <button class="menu-item" type="button" data-open-section="secVoz"><span class="mi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 19v3"/></svg></span><span class="mi-text"><b>Voz e microfone</b><small>Modo contínuo ou pressionar, voz feminina, velocidade e tom</small></span><span class="mi-chev" aria-hidden="true">›</span></button>
-      <button class="menu-item" type="button" data-open-section="secInteligencia"><span class="mi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z"/><path d="M19 15l.8 2 2 .8-2 .8L19 20.6l-.8-2-2-.8 2-.8z"/></svg></span><span class="mi-text"><b>Inteligência e modelos</b><small>Gemini online, Ollama no seu PC ou só comandos locais</small></span><span class="mi-chev" aria-hidden="true">›</span></button>
+      <button class="menu-item" type="button" data-open-section="secVoz"><span class="mi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 19v3"/></svg></span><span class="mi-text"><b>Texto ou voz</b><small>Só texto, voz robotizada ou voz boa Dii</small></span><span class="mi-chev" aria-hidden="true">›</span></button>
+      <button class="menu-item" type="button" data-open-section="secInteligencia"><span class="mi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z"/><path d="M19 15l.8 2 2 .8-2 .8L19 20.6l-.8-2-2-.8 2-.8z"/></svg></span><span class="mi-text"><b>Inteligência e modelos</b><small>API Gemini, Ollama oficial no PC ou automático</small></span><span class="mi-chev" aria-hidden="true">›</span></button>
       <button class="menu-item" type="button" data-open-section="secAparencia"><span class="mi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/></svg></span><span class="mi-text"><b>Aparência</b><small>Tema claro, escuro ou automático</small></span><span class="mi-chev" aria-hidden="true">›</span></button>
       <button class="menu-item" type="button" data-open-section="secMemoriaDados"><span class="mi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></span><span class="mi-text"><b>Memória, permissões e dados</b><small>O que ela pode fazer; exportar ou apagar dados</small></span><span class="mi-chev" aria-hidden="true">›</span></button>
     </div>
@@ -799,24 +857,22 @@
       <label class="f"><span>Como chamar você (opcional)</span><input id="setupUserName" type="text" maxlength="32" placeholder="Opcional" /></label>
       <label class="f"><span>Modo de funcionamento</span>
         <select id="setupMode">
-          <option value="none">Local — comandos sem IA</option>
-          <option value="auto">Automático — Gemini online e Ollama local</option>
-          <option value="gemini">Online — Gemini</option>
-          <option value="ollama">Local — Ollama</option>
+          <option value="auto">Automático — API Gemini + Ollama no PC</option>
+          <option value="gemini">API — Gemini online (sua chave)</option>
+          <option value="ollama">Ollama no PC (baixar oficialmente depois)</option>
+          <option value="none">Sem IA — só comandos locais</option>
         </select>
       </label>
-      <label class="f"><span>Motor de voz</span>
+      <label class="f"><span>Como quer usar?</span>
         <select id="setupVoiceMode">
-          <option value="auto">Automático (voz feminina)</option>
-          <option value="piper">Voz feminina Dii (baixar depois em Configurações)</option>
-          <option value="gemini">Gemini online (voz feminina)</option>
-          <option value="kokoro">Kokoro local</option>
-          <option value="device">Voz feminina do aparelho</option>
+          <option value="text">Só texto — sem voz nem microfone</option>
+          <option value="robot">Voz robotizada do aparelho (leve, sem baixar)</option>
+          <option value="good">Voz boa — Dii baixável / Gemini feminina</option>
         </select>
       </label>
       <label class="f" id="setupGeminiKeyWrap"><span>Chave do Gemini (se usar online)</span><input id="setupGeminiKey" type="password" autocomplete="off" placeholder="Opcional agora" /></label>
-      <label class="f"><span>Microfone</span><select id="setupMicSelect"><option value="">Padrão do sistema</option></select></label>
-      <label class="f"><span>Modo de microfone</span>
+      <label class="f" id="setupMicLabel"><span>Microfone</span><select id="setupMicSelect"><option value="">Padrão do sistema</option></select></label>
+      <label class="f" id="setupVoiceInputLabel"><span>Modo de microfone</span>
         <select id="setupVoiceInputMode">
           <option value="continuous">Contínuo</option>
           <option value="push">Pressionar para falar</option>
@@ -824,9 +880,9 @@
       </label>
       <label class="check"><input type="checkbox" id="setupRememberChat" checked /><span>Guardar histórico neste aparelho</span></label>
     </div>
-    <div class="level-meter" aria-label="Nível do microfone na configuração inicial"><i id="setupMicLevelBar"></i></div>
+    <div class="level-meter" id="setupLevelWrap" aria-label="Nível do microfone na configuração inicial"><i id="setupMicLevelBar"></i></div>
     <p class="hint" id="setupAudioStatus">Teste o microfone e a saída de áudio se quiser; nada é gravado nesse teste.</p>
-    <div class="row" style="margin-top:12px">
+    <div class="row" id="setupAudioBtns" style="margin-top:12px">
       <button class="btn" type="button" id="setupTestMicBtn">Testar microfone</button>
       <button class="btn" type="button" id="setupTestAudioBtn">Testar áudio</button>
     </div>
@@ -840,7 +896,7 @@
 (function(){
 "use strict";
 var $ = function(id){ return document.getElementById(id); };
-var APP_VERSION = "2.3.0 · 18/12/2026";
+var APP_VERSION = "2.4.0 · 18/12/2026";
 
 /* ================= storage ================= */
 var LS = { settings:"koji.settings.v1", ideas:"koji.ideas.v1", ai:"koji.ai.v1",
@@ -869,6 +925,7 @@ function warnStorage(){
 var SETTINGS_DEFAULTS = {
   botName:"", userName:"", behavior:"", welcome:"", theme:"auto",
   voiceURI:"", rate:1, pitch:1, volume:.9, speak:true,
+  interactionMode:"voice", voiceChoice:"good",
   voiceMode:"auto", aiVoice:"Kore", ttsModel:"", rememberChat:true,
   voiceInputMode:"continuous", transcriptionMode:"browser",
   micDeviceId:"", speakerDeviceId:"", micSensitivity:.5,
@@ -919,6 +976,18 @@ if(!settings.femaleVoiceV9){
   save(LS.settings, settings);
 }
 if(typeof settings.micSensitivity !== "number") settings.micSensitivity = .5;
+/* Simplificação 2.4: texto ou voz em três escolhas claras.
+   Quem já usava continua como estava: voz ligada, e a escolha
+   simples derivada do motor antigo (aparelho = robotizada;
+   qualquer outro = voz boa). Nada muda até a pessoa clicar. */
+if(settings.interactionMode !== "text" && settings.interactionMode !== "voice"){
+  settings.interactionMode = "voice";
+  settings.voiceChoice = settings.voiceMode === "device" ? "robot" : "good";
+  save(LS.settings, settings);
+}
+if(settings.voiceChoice !== "robot" && settings.voiceChoice !== "good")
+  settings.voiceChoice = settings.voiceMode === "device" ? "robot" : "good";
+function textOnlyMode(){ return settings.interactionMode === "text"; }
 function saveSettings(){
   var ok = save(LS.settings, settings);
   if(!ok) warnStorage();
@@ -938,9 +1007,12 @@ var GEMINI_RETIRED_MODELS = { "gemini-2.5-flash":true };
 var ai = load(LS.ai, null);
 ai = (ai && typeof ai === "object") ? Object.assign(
   { mode:"none", geminiKey:"", geminiModel:GEMINI_DEFAULT_MODEL,
+    geminiImageModel:"gemini-2.5-flash-image",
     ollamaUrl:"http://localhost:11434", ollamaModel:"qwen3:4b" }, ai)
   : { mode:"none", geminiKey:"", geminiModel:GEMINI_DEFAULT_MODEL,
+      geminiImageModel:"gemini-2.5-flash-image",
       ollamaUrl:"http://localhost:11434", ollamaModel:"qwen3:4b" };
+if(!String(ai.geminiImageModel || "").trim()) ai.geminiImageModel = "gemini-2.5-flash-image";
 (function migrateGeminiModel(){
   var saved = String(ai.geminiModel || "").trim().replace(/^models\//, "");
   if(!saved || GEMINI_RETIRED_MODELS[saved]){
@@ -1079,8 +1151,8 @@ function personaLine(kind, x){
   var lines = {
     thanks:"Por nada" + u + ".",
     identity:name
-      ? "Sou " + name + ", seu assistente pessoal. Posso conversar, pesquisar com fontes, abrir sites, anotar, lembrar, calcular e montar planos conforme as permissões ativadas."
-      : "Sou seu assistente pessoal, ainda sem nome definido. Posso conversar, pesquisar com fontes, abrir sites, anotar, lembrar, calcular e montar planos conforme as permissões ativadas.",
+      ? "Sou " + name + ", seu assistente pessoal. Posso conversar (só texto ou com voz), criar e editar foto pela API, programar com código copiável, pesquisar com fontes, abrir sites, anotar, lembrar, calcular e montar planos conforme as permissões ativadas."
+      : "Sou seu assistente pessoal, ainda sem nome definido. Posso conversar (só texto ou com voz), criar e editar foto pela API, programar com código copiável, pesquisar com fontes, abrir sites, anotar, lembrar, calcular e montar planos conforme as permissões ativadas.",
     time:"Agora são " + x + u + ".",
     date:"Hoje é " + x + u + ".",
     calc:"O resultado é " + x + u + ".",
@@ -1218,7 +1290,7 @@ function esc(t){
     var core = coreApi();
     if(core) core.release();
     if(moved) return;
-    if(currentState === "speaking" && settings.interruptSpeech){
+    if(currentState === "speaking" && settings.interruptSpeech && !textOnlyMode()){
       stopSpeaking();
       if(typeof startVoiceInput === "function") startVoiceInput();
     } else {
@@ -1230,7 +1302,7 @@ function esc(t){
   wrap.addEventListener("keydown", function(ev){
     if(ev.key === "Enter" || ev.key === " "){
       ev.preventDefault();
-      if(currentState === "speaking" && settings.interruptSpeech){
+      if(currentState === "speaking" && settings.interruptSpeech && !textOnlyMode()){
         stopSpeaking();
         if(typeof startVoiceInput === "function") startVoiceInput();
       } else acknowledge();
@@ -1275,7 +1347,7 @@ function mdInline(t){
 }
 function renderMd(text){
   var lines = esc(String(text == null ? "" : text)).split("\n");
-  var html = "", list = null, para = [], code = null;
+  var html = "", list = null, para = [], code = null, codeLang = "";
   function flushPara(){
     if(para.length){ html += "<p>" + para.map(mdInline).join("<br>") + "</p>"; para = []; }
   }
@@ -1283,13 +1355,18 @@ function renderMd(text){
     if(list){ html += "</" + list + ">"; list = null; }
   }
   lines.forEach(function(line){
-    var fence = line.match(/^\s*```/);
+    var fence = line.match(/^\s*```\s*([A-Za-z0-9_+#.-]*)\s*$/);
     if(code !== null){
-      if(fence){ html += "<pre><code>" + code.join("\n") + "</code></pre>"; code = null; }
+      if(fence){
+        html += '<div class="code-head"><span>' + esc(codeLang || "código") +
+          '</span><button type="button" class="code-copy">Copiar</button></div>' +
+          "<pre><code>" + code.join("\n") + "</code></pre>";
+        code = null; codeLang = "";
+      }
       else code.push(line);
       return;
     }
-    if(fence){ flushPara(); flushList(); code = []; return; }
+    if(fence){ flushPara(); flushList(); code = []; codeLang = fence[1] || ""; return; }
     var h = line.match(/^\s*#{1,4}\s+(.+)$/);
     var ul = line.match(/^\s*[-•*]\s+(.+)$/);
     var ol = line.match(/^\s*\d+[.)]\s+(.+)$/);
@@ -1306,7 +1383,10 @@ function renderMd(text){
     else if(!line.trim()){ flushPara(); flushList(); }
     else { flushList(); para.push(line.trim()); }
   });
-  if(code !== null) html += "<pre><code>" + code.join("\n") + "</code></pre>";
+  if(code !== null)
+    html += '<div class="code-head"><span>' + esc(codeLang || "código") +
+      '</span><button type="button" class="code-copy">Copiar</button></div>' +
+      "<pre><code>" + code.join("\n") + "</code></pre>";
   flushPara(); flushList();
   return html || "<p></p>";
 }
@@ -1323,13 +1403,55 @@ function addMsg(role, text, link, opts){
       html += '<br><a href="' + esc(l.url) + '" target="_blank" rel="noopener">' + esc(l.label || l.url) + "</a>";
   });
   div.innerHTML = html;
+  if(opts.image && opts.image.src){
+    var img = document.createElement("img");
+    img.className = "msg-img";
+    img.src = opts.image.src;
+    img.alt = opts.image.alt || "Imagem";
+    img.loading = "lazy";
+    div.appendChild(img);
+    if(opts.image.download){
+      var acts = document.createElement("div");
+      acts.className = "msg-img-actions";
+      var dl = document.createElement("a");
+      dl.className = "btn small primary";
+      dl.href = opts.image.src;
+      dl.download = opts.image.download;
+      dl.textContent = "Baixar imagem";
+      acts.appendChild(dl);
+      div.appendChild(acts);
+    }
+  }
   var nearBottom = chatEl.scrollHeight - chatEl.scrollTop - chatEl.clientHeight < 90;
   chatEl.appendChild(div);
   if((nearBottom && chatEl.children.length > 1) || role === "user" || opts.scroll)
     chatEl.scrollTop = chatEl.scrollHeight;
-  if(opts.record !== false) recordMessage(role, text);
+  if(opts.record !== false) recordMessage(role, opts.recordText || text);
   return div;
 }
+chatEl.addEventListener("click", function(ev){
+  var btn = ev.target && ev.target.closest ? ev.target.closest(".code-copy") : null;
+  if(!btn) return;
+  var head = btn.closest(".code-head");
+  var pre = head && head.nextElementSibling;
+  var codeText = pre ? pre.textContent : "";
+  function done(ok){
+    btn.textContent = ok ? "Copiado ✓" : "Não consegui copiar";
+    setTimeout(function(){ btn.textContent = "Copiar"; }, 2200);
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText)
+    navigator.clipboard.writeText(codeText).then(function(){ done(true); }, function(){ done(false); });
+  else{
+    try{
+      var ta = document.createElement("textarea");
+      ta.value = codeText;
+      document.body.appendChild(ta);
+      ta.select();
+      done(document.execCommand("copy"));
+      ta.remove();
+    }catch(e){ done(false); }
+  }
+});
 function renderSessionMessages(){
   chatEl.innerHTML = "";
   var s = activeSession();
@@ -2242,8 +2364,13 @@ function downloadPiperModel(){
     piperSession = null; piperConfig = null;
     settings.piperDownloaded = true;
     settings.voiceMode = "piper";
+    settings.interactionMode = "voice";
+    settings.voiceChoice = "good";
+    settings.speak = true;
     saveSettings();
     var sel = $("voiceModeSelect"); if(sel) sel.value = "piper";
+    if(typeof syncVoiceChoiceUI === "function") syncVoiceChoiceUI();
+    if(typeof applyInteractionMode === "function") applyInteractionMode();
     updatePiperUI(piperMemory
       ? "Modelo Dii pronto nesta sessão (este navegador não deixou guardar no aparelho; ao fechar, baixe de novo)."
       : "Modelo Dii baixado e guardado neste aparelho. Ela já é a voz padrão e fala offline.");
@@ -2268,6 +2395,7 @@ function removePiperModel(){
   if(settings.voiceMode === "piper") settings.voiceMode = "auto";
   saveSettings();
   var sel = $("voiceModeSelect"); if(sel) sel.value = settings.voiceMode;
+  if(typeof syncVoiceChoiceUI === "function") syncVoiceChoiceUI();
   return piperOpfsDir(false).then(function(dir){
     return Promise.all(["dii_pt-BR.onnx", "dii_pt-BR.onnx.json"].map(function(name){
       return dir.removeEntry(name).catch(function(){});
@@ -2291,6 +2419,8 @@ function chosenVoiceProvider(){
   return "device";
 }
 function speak(text, force){
+  /* Só texto: nenhum comportamento de áudio, nem em prévia/alarme forçado. */
+  if(textOnlyMode()) return;
   if(!force && !settings.speak){ scheduleListen(650); return; }
   var clean = speechText(text);
   if(!clean){ scheduleListen(400); return; }
@@ -2349,7 +2479,7 @@ function pumpReplies(){
   speak(item.text);
   replyPumping = false;
   if(replyQueue.length){
-    var gap = settings.speak ? Math.min(6500, Math.max(900, item.text.length * 55)) : 400;
+    var gap = (settings.speak && !textOnlyMode()) ? Math.min(6500, Math.max(900, item.text.length * 55)) : 400;
     replyNextAt = performance.now() + gap;
     if(!replyTimer) replyTimer = setTimeout(function(){ replyTimer = null; pumpReplies(); }, gap);
   } else replyNextAt = 0;
@@ -2387,6 +2517,11 @@ function voiceInputAvailable(){
   return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
 }
 function updateVoiceModeUI(){
+  if(textOnlyMode()){
+    var stop0 = $("voiceStopBtn"); if(stop0) stop0.classList.remove("show");
+    var note0 = $("voiceNote"); if(note0) note0.textContent = "";
+    return;
+  }
   document.querySelectorAll("[data-voice-input-mode]").forEach(function(btn){
     var active = btn.dataset.voiceInputMode === settings.voiceInputMode;
     btn.classList.toggle("active", active);
@@ -2426,7 +2561,7 @@ document.querySelectorAll("[data-voice-input-mode]").forEach(function(btn){
   btn.addEventListener("click", function(){ setVoiceInputMode(btn.dataset.voiceInputMode); });
 });
 function scheduleListen(ms){
-  if(!continuous) return;
+  if(textOnlyMode() || !continuous) return;
   if(listenTimer) clearTimeout(listenTimer);
   listenTimer = setTimeout(function(){
     if(continuous && !recogActive && !recording && !transcribing &&
@@ -2453,7 +2588,7 @@ function startListening(){
   startVadListening();
 }
 function setContinuous(on){
-  continuous = !!on && voiceInputAvailable();
+  continuous = !!on && !textOnlyMode() && voiceInputAvailable();
   document.body.classList.toggle("continuous", continuous);
   updateVoiceModeUI();
   if(continuous){
@@ -2469,6 +2604,7 @@ function setContinuous(on){
   }
 }
 function startVoiceInput(){
+  if(textOnlyMode()) return;
   ensureAudio();
   if(settings.voiceInputMode === "continuous"){
     if(continuous) setContinuous(false);
@@ -2477,6 +2613,79 @@ function startVoiceInput(){
     beginPushToTalk();
   }
 }
+
+/* ===== simplificação: só texto / voz robotizada / voz boa ===== */
+function currentVoiceChoice(){
+  return textOnlyMode() ? "text" : (settings.voiceChoice === "robot" ? "robot" : "good");
+}
+function syncVoiceChoiceUI(){
+  var choice = currentVoiceChoice();
+  document.querySelectorAll("[data-voice-choice]").forEach(function(btn){
+    var active = btn.dataset.voiceChoice === choice;
+    btn.classList.toggle("active", active);
+    btn.setAttribute("aria-pressed", active ? "true" : "false");
+  });
+  var robot = $("robotVoiceBox"), good = $("goodVoiceBox"), tuning = $("voiceTuning");
+  if(robot) robot.hidden = choice !== "robot";
+  if(good) good.hidden = choice !== "good";
+  if(tuning) tuning.hidden = choice === "text";
+  var note = $("voiceChoiceNote");
+  if(note) note.textContent =
+    choice === "text" ? "Modo só texto ligado: microfone e fala somem da tela. Foto, código, pesquisa e conversa seguem completos por escrito. Para voltar a falar, escolha uma voz acima." :
+    choice === "robot" ? "Voz robotizada do aparelho: leve, sem baixar nada, funciona offline. Velocidade e tom abaixo." :
+    (piperAvailable()
+      ? "Voz boa Dii já baixada neste aparelho: fala offline. Velocidade e tom abaixo."
+      : "Voz boa: baixe a Dii abaixo para falar offline sem cota. Enquanto não baixa, com chave Gemini a voz feminina online cobre; sem chave, a voz do aparelho assume.");
+  var speakT = $("speakToggle");
+  if(speakT) speakT.checked = !!settings.speak && !textOnlyMode();
+  var vm = $("voiceModeSelect");
+  if(vm) vm.value = settings.voiceMode || "auto";
+}
+function applyInteractionMode(){
+  document.body.setAttribute("data-interaction", textOnlyMode() ? "text" : "voice");
+  var input = $("textInput");
+  if(input) input.placeholder = textOnlyMode()
+    ? "Escreva… peça foto, código ou pesquisa (só texto)"
+    : "Escreva… peça foto, código ou pesquisa";
+  if(textOnlyMode()){
+    if(typeof stopSpeaking === "function") stopSpeaking();
+    if(continuous) setContinuous(false);
+    if(recogActive && recog){ try{ recog.stop(); }catch(e){} }
+    if(listenTimer) clearTimeout(listenTimer);
+  }
+  syncVoiceChoiceUI();
+  updateVoiceModeUI();
+}
+function setVoiceChoice(choice, announce){
+  if(choice === "text"){
+    settings.interactionMode = "text";
+    settings.speak = false;
+  } else if(choice === "robot"){
+    settings.interactionMode = "voice";
+    settings.voiceChoice = "robot";
+    settings.voiceMode = "device";
+    settings.speak = true;
+  } else {
+    settings.interactionMode = "voice";
+    settings.voiceChoice = "good";
+    settings.voiceMode = piperAvailable() ? "piper" : "auto";
+    settings.speak = true;
+  }
+  voiceFallbackNote = "";
+  saveSettings();
+  applyInteractionMode();
+  refreshVoiceBadge();
+  if(announce)
+    addMsg("sys", choice === "text"
+      ? "Só texto ligado. Microfone e fala desligados e fora da tela — a IA continua completa por escrito."
+      : choice === "robot"
+        ? "Voz robotizada do aparelho ligada. Não precisa baixar nada."
+        : "Voz boa selecionada. Baixe a Dii nas configurações para falar offline; com chave Gemini, a voz feminina online já cobre.",
+      null, { record:false });
+}
+document.querySelectorAll("[data-voice-choice]").forEach(function(btn){
+  btn.addEventListener("click", function(){ setVoiceChoice(btn.dataset.voiceChoice, true); });
+});
 function recognitionErrorMessage(code){
   var msgs = {
     "not-allowed":"O microfone foi bloqueado. Libere a permissão nas configurações do navegador ou continue pelo texto.",
@@ -2807,6 +3016,7 @@ function endPushToTalk(){
 }
 var micBtn = $("micBtn");
 micBtn.addEventListener("pointerdown", function(ev){
+  if(textOnlyMode()) return;
   ev.preventDefault();
   try{ micBtn.setPointerCapture(ev.pointerId); }catch(e){}
   if(settings.voiceInputMode === "push") beginPushToTalk();
@@ -3085,6 +3295,10 @@ function addIdeaFromChat(text){
 /* ================= local commands ================= */
 function helpText(){
   return "Posso resolver bastante coisa" + userSuffix() + ":\n" +
+  "• Só texto ou com voz — menu ☰ → Texto ou voz: só texto (sem áudio na tela), voz robotizada do aparelho ou voz boa Dii baixável\n" +
+  "• Foto — “cria uma imagem de…” gera pela API Gemini; anexe uma foto para analisar ou editar\n" +
+  "• Programação — “escreve um código em Python que…”, com botão Copiar em cada bloco\n" +
+  "• Vídeo — não gero vídeo aqui; monto roteiro, storyboard e prompt para um gerador externo\n" +
   "• Pesquisar e resumir com fontes — “pesquisa e resume…” (com IA) ou abrir a busca — “pesquisa…”\n" +
   "• Abrir sites — “abre o YouTube”, “abre o site exemplo.com”\n" +
   "• Memória sua — “anota isso: …”, “o que você lembra de mim?”, “esquece o item do…” (só guardo o que você mandar)\n" +
@@ -4096,7 +4310,10 @@ function systemPrompt(){
     "Você pode usar somente as ferramentas fornecidas: pesquisar na internet, abrir sites, memória, " +
     "temporizador, lembretes, cálculos, música, data/hora e planos. Respeite as permissões retornadas pelas ferramentas. " +
     "Pesquisa e comparação devem usar search_web e citar fontes retornadas; nunca invente fonte, preço ou resultado. " +
-    "Sem internet, não afirme pesquisar online. Você não executa comandos do sistema, não abre programas e não altera arquivos; " +
+    "Sem internet, não afirme pesquisar online. Programação: entregue código em bloco cercado com a linguagem (```python etc.), completo e copiável, com explicação curta do que faz e como rodar. " +
+    "Foto: gerar/editar imagem é feito pela interface quando o usuário pede \u201ccria uma imagem de\u2026\u201d ou anexa uma foto pedindo edição (API Gemini); não afirme ter gerado uma imagem fora desse caminho. " +
+    "Vídeo: você não gera vídeo nesta página; ofereça roteiro, storyboard e prompt pronto para um gerador externo, sem simular que o vídeo foi criado. " +
+    "Você não executa comandos do sistema, não abre programas e não altera arquivos; " +
     "se pedirem isso, explique o limite. Ações sensíveis são confirmadas pela interface.\n\n" +
     "Memória: use apenas os itens abaixo, que o usuário pediu para guardar. Só chame remember quando ele pedir explicitamente.\n" +
     (memText || "(vazia)");
@@ -4190,13 +4407,16 @@ function adoptGeminiModel(model, previous){
   addMsg("sys", "O Google aposentou o modelo " + previous + " — troquei automaticamente para " +
          model + " e já salvei. Sua chave continua a mesma.");
 }
-function askGemini(userText, signal){
+function askGemini(userText, signal, image){
   var model = (ai.geminiModel || GEMINI_DEFAULT_MODEL).trim().replace(/^models\//, "");
   if(GEMINI_RETIRED_MODELS[model]) model = GEMINI_DEFAULT_MODEL;
   var contents = chatHistory.slice(-12).map(function(h){
     return { role:h.role, parts:[{ text:h.text }] };
   });
-  contents.push({ role:"user", parts:[{ text:userText }] });
+  var userParts = [{ text:userText }];
+  if(image && image.base64)
+    userParts.push({ inlineData:{ mimeType:image.mime || "image/jpeg", data:image.base64 } });
+  contents.push({ role:"user", parts:userParts });
   function requestWithFallback(){
     return geminiRequest(model, contents, signal).catch(function(err){
       if(!isModelUnavailable(err)) throw err;
@@ -4249,13 +4469,15 @@ function ollamaBase(){
   if(raw && !/^https?:\/\//i.test(raw)) raw = "http://" + raw;
   return validateEndpoint(raw, "Endereço do Ollama").replace(/\/api\/chat$/i, "");
 }
-function askOllama(userText, signal){
+function askOllama(userText, signal, image){
   var base = ollamaBase();
   var messages = [{ role:"system", content:systemPrompt() }];
   chatHistory.slice(-12).forEach(function(h){
     messages.push({ role:h.role==="model" ? "assistant" : "user", content:h.text });
   });
-  messages.push({ role:"user", content:userText });
+  var lastMsg = { role:"user", content:userText };
+  if(image && image.base64) lastMsg.images = [image.base64];
+  messages.push(lastMsg);
   function request(useTools){
     var body = { model:ai.ollamaModel.trim(), messages:messages, stream:false };
     if(useTools) body.tools = ollamaTools();
@@ -4322,7 +4544,7 @@ function showThinkingBubble(onCancel){
   chatEl.scrollTop = chatEl.scrollHeight;
   return div;
 }
-function askAI(userText){
+function askAI(userText, image){
   var order = decideBrainOrder();
   if(!order.length){
     /* Antes: ordem vazia caía no Ollama sem configurar e o erro
@@ -4359,8 +4581,8 @@ function askAI(userText){
   function attempt(i){
     var brain = order[i];
     var job = brain === "gemini"
-      ? askGemini(userText, ctrl && ctrl.signal)
-      : askOllama(userText, ctrl && ctrl.signal);
+      ? askGemini(userText, ctrl && ctrl.signal, image)
+      : askOllama(userText, ctrl && ctrl.signal, image);
     return job.then(function(text){ return { text:text, brain:brain, fellBack:i > 0 }; })
       .catch(function(err){
         if(cancelled) throw err;
@@ -4390,18 +4612,157 @@ function askAI(userText){
   });
 }
 
+
+/* ===== foto: gerar/editar pela API Gemini (real, com a chave do usuário) ===== */
+function imageIntent(text, hasImage){
+  var t = normalize(text);
+  if(/^\/imagem\b/.test(t)) return "generate";
+  var verb = "(gera|gerar|cria|criar|desenha|desenhar|faz|fazer|produz|produzir|monta|montar)";
+  var noun = "(imagem|foto|desenho|ilustracao|arte|wallpaper|logo|figura)";
+  if(new RegExp("\\b" + verb + "\\b[^.]*\\b" + noun + "\\b").test(t)) return "generate";
+  if(hasImage && /\b(edita|editar|altera|alterar|muda|mudar|transforma|transformar|remove|remover|tira|tirar|coloca|colocar|adiciona|adicionar|melhora|melhorar|corrige|corrigir|deixa|deixar)\b/.test(t))
+    return "edit";
+  return "";
+}
+function videoIntent(text){
+  var t = normalize(text);
+  if(/\b(roteiro|storyboard|prompt|ideia|texto|legenda|titulo|descricao)\b/.test(t)) return false;
+  return /\b(gera|gerar|cria|criar|faz|fazer|produz|produzir|monta|montar)\b[^.]*\b(video|animacao|clipe)\b/.test(t);
+}
+var imageBusy = false;
+function generateImageFlow(prompt, inputImage){
+  var cleanPrompt = String(prompt || "").replace(/^\/imagem\s*/i, "").trim();
+  if(navigator.onLine === false){
+    reply("Sem internet agora, não consigo gerar nem editar foto" + userSuffix() +
+      ". Isso roda na API online; conversa, código e pesquisa local seguem pelo Ollama, se configurado.");
+    return;
+  }
+  if(!hasGeminiKey()){
+    reply("Para criar ou editar foto eu uso a API Gemini com a sua chave" + userSuffix() +
+      ". Cola a chave em menu ☰ → Inteligência e modelos → API · Gemini e pede de novo. " +
+      "O Ollama no PC conversa e programa sem cota, mas não gera imagem nesta página.",
+      { url:"https://aistudio.google.com/apikey", label:"Criar chave no Google AI Studio" });
+    return;
+  }
+  if(imageBusy || aiBusy){
+    addMsg("sys", "Só um instante" + userSuffix() + " — ainda estou trabalhando no pedido anterior.");
+    return;
+  }
+  imageBusy = true;
+  beginWork(inputImage ? "editando foto" : "criando imagem", 1200, "executing");
+  setState("executing");
+  var ctrl = window.AbortController ? new AbortController() : null;
+  var cancelled = false;
+  var bubble = showThinkingBubble(function(){
+    cancelled = true;
+    if(ctrl) ctrl.abort();
+  });
+  var model = String(ai.geminiImageModel || "gemini-2.5-flash-image").trim().replace(/^models\//, "");
+  var parts = [{ text:cleanPrompt }];
+  if(inputImage && inputImage.base64)
+    parts.push({ inlineData:{ mimeType:inputImage.mime || "image/jpeg", data:inputImage.base64 } });
+  fetchWithTimeout("https://generativelanguage.googleapis.com/v1beta/models/" +
+      encodeURIComponent(model) + ":generateContent", {
+    method:"POST",
+    headers:{ "Content-Type":"application/json", "x-goog-api-key":ai.geminiKey.trim() },
+    body:JSON.stringify({
+      contents:[{ role:"user", parts:parts }],
+      generationConfig:{ responseModalities:["TEXT", "IMAGE"] }
+    }),
+    externalSignal:ctrl && ctrl.signal
+  }, 120000).then(function(res){
+    return res.json().catch(function(){ return null; }).then(function(data){
+      if(!res.ok){
+        var err = new Error(data && data.error && data.error.message ? data.error.message : ("HTTP " + res.status));
+        err.status = res.status;
+        throw err;
+      }
+      return data;
+    });
+  }).then(function(data){
+    var outParts = (data && data.candidates && data.candidates[0] &&
+                    data.candidates[0].content && data.candidates[0].content.parts) || [];
+    var imgPart = null, caption = "";
+    outParts.forEach(function(p){
+      if(p.inlineData && p.inlineData.data) imgPart = p.inlineData;
+      if(p.text) caption += p.text;
+    });
+    if(!imgPart)
+      throw new Error("o modelo " + model + " respondeu sem imagem. Confere em Inteligência e modelos se o modelo de imagem existe na sua chave/plano" +
+        (caption ? " (ele disse: " + caption.slice(0, 240) + ")" : ""));
+    var mime = imgPart.mimeType || "image/png";
+    var ext = mime.indexOf("jpeg") !== -1 || mime.indexOf("jpg") !== -1 ? "jpg" :
+              mime.indexOf("webp") !== -1 ? "webp" : "png";
+    var text = (caption.trim() || (inputImage ? "Foto editada pronta" : "Imagem pronta") + userSuffix() + ".") +
+      "\n\nA imagem fica nesta conversa; usa **Baixar imagem** para guardar o arquivo (o histórico guarda só o pedido, não a foto).";
+    addMsg("bot", text, null, {
+      image:{ src:"data:" + mime + ";base64," + imgPart.data,
+              alt:"Imagem " + (inputImage ? "editada" : "gerada") + ": " + cleanPrompt.slice(0, 120),
+              download:"assistente-imagem." + ext },
+      recordText:"[imagem " + (inputImage ? "editada" : "gerada") + "] " + cleanPrompt,
+      scroll:true
+    });
+    chatHistory.push({ role:"user", text:cleanPrompt });
+    chatHistory.push({ role:"model", text:"[imagem " + (inputImage ? "editada" : "gerada") + " e mostrada no chat]" });
+    persistHistory(); renderMemoryExtras();
+    speak(inputImage ? "Foto editada pronta." : "Imagem pronta.");
+  }).catch(function(err){
+    if(cancelled){
+      addMsg("sys", "Pedido de imagem cancelado.", null, { record:false });
+      return;
+    }
+    reply(personaLine("error", friendlyAIError(err) +
+      " Se for modelo indisponível, troca o modelo de imagem em Inteligência e modelos pelo que a sua chave listar."));
+  }).then(function(){
+    imageBusy = false;
+    if(bubble && bubble.parentNode) bubble.parentNode.removeChild(bubble);
+    endWork();
+    if(currentState === "executing") setState(restingState());
+  });
+}
+
 /* ================= main handler ================= */
-function handleUser(text){
+function handleUser(text, opts){
+  opts = opts || {};
+  var image = opts.image || null;
   var clean = String(text || "").trim();
+  if(!clean && image) clean = "Descreve esta imagem em detalhes.";
   if(!clean) return;
   stopSpeaking();
   if(recogActive){ try{ recog.stop(); }catch(e){} }
-  addMsg("user", clean);
+  addMsg("user", clean, null, image ? {
+    image:{ src:image.dataUrl, alt:"Imagem anexada por você" },
+    recordText:"[imagem anexada] " + clean
+  } : null);
   acknowledge(); /* o núcleo muda pra ele: "entendi" */
   if(pendingConfirm){
     var nt = normalize(clean);
     if(/^(sim|confirma|confirmo|pode|ok|isso|manda|vai)\b/.test(nt)){ pendingConfirm(true); return; }
     if(/^(nao|cancela|cancelar|deixa|para)\b/.test(nt)){ pendingConfirm(false); return; }
+  }
+  /* vídeo: honesto, sem botão falso nem simulação */
+  if(videoIntent(clean)){
+    reply("Vídeo de verdade eu não gero nesta página" + userSuffix() +
+      " — isso exige um serviço ou modelo pesado de vídeo, e não vou fingir que criei um. " +
+      "O que eu faço agora: monto o roteiro cena a cena, o storyboard descrito e o prompt pronto para colar num gerador de vídeo. " +
+      "Pede assim: “monta o roteiro e o prompt de um vídeo sobre…” que eu entrego.");
+    return;
+  }
+  /* foto: gerar/editar pela API; anexada sem edição = analisar com a IA */
+  var imgKind = imageIntent(clean, !!image);
+  if(imgKind){
+    generateImageFlow(clean, imgKind === "edit" ? image : (image || null));
+    return;
+  }
+  if(image){
+    if(aiActive() && aiBusy){
+      addMsg("sys", "Só um instante" + userSuffix() + " — ainda estou trabalhando no pedido anterior.");
+      return;
+    }
+    if(aiActive()){ askAI(clean, image); return; }
+    reply("Recebi a foto" + userSuffix() + ", mas analisar imagem precisa de um motor de IA: " +
+      "API Gemini com sua chave, ou um modelo de visão no Ollama do PC. Ativa em menu ☰ → Inteligência e modelos.");
+    return;
   }
   var parts = clean.split(/\s+e depois\s+|\s*;\s*depois\s+/i)
                    .map(function(x){ return x.trim(); })
@@ -4432,25 +4793,68 @@ function handleUser(text){
   if(aiActive()){ askAI(clean); return; }
   reply(toneSay("unknown"));
 }
+var pendingImage = null;
+function clearPendingImage(){
+  pendingImage = null;
+  $("attachPreview").hidden = true;
+  $("attachFile").value = "";
+}
+$("attachBtn").addEventListener("click", function(){ $("attachFile").click(); });
+$("attachRemoveBtn").addEventListener("click", clearPendingImage);
+$("attachFile").addEventListener("change", function(){
+  var file = this.files && this.files[0];
+  if(!file) return;
+  if(!/^image\//.test(file.type || "")){
+    addMsg("sys", "Esse arquivo não é uma imagem. Anexa uma foto (JPG, PNG ou WebP).", null, { record:false });
+    this.value = "";
+    return;
+  }
+  if(file.size > 8 * 1024 * 1024){
+    addMsg("sys", "Imagem grande demais (limite de 8 MB aqui). Reduz a foto e anexa de novo.", null, { record:false });
+    this.value = "";
+    return;
+  }
+  var reader = new FileReader();
+  reader.onload = function(){
+    var dataUrl = String(reader.result || "");
+    var comma = dataUrl.indexOf(",");
+    if(comma === -1){
+      addMsg("sys", "Não consegui ler essa imagem.", null, { record:false });
+      return;
+    }
+    pendingImage = { mime:file.type || "image/jpeg", base64:dataUrl.slice(comma + 1),
+                     dataUrl:dataUrl, name:file.name || "imagem" };
+    $("attachThumb").src = dataUrl;
+    $("attachName").textContent = pendingImage.name + " — peça a análise ou a edição e envie";
+    $("attachPreview").hidden = false;
+    $("textInput").focus();
+  };
+  reader.onerror = function(){
+    addMsg("sys", "Não consegui ler essa imagem.", null, { record:false });
+  };
+  reader.readAsDataURL(file);
+});
 $("composer").addEventListener("submit", function(ev){
   ev.preventDefault();
   var v = $("textInput").value;
   $("textInput").value = "";
-  handleUser(v);
+  var img = pendingImage;
+  clearPendingImage();
+  handleUser(v, { image:img });
 });
 
 /* suggestions */
 var SUGGESTIONS = [
-  "Que horas são?",
+  "Cria uma imagem de um núcleo luminoso azul",
+  "Escreve um código em Python que organiza uma lista de tarefas",
   "Pesquisa e resume: novidades de tecnologia hoje",
-  "Me lembra de beber água em 30 minutos",
-  "O que você faz?"
+  "Que horas são?"
 ];
 var HELP_SUGGESTIONS = SUGGESTIONS.concat([
+  "Monta o roteiro e o prompt de um vídeo sobre meu produto",
   "Monta um plano para organizar minha semana",
   "O que você lembra de mim?",
-  "Quanto é 15% de 240?",
-  "Temporizador de 5 minutos"
+  "Quanto é 15% de 240?"
 ]);
 function renderChips(list, containerId){
   var container = $(containerId);
@@ -4474,25 +4878,25 @@ function refreshBrainUI(){
   $("ollamaBox").hidden = !(ai.mode === "ollama" || ai.mode === "auto");
   var online = navigator.onLine !== false;
   var order = decideBrainOrder();
-  var pill = ai.mode === "none" ? "local" :
-    ai.mode === "gemini" ? (geminiReady() ? "Gemini" : "Gemini sem chave") :
+  var pill = ai.mode === "none" ? "sem IA (local)" :
+    ai.mode === "gemini" ? (geminiReady() ? "API Gemini" : "API Gemini sem chave") :
     ai.mode === "ollama" ? "Ollama " + ai.ollamaModel :
-    "automático (" + (order[0] === "gemini" ? "Gemini" : order[0] === "ollama" ? "Ollama" : "local") + ")";
+    "automático (" + (order[0] === "gemini" ? "API Gemini" : order[0] === "ollama" ? "Ollama" : "local") + ")";
   var status;
   if(ai.mode === "none")
-    status = "Motor atual: <b>comandos locais</b>. Conversa livre exige Gemini ou Ollama.";
+    status = "Motor atual: <b>sem IA, só comandos locais</b>. Conversa, foto e código pedem a API Gemini ou o Ollama no PC.";
   else if(ai.mode === "gemini")
     status = geminiReady()
-      ? "Motor atual: <b class=\"ok\">Gemini online</b> (" + esc(ai.geminiModel) + ")." + (online ? "" : " Sem internet agora; comandos locais continuam disponíveis.")
-      : "Motor atual: <b class=\"warn\">local</b>. Falta a chave do Gemini.";
+      ? "Motor atual: <b class=\"ok\">API Gemini online</b> (" + esc(ai.geminiModel) + "). Foto, código e pesquisa pela sua chave; limite é a cota do Google." + (online ? "" : " Sem internet agora; comandos locais continuam disponíveis.")
+      : "Motor atual: <b class=\"warn\">local</b>. Falta a chave da API Gemini.";
   else if(ai.mode === "ollama")
-    status = "Motor atual: <b class=\"ok\">Ollama local</b> em " + esc(ai.ollamaUrl) + ", modelo " + esc(ai.ollamaModel) + ".";
+    status = "Motor atual: <b class=\"ok\">Ollama no seu PC</b> em " + esc(ai.ollamaUrl) + ", modelo " + esc(ai.ollamaModel) + ". Sem cota de uso; o limite é o hardware. Foto gerada continua sendo pela API.";
   else
     status = "Motor atual: <b class=\"ok\">automático híbrido</b>. " +
       (!online ? "Offline: uso Ollama local, sem pesquisa online." :
        order[0] === "ollama" ? "Prefiro Ollama nesta sessão e uso Gemini como reserva." :
        "Online: prefiro Gemini e uso Ollama como reserva.") +
-      (geminiReady() ? "" : " Falta a chave do Gemini para a parte online.");
+      (geminiReady() ? "" : " Falta a chave da API Gemini para a parte online e para foto.");
   $("brainPill").textContent = pill;
   $("aiStatus").innerHTML = status;
   refreshVoiceBadge();
@@ -4501,6 +4905,7 @@ function persistAI(showError){
   try{
     ai.geminiKey = $("geminiKey").value;
     ai.geminiModel = $("geminiModel").value.trim().replace(/^models\//, "") || GEMINI_DEFAULT_MODEL;
+    ai.geminiImageModel = $("geminiImageModel").value.trim().replace(/^models\//, "") || "gemini-2.5-flash-image";
     var rawOllama = $("ollamaUrl").value.trim() || "http://localhost:11434";
     if(!/^https?:\/\//i.test(rawOllama)) rawOllama = "http://" + rawOllama;
     ai.ollamaUrl = validateEndpoint(rawOllama, "Endereço do Ollama");
@@ -4520,13 +4925,13 @@ document.querySelectorAll(".mode-switch button").forEach(function(b){
     ai.mode = b.dataset.mode;
     persistAI(true);
     addMsg("sys", ai.mode === "auto"
-      ? "Modo automático: Gemini online e Ollama local conforme a conexão."
-      : ai.mode === "gemini" ? "Modo Gemini online selecionado."
-      : ai.mode === "ollama" ? "Modo Ollama local selecionado."
-      : "Modo somente local selecionado.", null, { record:false });
+      ? "Automático: API Gemini online e Ollama no PC conforme a conexão."
+      : ai.mode === "gemini" ? "API Gemini selecionada (online, com sua chave)."
+      : ai.mode === "ollama" ? "Ollama no PC selecionado (baixar oficialmente abaixo, se ainda não tiver)."
+      : "Sem IA: só comandos locais.", null, { record:false });
   });
 });
-["geminiKey","geminiModel","ollamaUrl","ollamaModel"].forEach(function(id){
+["geminiKey","geminiModel","geminiImageModel","ollamaUrl","ollamaModel"].forEach(function(id){
   $(id).addEventListener("input", function(){ persistAI(false); });
   $(id).addEventListener("change", function(){ persistAI(true); });
 });
@@ -5133,6 +5538,7 @@ function applySettingsToUI(){
   }
   if(aiSel) aiSel.value = aiVoiceName();
   updatePiperUI();
+  if(typeof applyInteractionMode === "function") applyInteractionMode();
   document.title = assistantName() ? assistantName() + " — Assistente Pessoal" : "Assistente Pessoal";
   updateVoiceModeUI();
   refreshVoiceBadge();
@@ -5152,6 +5558,8 @@ function readSettingsFromUI(){
   settings.speak = $("speakToggle").checked;
   settings.interruptSpeech = $("interruptToggle").checked;
   settings.voiceMode = $("voiceModeSelect").value || "auto";
+  if(!textOnlyMode())
+    settings.voiceChoice = settings.voiceMode === "device" ? "robot" : "good";
   if(settings.voiceMode === "kokoro") settings.kokoroConfigured = true;
   settings.aiVoice = $("aiVoiceSelect").value || settings.aiVoice;
   settings.kokoroUrl = validateEndpoint($("kokoroUrl").value, "Endereço do Kokoro");
@@ -5203,7 +5611,7 @@ $("saveSettingsBtn").addEventListener("click", function(){
       });
     });
   });
-  ["geminiKey","geminiModel","ollamaUrl","ollamaModel"].forEach(function(id){
+  ["geminiKey","geminiModel","geminiImageModel","ollamaUrl","ollamaModel"].forEach(function(id){
     $(id).addEventListener("input", function(){ later(function(){ persistAI(false); }); });
   });
 })();
@@ -5232,12 +5640,21 @@ $("sensitivityRange").addEventListener("input", function(){
   $("sensitivityLabel").textContent = this.value + "%";
 });
 $("sensitivityRange").addEventListener("change", saveSettings);
-$("speakToggle").addEventListener("change", function(){ settings.speak = this.checked; saveSettings(); });
+$("speakToggle").addEventListener("change", function(){
+  settings.speak = this.checked;
+  if(this.checked && textOnlyMode()) settings.interactionMode = "voice";
+  saveSettings();
+  if(typeof applyInteractionMode === "function") applyInteractionMode();
+});
 $("interruptToggle").addEventListener("change", function(){ settings.interruptSpeech = this.checked; saveSettings(); });
 $("voiceModeSelect").addEventListener("change", function(){
   settings.voiceMode = this.value;
+  settings.interactionMode = "voice";
+  settings.voiceChoice = this.value === "device" ? "robot" : "good";
+  settings.speak = true;
   voiceFallbackNote = "";
   saveSettings();
+  if(typeof applyInteractionMode === "function") applyInteractionMode();
   refreshVoiceBadge();
 });
 $("aiVoiceSelect").addEventListener("change", function(){
@@ -5258,6 +5675,7 @@ $("volumeRange").addEventListener("input", function(){
 $("volumeRange").addEventListener("change", saveSettings);
 var voicePreviewTimer = null;
 function scheduleVoicePreview(){
+  if(textOnlyMode()) return;
   /* Prévia ao vivo: ao soltar velocidade/tom, ouve o ajuste novo. */
   if(voicePreviewTimer) clearTimeout(voicePreviewTimer);
   voicePreviewTimer = setTimeout(function(){
@@ -5298,8 +5716,13 @@ $("piperCancelBtn").addEventListener("click", function(){
 });
 $("piperPreviewBtn").addEventListener("click", function(){
   settings.voiceMode = "piper";
+  settings.interactionMode = "voice";
+  settings.voiceChoice = "good";
+  settings.speak = true;
   $("voiceModeSelect").value = "piper";
-  saveSettings(); refreshVoiceBadge();
+  saveSettings();
+  if(typeof applyInteractionMode === "function") applyInteractionMode();
+  refreshVoiceBadge();
   speak("Olá" + userSuffix() + ". Eu sou a Dii, sua voz feminina em português brasileiro.", true);
 });
 var piperRemoveArmed = false, piperRemoveTimer = null;
@@ -5325,9 +5748,13 @@ $("testKokoroBtn").addEventListener("click", function(){
     settings.kokoroUrl = validateEndpoint($("kokoroUrl").value, "Endereço do Kokoro");
     settings.kokoroVoice = $("kokoroVoice").value.trim() || "pf_dora";
     settings.voiceMode = "kokoro";
+    settings.interactionMode = "voice";
+    settings.voiceChoice = "good";
+    settings.speak = true;
     settings.kokoroConfigured = true;
     $("voiceModeSelect").value = "kokoro";
     saveSettings();
+    if(typeof applyInteractionMode === "function") applyInteractionMode();
   }catch(err){
     addMsg("sys", err.message, null, { record:false });
     return;
@@ -5358,7 +5785,7 @@ $("exportDataBtn").addEventListener("click", function(){
   var data = {
     format:"assistente-pessoal-dados", version:1, exportedAt:new Date().toISOString(),
     settings:settings,
-    ai:{ mode:ai.mode, geminiModel:ai.geminiModel, ollamaUrl:ai.ollamaUrl, ollamaModel:ai.ollamaModel },
+    ai:{ mode:ai.mode, geminiModel:ai.geminiModel, geminiImageModel:ai.geminiImageModel, ollamaUrl:ai.ollamaUrl, ollamaModel:ai.ollamaModel },
     ideas:ideas, reminders:reminders, plans:plans,
     history:{ version:2, activeId:activeSessionId, sessions:sessions }
   };
@@ -5402,6 +5829,7 @@ $("importDataFile").addEventListener("change", function(){
         persistIdeas(); persistReminders(); persistPlans(); persistHistory();
         $("geminiKey").value = ai.geminiKey || "";
         $("geminiModel").value = ai.geminiModel;
+        $("geminiImageModel").value = ai.geminiImageModel || "gemini-2.5-flash-image";
         $("ollamaUrl").value = ai.ollamaUrl;
         $("ollamaModel").value = ai.ollamaModel;
         applySettingsToUI(); applyTheme(); refreshBrainUI();
@@ -5474,9 +5902,10 @@ function openFloatingCore(){
       '@keyframes pulse{50%{transform:scale(1.06)}}#floatingState{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#a7bcd6}' +
       '.row{display:flex;gap:8px}button{border:1px solid rgba(120,180,235,.35);background:rgba(90,160,230,.1);color:#eef5ff;border-radius:999px;padding:8px 12px;cursor:pointer}</style>' +
       '<div class="orb" aria-hidden="true"></div><div id="floatingState">espera</div>' +
-      '<div class="row"><button id="floatingMic" type="button">Microfone</button>' +
+      '<div class="row">' + (textOnlyMode() ? "" : '<button id="floatingMic" type="button">Microfone</button>') +
       '<button id="floatingOpen" type="button">Conversa</button></div>';
-    doc.getElementById("floatingMic").addEventListener("click", function(){
+    var floatingMic = doc.getElementById("floatingMic");
+    if(floatingMic) floatingMic.addEventListener("click", function(){
       window.focus();
       showView("chat");
       if(settings.voiceInputMode === "continuous"){
@@ -5504,11 +5933,21 @@ $("floatingCoreBtn").addEventListener("click", function(){ closeMenu(); openFloa
 $("floatingCoreSettingsBtn").addEventListener("click", openFloatingCore);
 
 /* Configuração inicial */
+function syncSetupVoiceVisibility(){
+  var text = $("setupVoiceMode").value === "text";
+  $("setupMicLabel").hidden = text;
+  $("setupVoiceInputLabel").hidden = text;
+  $("setupLevelWrap").hidden = text;
+  $("setupAudioBtns").hidden = text;
+  $("setupAudioStatus").hidden = text;
+}
+$("setupVoiceMode").addEventListener("change", syncSetupVoiceVisibility);
 function openSetup(){
   $("setupBotName").value = settings.botName || "";
   $("setupUserName").value = settings.userName || "";
-  $("setupMode").value = ai.mode || "none";
-  $("setupVoiceMode").value = settings.voiceMode || "auto";
+  $("setupMode").value = (!settings.onboardingDone && ai.mode === "none") ? "auto" : (ai.mode || "auto");
+  $("setupVoiceMode").value = currentVoiceChoice();
+  syncSetupVoiceVisibility();
   $("setupGeminiKey").value = ai.geminiKey || "";
   $("setupVoiceInputMode").value = settings.voiceInputMode;
   $("setupRememberChat").checked = !!settings.rememberChat;
@@ -5533,13 +5972,13 @@ document.addEventListener("keydown", function(ev){
 $("setupDoneBtn").addEventListener("click", function(){
   settings.botName = $("setupBotName").value.trim();
   settings.userName = $("setupUserName").value.trim();
-  settings.voiceMode = $("setupVoiceMode").value;
   settings.voiceInputMode = $("setupVoiceInputMode").value;
   settings.micDeviceId = $("setupMicSelect").value;
   settings.rememberChat = $("setupRememberChat").checked;
   ai.mode = $("setupMode").value;
   ai.geminiKey = $("setupGeminiKey").value;
   saveSettings();
+  setVoiceChoice($("setupVoiceMode").value, false);
   $("geminiKey").value = ai.geminiKey;
   persistAI(true);
   persistHistory();
@@ -6306,6 +6745,7 @@ document.querySelectorAll("label.check input[type=checkbox]").forEach(function(i
 $("geminiKey").value = settings.storeApiKey ? (ai.geminiKey || "") : "";
 if(!settings.storeApiKey) ai.geminiKey = "";
 $("geminiModel").value = ai.geminiModel || GEMINI_DEFAULT_MODEL;
+$("geminiImageModel").value = ai.geminiImageModel || "gemini-2.5-flash-image";
 $("ollamaUrl").value = ai.ollamaUrl || "http://localhost:11434";
 $("ollamaModel").value = ai.ollamaModel || "qwen3:4b";
 $("ollamaPullName").value = ai.ollamaModel || "qwen3:4b";
@@ -6332,14 +6772,14 @@ setState(restingState());
 refreshAudioDevices(false);
 if(seededRemoved)
   addMsg("sys", "Exemplos antigos foram removidos da memória. Agora só ficam itens que você guardar.", null, { record:false });
-if(!voiceInputAvailable())
-  addMsg("sys", "Reconhecimento de voz indisponível nesta configuração do navegador. O texto continua funcionando; outras rotas estão nas Configurações.", null, { record:false });
+if(!textOnlyMode() && !voiceInputAvailable())
+  addMsg("sys", "Reconhecimento de voz indisponível nesta configuração do navegador. O texto continua funcionando; em Texto ou voz dá para usar só texto, sem áudio na tela.", null, { record:false });
 if(aiActive())
   addMsg("sys", "Motor de IA ativo: " + $("brainPill").textContent + ". Ferramentas respeitam as permissões das Configurações.", null, { record:false });
 if(navigator.onLine === false)
   addMsg("sys", "Você está offline. Pesquisa online está indisponível; comandos locais e Ollama configurado continuam disponíveis.", null, { record:false });
 if(!settings.onboardingDone) openSetup();
-if(window.location && window.location.hash === "#mic"){
+if(window.location && window.location.hash === "#mic" && !textOnlyMode()){
   showView("chat");
   setTimeout(function(){
     if(settings.voiceInputMode === "continuous" && !continuous) startVoiceInput();

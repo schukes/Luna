@@ -1,7 +1,7 @@
 /* Assistente Pessoal — service worker (GitHub Pages).
-   Cache novo a cada versao: apaga caches antigos (luna-v25, assistente-pessoal-v26, assistente-pessoal-v27, assistente-pessoal-v28, assistente-pessoal-v29) na ativacao.
+   Cache novo a cada versao: apaga os caches antigos na ativacao.
    Dados do usuario ficam no armazenamento local do aparelho. */
-var CACHE = "assistente-pessoal-v30";
+var CACHE = "assistente-pessoal-v31";
 var CORE = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(CORE); })

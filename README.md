@@ -10,6 +10,7 @@ definido pelo usuário nas configurações.
 **Versão 2.4.0 · 18/12/2026** (cache `assistente-pessoal-v31`).
 Confira esse marcador no rodapé do menu ☰ depois de publicar:
 é ele que prova que o site novo entrou no ar.
+Site https://schukes.github.io/Luna/
 
 ## Arquivos deste pacote (raiz do repositório)
 
@@ -23,42 +24,6 @@ Confira esse marcador no rodapé do menu ☰ depois de publicar:
 - `documentacao.md` — instalação, motores, voz, permissões e limites
 - `relatorio-auditoria.md` — auditoria completa (inclui a de 18/12/2026)
 - `README.md` — este arquivo
-
-## Como atualizar o site no GitHub
-
-1. Extraia o ZIP e envie **todos** os 10 arquivos acima para a raiz do
-   repositório, substituindo os de mesmo nome (não envie a pasta nem
-   o ZIP inteiro).
-2. Apague do repositório os arquivos antigos que não fazem mais
-   parte do projeto, se ainda estiverem lá: `luna.vrm` e
-   `luna3d.min.js` (subir por cima não apaga arquivo antigo).
-3. Aguarde a aba Actions ficar verde e recarregue com Ctrl+Shift+R.
-   O service worker novo (cache `assistente-pessoal-v31`) apaga os
-   caches antigos sozinho na primeira visita.
-4. Abra o menu ☰ e confira o rodapé: **versão 2.4.0 · 18/12/2026**.
-
-## O que mudou na 2.4.0 (simplificação: texto, voz e motores)
-
-- **Texto ou voz em três escolhas** (menu ☰ → Texto ou voz):
-  **Só texto** (microfone e fala somem da tela; IA completa por
-  escrito), **Voz robotizada** do aparelho (leve, sem baixar nada)
-  ou **Voz boa Dii** baixável (feminina, offline depois de baixar;
-  com chave Gemini, a voz feminina online cobre enquanto não baixa).
-  Velocidade e tom visíveis no modo voz; microfone, transcrição,
-  Kokoro e motores extras recolhidos no avançado.
-- **Motores claros:** API Gemini (online, sua chave, limite é a cota
-  do Google), Ollama no PC (baixar oficialmente em ollama.com, sem
-  cota de uso, conversa offline), Automático alternando os dois, ou
-  Sem IA (só comandos locais).
-- **Foto:** "cria uma imagem de…" gera pela API Gemini (modelo de
-  imagem configurável); anexar foto permite analisar ou editar.
-  A imagem gerada tem botão de download.
-- **Programação:** código formatado com botão Copiar em cada bloco.
-  **Pesquisa:** com fontes, como antes.
-- **Vídeo:** não é gerado nesta página (exige serviço/modelo pesado,
-  sem simulação); a assistente monta roteiro, storyboard e prompt
-  para um gerador externo.
-- Pacote Windows regenerado junto, na mesma versão.
 
 ## Ollama
 
